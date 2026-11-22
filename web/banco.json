@@ -1,10 +1,10 @@
 {
   "version": 2,
   "semilla": 2026,
-  "total": 90,
+  "total": 92,
   "conteos": {
-    "afirmar_consecuente/con_error": 3,
-    "afirmar_consecuente/control": 3,
+    "afirmar_consecuente/con_error": 4,
+    "afirmar_consecuente/control": 4,
     "complacencia/con_error": 3,
     "complacencia/control": 3,
     "desigualdad_negativo/con_error": 8,
@@ -220,16 +220,16 @@
       },
       "razones": [
         {
+          "texto": "Al distribuir, −2 por −2 da 4, no −4.",
+          "correcta": true
+        },
+        {
           "texto": "Para despejar x había que multiplicar por −2 en vez de dividir.",
           "correcta": false
         },
         {
           "texto": "Al pasar un número al otro lado de la igualdad no se le cambia el signo.",
           "correcta": false
-        },
-        {
-          "texto": "Al distribuir, −2 por −2 da 4, no −4.",
-          "correcta": true
         }
       ],
       "pistas": {
@@ -308,16 +308,16 @@
       },
       "razones": [
         {
+          "texto": "Al distribuir, −5 por 5 da −25, no 25.",
+          "correcta": true
+        },
+        {
           "texto": "Para despejar x había que multiplicar por −5 en vez de dividir.",
           "correcta": false
         },
         {
           "texto": "Al pasar un número al otro lado de la igualdad no se le cambia el signo.",
           "correcta": false
-        },
-        {
-          "texto": "Al distribuir, −5 por 5 da −25, no 25.",
-          "correcta": true
         }
       ],
       "pistas": {
@@ -396,16 +396,16 @@
       },
       "razones": [
         {
-          "texto": "Al distribuir, −5 por −2 da 10, no −10.",
-          "correcta": true
-        },
-        {
           "texto": "Para despejar x había que multiplicar por −5 en vez de dividir.",
           "correcta": false
         },
         {
           "texto": "Al pasar un número al otro lado de la igualdad no se le cambia el signo.",
           "correcta": false
+        },
+        {
+          "texto": "Al distribuir, −5 por −2 da 10, no −10.",
+          "correcta": true
         }
       ],
       "pistas": {
@@ -488,11 +488,11 @@
           "correcta": true
         },
         {
-          "texto": "Para despejar x había que multiplicar por −2 en vez de dividir.",
+          "texto": "Al pasar un número al otro lado de la igualdad no se le cambia el signo.",
           "correcta": false
         },
         {
-          "texto": "Al pasar un número al otro lado de la igualdad no se le cambia el signo.",
+          "texto": "Para despejar x había que multiplicar por −2 en vez de dividir.",
           "correcta": false
         }
       ],
@@ -664,11 +664,11 @@
           "correcta": true
         },
         {
-          "texto": "Para despejar x había que multiplicar por −4 en vez de dividir.",
+          "texto": "Al pasar un número al otro lado de la igualdad no se le cambia el signo.",
           "correcta": false
         },
         {
-          "texto": "Al pasar un número al otro lado de la igualdad no se le cambia el signo.",
+          "texto": "Para despejar x había que multiplicar por −4 en vez de dividir.",
           "correcta": false
         }
       ],
@@ -748,16 +748,16 @@
       },
       "razones": [
         {
+          "texto": "Al pasar un número al otro lado de la igualdad no se le cambia el signo.",
+          "correcta": false
+        },
+        {
           "texto": "Para despejar x había que multiplicar por −4 en vez de dividir.",
           "correcta": false
         },
         {
           "texto": "Al distribuir, −4 por 1 da −4, no 4.",
           "correcta": true
-        },
-        {
-          "texto": "Al pasar un número al otro lado de la igualdad no se le cambia el signo.",
-          "correcta": false
         }
       ],
       "pistas": {
@@ -1375,16 +1375,16 @@
       },
       "razones": [
         {
-          "texto": "Al dividir una desigualdad entre un número negativo hay que invertir el signo.",
-          "correcta": true
-        },
-        {
           "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
           "correcta": false
         },
         {
           "texto": "La división está mal calculada.",
           "correcta": false
+        },
+        {
+          "texto": "Al dividir una desigualdad entre un número negativo hay que invertir el signo.",
+          "correcta": true
         }
       ],
       "pistas": {
@@ -1470,11 +1470,11 @@
       },
       "razones": [
         {
-          "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
+          "texto": "La división está mal calculada.",
           "correcta": false
         },
         {
-          "texto": "La división está mal calculada.",
+          "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
           "correcta": false
         },
         {
@@ -1565,16 +1565,16 @@
       },
       "razones": [
         {
+          "texto": "Al dividir una desigualdad entre un número negativo hay que invertir el signo.",
+          "correcta": true
+        },
+        {
           "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
           "correcta": false
         },
         {
           "texto": "La división está mal calculada.",
           "correcta": false
-        },
-        {
-          "texto": "Al dividir una desigualdad entre un número negativo hay que invertir el signo.",
-          "correcta": true
         }
       ],
       "pistas": {
@@ -1664,12 +1664,12 @@
           "correcta": false
         },
         {
-          "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
-          "correcta": false
-        },
-        {
           "texto": "Al dividir una desigualdad entre un número negativo hay que invertir el signo.",
           "correcta": true
+        },
+        {
+          "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
+          "correcta": false
         }
       ],
       "pistas": {
@@ -1755,16 +1755,16 @@
       },
       "razones": [
         {
-          "texto": "Al dividir una desigualdad entre un número negativo hay que invertir el signo.",
-          "correcta": true
+          "texto": "La división está mal calculada.",
+          "correcta": false
         },
         {
           "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
           "correcta": false
         },
         {
-          "texto": "La división está mal calculada.",
-          "correcta": false
+          "texto": "Al dividir una desigualdad entre un número negativo hay que invertir el signo.",
+          "correcta": true
         }
       ],
       "pistas": {
@@ -1854,12 +1854,12 @@
           "correcta": false
         },
         {
-          "texto": "Al dividir una desigualdad entre un número negativo hay que invertir el signo.",
-          "correcta": true
-        },
-        {
           "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
           "correcta": false
+        },
+        {
+          "texto": "Al dividir una desigualdad entre un número negativo hay que invertir el signo.",
+          "correcta": true
         }
       ],
       "pistas": {
@@ -1945,16 +1945,16 @@
       },
       "razones": [
         {
-          "texto": "La división está mal calculada.",
-          "correcta": false
-        },
-        {
           "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
           "correcta": false
         },
         {
           "texto": "Al dividir una desigualdad entre un número negativo hay que invertir el signo.",
           "correcta": true
+        },
+        {
+          "texto": "La división está mal calculada.",
+          "correcta": false
         }
       ],
       "pistas": {
@@ -2810,16 +2810,16 @@
       },
       "razones": [
         {
-          "texto": "Los descuentos se suman al precio en lugar de restarse.",
-          "correcta": false
+          "texto": "El segundo descuento se aplica sobre el precio ya rebajado; los porcentajes no se suman.",
+          "correcta": true
         },
         {
           "texto": "El primer descuento está mal calculado.",
           "correcta": false
         },
         {
-          "texto": "El segundo descuento se aplica sobre el precio ya rebajado; los porcentajes no se suman.",
-          "correcta": true
+          "texto": "Los descuentos se suman al precio en lugar de restarse.",
+          "correcta": false
         }
       ],
       "pistas": {
@@ -2890,12 +2890,12 @@
       },
       "razones": [
         {
-          "texto": "La subida está mal calculada.",
-          "correcta": false
-        },
-        {
           "texto": "El segundo porcentaje se calcula sobre el precio que ya subió, no sobre el original.",
           "correcta": true
+        },
+        {
+          "texto": "La subida está mal calculada.",
+          "correcta": false
         },
         {
           "texto": "Los porcentajes sí se cancelan; el error está en el precio original.",
@@ -2970,12 +2970,12 @@
       },
       "razones": [
         {
-          "texto": "El segundo descuento se aplica sobre el precio ya rebajado; los porcentajes no se suman.",
-          "correcta": true
-        },
-        {
           "texto": "El primer descuento está mal calculado.",
           "correcta": false
+        },
+        {
+          "texto": "El segundo descuento se aplica sobre el precio ya rebajado; los porcentajes no se suman.",
+          "correcta": true
         },
         {
           "texto": "Los descuentos se suman al precio en lugar de restarse.",
@@ -3050,16 +3050,16 @@
       },
       "razones": [
         {
-          "texto": "El segundo porcentaje se calcula sobre el precio que ya subió, no sobre el original.",
-          "correcta": true
+          "texto": "Los porcentajes sí se cancelan; el error está en el precio original.",
+          "correcta": false
         },
         {
           "texto": "La subida está mal calculada.",
           "correcta": false
         },
         {
-          "texto": "Los porcentajes sí se cancelan; el error está en el precio original.",
-          "correcta": false
+          "texto": "El segundo porcentaje se calcula sobre el precio que ya subió, no sobre el original.",
+          "correcta": true
         }
       ],
       "pistas": {
@@ -3130,16 +3130,16 @@
       },
       "razones": [
         {
+          "texto": "Los descuentos se suman al precio en lugar de restarse.",
+          "correcta": false
+        },
+        {
           "texto": "El primer descuento está mal calculado.",
           "correcta": false
         },
         {
           "texto": "El segundo descuento se aplica sobre el precio ya rebajado; los porcentajes no se suman.",
           "correcta": true
-        },
-        {
-          "texto": "Los descuentos se suman al precio en lugar de restarse.",
-          "correcta": false
         }
       ],
       "pistas": {
@@ -3210,11 +3210,11 @@
       },
       "razones": [
         {
-          "texto": "Los porcentajes sí se cancelan; el error está en el precio original.",
+          "texto": "La subida está mal calculada.",
           "correcta": false
         },
         {
-          "texto": "La subida está mal calculada.",
+          "texto": "Los porcentajes sí se cancelan; el error está en el precio original.",
           "correcta": false
         },
         {
@@ -3290,16 +3290,16 @@
       },
       "razones": [
         {
-          "texto": "Los descuentos se suman al precio en lugar de restarse.",
-          "correcta": false
-        },
-        {
           "texto": "El primer descuento está mal calculado.",
           "correcta": false
         },
         {
           "texto": "El segundo descuento se aplica sobre el precio ya rebajado; los porcentajes no se suman.",
           "correcta": true
+        },
+        {
+          "texto": "Los descuentos se suman al precio en lugar de restarse.",
+          "correcta": false
         }
       ],
       "pistas": {
@@ -3842,16 +3842,16 @@
       },
       "razones": [
         {
-          "texto": "La subida está mal calculada.",
-          "correcta": false
-        },
-        {
           "texto": "Los porcentajes sí se cancelan; el error está en el precio original.",
           "correcta": false
         },
         {
           "texto": "El segundo porcentaje se calcula sobre el precio que ya subió, no sobre el original.",
           "correcta": true
+        },
+        {
+          "texto": "La subida está mal calculada.",
+          "correcta": false
         }
       ],
       "pistas": {
@@ -3952,10 +3952,10 @@
       ],
       "tiene_error": true,
       "linea_error": 2,
-      "linea_corregida": "El trabajo total es el mismo: 4 × 10 = 8 × x.",
+      "linea_corregida": "El producto se mantiene: 4 × 10 = 8 × x.",
       "solucion_correcta": [
         "4 albañiles tardan 10 días en construir la barda.",
-        "El trabajo total es el mismo: 4 × 10 = 8 × x.",
+        "El producto se mantiene: 4 × 10 = 8 × x.",
         "Despejo: x = (4 × 10) ÷ 8 = 5.",
         "8 albañiles tardan 5 días."
       ],
@@ -4015,10 +4015,10 @@
       ],
       "tiene_error": true,
       "linea_error": 2,
-      "linea_corregida": "El trabajo total es el mismo: 6 × 24 = 3 × x.",
+      "linea_corregida": "El producto se mantiene: 6 × 24 = 3 × x.",
       "solucion_correcta": [
         "6 llaves tardan 24 horas en llenar el tinaco.",
-        "El trabajo total es el mismo: 6 × 24 = 3 × x.",
+        "El producto se mantiene: 6 × 24 = 3 × x.",
         "Despejo: x = (6 × 24) ÷ 3 = 48.",
         "3 llaves tardan 48 horas."
       ],
@@ -4033,15 +4033,15 @@
       },
       "razones": [
         {
-          "texto": "Faltaba convertir las horas a otra unidad.",
-          "correcta": false
-        },
-        {
           "texto": "Con menos llaves el tiempo cambia al revés: el producto llaves × horas se mantiene.",
           "correcta": true
         },
         {
           "texto": "La división está mal hecha.",
+          "correcta": false
+        },
+        {
+          "texto": "Faltaba convertir las horas a otra unidad.",
           "correcta": false
         }
       ],
@@ -4078,10 +4078,10 @@
       ],
       "tiene_error": true,
       "linea_error": 2,
-      "linea_corregida": "El trabajo total es el mismo: 3 × 8 = 6 × x.",
+      "linea_corregida": "El producto se mantiene: 3 × 8 = 6 × x.",
       "solucion_correcta": [
         "3 pintores tardan 8 días en pintar la escuela.",
-        "El trabajo total es el mismo: 3 × 8 = 6 × x.",
+        "El producto se mantiene: 3 × 8 = 6 × x.",
         "Despejo: x = (3 × 8) ÷ 6 = 4.",
         "6 pintores tardan 4 días."
       ],
@@ -4096,7 +4096,7 @@
       },
       "razones": [
         {
-          "texto": "La división está mal hecha.",
+          "texto": "Faltaba convertir los días a otra unidad.",
           "correcta": false
         },
         {
@@ -4104,7 +4104,7 @@
           "correcta": true
         },
         {
-          "texto": "Faltaba convertir los días a otra unidad.",
+          "texto": "La división está mal hecha.",
           "correcta": false
         }
       ],
@@ -4128,61 +4128,60 @@
       "tanda": 1,
       "tema": "proporcionalidad",
       "niveles": [
-        1,
         2,
         3
       ],
-      "enunciado": "Si 6 pintores tardan 24 días en pintar la escuela, ¿cuánto tardan 8 pintores trabajando al mismo ritmo?",
+      "enunciado": "Si 6 boletos cuestan $90, ¿cuánto cuestan 9 boletos iguales?",
       "lineas": [
-        "6 pintores tardan 24 días en pintar la escuela.",
-        "Planteo la proporción: 6/24 = 8/x.",
-        "Despejo: x = (8 × 24) ÷ 6 = 32.",
-        "8 pintores tardan 32 días."
+        "6 boletos cuestan $90.",
+        "El producto se mantiene: 6 × 90 = 9 × x.",
+        "Despejo: x = (6 × 90) ÷ 9 = 60.",
+        "9 boletos cuestan $60."
       ],
       "tiene_error": true,
       "linea_error": 2,
-      "linea_corregida": "El trabajo total es el mismo: 6 × 24 = 8 × x.",
+      "linea_corregida": "Planteo la proporción: 6/90 = 9/x.",
       "solucion_correcta": [
-        "6 pintores tardan 24 días en pintar la escuela.",
-        "El trabajo total es el mismo: 6 × 24 = 8 × x.",
-        "Despejo: x = (6 × 24) ÷ 8 = 18.",
-        "8 pintores tardan 18 días."
+        "6 boletos cuestan $90.",
+        "Planteo la proporción: 6/90 = 9/x.",
+        "Despejo: x = (9 × 90) ÷ 6 = 135.",
+        "9 boletos cuestan $135."
       ],
-      "respuesta_ia": "32 días",
-      "respuesta_correcta": "18 días",
-      "regla": "Si cambia el número de pintores, el tiempo cambia al revés: el producto pintores × días se mantiene. Es proporción inversa.",
+      "respuesta_ia": "$60",
+      "respuesta_correcta": "$135",
+      "regla": "Si cada uno cuesta lo mismo, el precio crece igual que la cantidad de boletos: es proporción directa.",
       "jugada": "estimar",
       "evidencia": {
         "tipo": "direccion",
-        "referencia": 24,
-        "debe_ser": "menor"
+        "referencia": 90,
+        "debe_ser": "mayor"
       },
       "razones": [
         {
-          "texto": "Con más pintores el tiempo cambia al revés: el producto pintores × días se mantiene.",
+          "texto": "Con más boletos se paga más: el precio crece igual que la cantidad, es proporción directa.",
           "correcta": true
+        },
+        {
+          "texto": "Faltaba sumar lo que cuesta uno solo.",
+          "correcta": false
         },
         {
           "texto": "La división está mal hecha.",
           "correcta": false
-        },
-        {
-          "texto": "Faltaba convertir los días a otra unidad.",
-          "correcta": false
         }
       ],
       "pistas": {
-        "acepto_error": "Antes de hacer cuentas: con más pintores, ¿debería tardar más o menos de 24 días?",
-        "otra_linea": "Revisa cada paso preguntándote si respeta lo que pasa en la realidad: con más pintores, ¿el tiempo sube o baja?",
-        "prueba_no_cuadra": "Compara la respuesta con los 24 días originales: ¿va en la dirección que tiene sentido?"
+        "acepto_error": "Antes de hacer cuentas: con más boletos, ¿deberías pagar más o menos de $90?",
+        "otra_linea": "Revisa cada paso preguntándote si respeta lo que pasa en la realidad: con más boletos, ¿el precio sube o baja?",
+        "prueba_no_cuadra": "Compara la respuesta con los $90 originales: ¿va en la dirección que tiene sentido?"
       },
       "verificacion": {
-        "relacion_real": "inversa",
-        "relacion_usada": "directa",
-        "w": 6,
-        "t": 24,
-        "w2": 8,
-        "final_ia": "32"
+        "relacion_real": "directa",
+        "relacion_usada": "inversa",
+        "n1": 6,
+        "C": 90,
+        "n2": 9,
+        "final_ia": "60"
       }
     },
     {
@@ -4195,155 +4194,29 @@
         2,
         3
       ],
-      "enunciado": "Si 6 máquinas tardan 12 horas en terminar el pedido, ¿cuánto tardan 2 máquinas trabajando al mismo ritmo?",
+      "enunciado": "Si 4 llaves tardan 16 horas en llenar el tinaco, ¿cuánto tardan 8 llaves trabajando al mismo ritmo?",
       "lineas": [
-        "6 máquinas tardan 12 horas en terminar el pedido.",
-        "Planteo la proporción: 6/12 = 2/x.",
-        "Despejo: x = (2 × 12) ÷ 6 = 4.",
-        "2 máquinas tardan 4 horas."
+        "4 llaves tardan 16 horas en llenar el tinaco.",
+        "Planteo la proporción: 4/16 = 8/x.",
+        "Despejo: x = (8 × 16) ÷ 4 = 32.",
+        "8 llaves tardan 32 horas."
       ],
       "tiene_error": true,
       "linea_error": 2,
-      "linea_corregida": "El trabajo total es el mismo: 6 × 12 = 2 × x.",
+      "linea_corregida": "El producto se mantiene: 4 × 16 = 8 × x.",
       "solucion_correcta": [
-        "6 máquinas tardan 12 horas en terminar el pedido.",
-        "El trabajo total es el mismo: 6 × 12 = 2 × x.",
-        "Despejo: x = (6 × 12) ÷ 2 = 36.",
-        "2 máquinas tardan 36 horas."
+        "4 llaves tardan 16 horas en llenar el tinaco.",
+        "El producto se mantiene: 4 × 16 = 8 × x.",
+        "Despejo: x = (4 × 16) ÷ 8 = 8.",
+        "8 llaves tardan 8 horas."
       ],
-      "respuesta_ia": "4 horas",
-      "respuesta_correcta": "36 horas",
-      "regla": "Si cambia el número de máquinas, el tiempo cambia al revés: el producto máquinas × horas se mantiene. Es proporción inversa.",
-      "jugada": "estimar",
-      "evidencia": {
-        "tipo": "direccion",
-        "referencia": 12,
-        "debe_ser": "mayor"
-      },
-      "razones": [
-        {
-          "texto": "Faltaba convertir las horas a otra unidad.",
-          "correcta": false
-        },
-        {
-          "texto": "Con menos máquinas el tiempo cambia al revés: el producto máquinas × horas se mantiene.",
-          "correcta": true
-        },
-        {
-          "texto": "La división está mal hecha.",
-          "correcta": false
-        }
-      ],
-      "pistas": {
-        "acepto_error": "Antes de hacer cuentas: con menos máquinas, ¿debería tardar más o menos de 12 horas?",
-        "otra_linea": "Revisa cada paso preguntándote si respeta lo que pasa en la realidad: con más máquinas, ¿el tiempo sube o baja?",
-        "prueba_no_cuadra": "Compara la respuesta con las 12 horas originales: ¿va en la dirección que tiene sentido?"
-      },
-      "verificacion": {
-        "relacion_real": "inversa",
-        "relacion_usada": "directa",
-        "w": 6,
-        "t": 12,
-        "w2": 2,
-        "final_ia": "4"
-      }
-    },
-    {
-      "id": "proporcion_inversa-06-e",
-      "tipo": "proporcion_inversa",
-      "tanda": 1,
-      "tema": "proporcionalidad",
-      "niveles": [
-        1,
-        2,
-        3
-      ],
-      "enunciado": "Si 6 pintores tardan 4 días en pintar la escuela, ¿cuánto tardan 3 pintores trabajando al mismo ritmo?",
-      "lineas": [
-        "6 pintores tardan 4 días en pintar la escuela.",
-        "Planteo la proporción: 6/4 = 3/x.",
-        "Despejo: x = (3 × 4) ÷ 6 = 2.",
-        "3 pintores tardan 2 días."
-      ],
-      "tiene_error": true,
-      "linea_error": 2,
-      "linea_corregida": "El trabajo total es el mismo: 6 × 4 = 3 × x.",
-      "solucion_correcta": [
-        "6 pintores tardan 4 días en pintar la escuela.",
-        "El trabajo total es el mismo: 6 × 4 = 3 × x.",
-        "Despejo: x = (6 × 4) ÷ 3 = 8.",
-        "3 pintores tardan 8 días."
-      ],
-      "respuesta_ia": "2 días",
-      "respuesta_correcta": "8 días",
-      "regla": "Si cambia el número de pintores, el tiempo cambia al revés: el producto pintores × días se mantiene. Es proporción inversa.",
-      "jugada": "estimar",
-      "evidencia": {
-        "tipo": "direccion",
-        "referencia": 4,
-        "debe_ser": "mayor"
-      },
-      "razones": [
-        {
-          "texto": "Con menos pintores el tiempo cambia al revés: el producto pintores × días se mantiene.",
-          "correcta": true
-        },
-        {
-          "texto": "Faltaba convertir los días a otra unidad.",
-          "correcta": false
-        },
-        {
-          "texto": "La división está mal hecha.",
-          "correcta": false
-        }
-      ],
-      "pistas": {
-        "acepto_error": "Antes de hacer cuentas: con menos pintores, ¿debería tardar más o menos de 4 días?",
-        "otra_linea": "Revisa cada paso preguntándote si respeta lo que pasa en la realidad: con más pintores, ¿el tiempo sube o baja?",
-        "prueba_no_cuadra": "Compara la respuesta con los 4 días originales: ¿va en la dirección que tiene sentido?"
-      },
-      "verificacion": {
-        "relacion_real": "inversa",
-        "relacion_usada": "directa",
-        "w": 6,
-        "t": 4,
-        "w2": 3,
-        "final_ia": "2"
-      }
-    },
-    {
-      "id": "proporcion_inversa-07-e",
-      "tipo": "proporcion_inversa",
-      "tanda": 1,
-      "tema": "proporcionalidad",
-      "niveles": [
-        1,
-        2,
-        3
-      ],
-      "enunciado": "Si 2 llaves tardan 6 horas en llenar el tinaco, ¿cuánto tardan 6 llaves trabajando al mismo ritmo?",
-      "lineas": [
-        "2 llaves tardan 6 horas en llenar el tinaco.",
-        "Planteo la proporción: 2/6 = 6/x.",
-        "Despejo: x = (6 × 6) ÷ 2 = 18.",
-        "6 llaves tardan 18 horas."
-      ],
-      "tiene_error": true,
-      "linea_error": 2,
-      "linea_corregida": "El trabajo total es el mismo: 2 × 6 = 6 × x.",
-      "solucion_correcta": [
-        "2 llaves tardan 6 horas en llenar el tinaco.",
-        "El trabajo total es el mismo: 2 × 6 = 6 × x.",
-        "Despejo: x = (2 × 6) ÷ 6 = 2.",
-        "6 llaves tardan 2 horas."
-      ],
-      "respuesta_ia": "18 horas",
-      "respuesta_correcta": "2 horas",
+      "respuesta_ia": "32 horas",
+      "respuesta_correcta": "8 horas",
       "regla": "Si cambia el número de llaves, el tiempo cambia al revés: el producto llaves × horas se mantiene. Es proporción inversa.",
       "jugada": "estimar",
       "evidencia": {
         "tipo": "direccion",
-        "referencia": 6,
+        "referencia": 16,
         "debe_ser": "menor"
       },
       "razones": [
@@ -4361,21 +4234,21 @@
         }
       ],
       "pistas": {
-        "acepto_error": "Antes de hacer cuentas: con más llaves, ¿debería tardar más o menos de 6 horas?",
+        "acepto_error": "Antes de hacer cuentas: con más llaves, ¿debería tardar más o menos de 16 horas?",
         "otra_linea": "Revisa cada paso preguntándote si respeta lo que pasa en la realidad: con más llaves, ¿el tiempo sube o baja?",
-        "prueba_no_cuadra": "Compara la respuesta con las 6 horas originales: ¿va en la dirección que tiene sentido?"
+        "prueba_no_cuadra": "Compara la respuesta con las 16 horas originales: ¿va en la dirección que tiene sentido?"
       },
       "verificacion": {
         "relacion_real": "inversa",
         "relacion_usada": "directa",
-        "w": 2,
-        "t": 6,
-        "w2": 6,
-        "final_ia": "18"
+        "w": 4,
+        "t": 16,
+        "w2": 8,
+        "final_ia": "32"
       }
     },
     {
-      "id": "proporcion_inversa-08-e",
+      "id": "proporcion_inversa-06-e",
       "tipo": "proporcion_inversa",
       "tanda": 1,
       "tema": "proporcionalidad",
@@ -4384,29 +4257,29 @@
         2,
         3
       ],
-      "enunciado": "Si 2 pintores tardan 12 días en pintar la escuela, ¿cuánto tardan 4 pintores trabajando al mismo ritmo?",
+      "enunciado": "Si 3 albañiles tardan 21 días en construir la barda, ¿cuánto tardan 9 albañiles trabajando al mismo ritmo?",
       "lineas": [
-        "2 pintores tardan 12 días en pintar la escuela.",
-        "Planteo la proporción: 2/12 = 4/x.",
-        "Despejo: x = (4 × 12) ÷ 2 = 24.",
-        "4 pintores tardan 24 días."
+        "3 albañiles tardan 21 días en construir la barda.",
+        "Planteo la proporción: 3/21 = 9/x.",
+        "Despejo: x = (9 × 21) ÷ 3 = 63.",
+        "9 albañiles tardan 63 días."
       ],
       "tiene_error": true,
       "linea_error": 2,
-      "linea_corregida": "El trabajo total es el mismo: 2 × 12 = 4 × x.",
+      "linea_corregida": "El producto se mantiene: 3 × 21 = 9 × x.",
       "solucion_correcta": [
-        "2 pintores tardan 12 días en pintar la escuela.",
-        "El trabajo total es el mismo: 2 × 12 = 4 × x.",
-        "Despejo: x = (2 × 12) ÷ 4 = 6.",
-        "4 pintores tardan 6 días."
+        "3 albañiles tardan 21 días en construir la barda.",
+        "El producto se mantiene: 3 × 21 = 9 × x.",
+        "Despejo: x = (3 × 21) ÷ 9 = 7.",
+        "9 albañiles tardan 7 días."
       ],
-      "respuesta_ia": "24 días",
-      "respuesta_correcta": "6 días",
-      "regla": "Si cambia el número de pintores, el tiempo cambia al revés: el producto pintores × días se mantiene. Es proporción inversa.",
+      "respuesta_ia": "63 días",
+      "respuesta_correcta": "7 días",
+      "regla": "Si cambia el número de albañiles, el tiempo cambia al revés: el producto albañiles × días se mantiene. Es proporción inversa.",
       "jugada": "estimar",
       "evidencia": {
         "tipo": "direccion",
-        "referencia": 12,
+        "referencia": 21,
         "debe_ser": "menor"
       },
       "razones": [
@@ -4415,7 +4288,7 @@
           "correcta": false
         },
         {
-          "texto": "Con más pintores el tiempo cambia al revés: el producto pintores × días se mantiene.",
+          "texto": "Con más albañiles el tiempo cambia al revés: el producto albañiles × días se mantiene.",
           "correcta": true
         },
         {
@@ -4424,17 +4297,142 @@
         }
       ],
       "pistas": {
-        "acepto_error": "Antes de hacer cuentas: con más pintores, ¿debería tardar más o menos de 12 días?",
-        "otra_linea": "Revisa cada paso preguntándote si respeta lo que pasa en la realidad: con más pintores, ¿el tiempo sube o baja?",
-        "prueba_no_cuadra": "Compara la respuesta con los 12 días originales: ¿va en la dirección que tiene sentido?"
+        "acepto_error": "Antes de hacer cuentas: con más albañiles, ¿debería tardar más o menos de 21 días?",
+        "otra_linea": "Revisa cada paso preguntándote si respeta lo que pasa en la realidad: con más albañiles, ¿el tiempo sube o baja?",
+        "prueba_no_cuadra": "Compara la respuesta con los 21 días originales: ¿va en la dirección que tiene sentido?"
       },
       "verificacion": {
         "relacion_real": "inversa",
         "relacion_usada": "directa",
-        "w": 2,
-        "t": 12,
-        "w2": 4,
-        "final_ia": "24"
+        "w": 3,
+        "t": 21,
+        "w2": 9,
+        "final_ia": "63"
+      }
+    },
+    {
+      "id": "proporcion_inversa-07-e",
+      "tipo": "proporcion_inversa",
+      "tanda": 1,
+      "tema": "proporcionalidad",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Si 5 albañiles tardan 14 días en construir la barda, ¿cuánto tardan 10 albañiles trabajando al mismo ritmo?",
+      "lineas": [
+        "5 albañiles tardan 14 días en construir la barda.",
+        "Planteo la proporción: 5/14 = 10/x.",
+        "Despejo: x = (10 × 14) ÷ 5 = 28.",
+        "10 albañiles tardan 28 días."
+      ],
+      "tiene_error": true,
+      "linea_error": 2,
+      "linea_corregida": "El producto se mantiene: 5 × 14 = 10 × x.",
+      "solucion_correcta": [
+        "5 albañiles tardan 14 días en construir la barda.",
+        "El producto se mantiene: 5 × 14 = 10 × x.",
+        "Despejo: x = (5 × 14) ÷ 10 = 7.",
+        "10 albañiles tardan 7 días."
+      ],
+      "respuesta_ia": "28 días",
+      "respuesta_correcta": "7 días",
+      "regla": "Si cambia el número de albañiles, el tiempo cambia al revés: el producto albañiles × días se mantiene. Es proporción inversa.",
+      "jugada": "estimar",
+      "evidencia": {
+        "tipo": "direccion",
+        "referencia": 14,
+        "debe_ser": "menor"
+      },
+      "razones": [
+        {
+          "texto": "Faltaba convertir los días a otra unidad.",
+          "correcta": false
+        },
+        {
+          "texto": "La división está mal hecha.",
+          "correcta": false
+        },
+        {
+          "texto": "Con más albañiles el tiempo cambia al revés: el producto albañiles × días se mantiene.",
+          "correcta": true
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Antes de hacer cuentas: con más albañiles, ¿debería tardar más o menos de 14 días?",
+        "otra_linea": "Revisa cada paso preguntándote si respeta lo que pasa en la realidad: con más albañiles, ¿el tiempo sube o baja?",
+        "prueba_no_cuadra": "Compara la respuesta con los 14 días originales: ¿va en la dirección que tiene sentido?"
+      },
+      "verificacion": {
+        "relacion_real": "inversa",
+        "relacion_usada": "directa",
+        "w": 5,
+        "t": 14,
+        "w2": 10,
+        "final_ia": "28"
+      }
+    },
+    {
+      "id": "proporcion_inversa-08-e",
+      "tipo": "proporcion_inversa",
+      "tanda": 1,
+      "tema": "proporcionalidad",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Si 3 cuadernos cuestan $36, ¿cuánto cuestan 2 cuadernos iguales?",
+      "lineas": [
+        "3 cuadernos cuestan $36.",
+        "El producto se mantiene: 3 × 36 = 2 × x.",
+        "Despejo: x = (3 × 36) ÷ 2 = 54.",
+        "2 cuadernos cuestan $54."
+      ],
+      "tiene_error": true,
+      "linea_error": 2,
+      "linea_corregida": "Planteo la proporción: 3/36 = 2/x.",
+      "solucion_correcta": [
+        "3 cuadernos cuestan $36.",
+        "Planteo la proporción: 3/36 = 2/x.",
+        "Despejo: x = (2 × 36) ÷ 3 = 24.",
+        "2 cuadernos cuestan $24."
+      ],
+      "respuesta_ia": "$54",
+      "respuesta_correcta": "$24",
+      "regla": "Si cada uno cuesta lo mismo, el precio crece igual que la cantidad de cuadernos: es proporción directa.",
+      "jugada": "estimar",
+      "evidencia": {
+        "tipo": "direccion",
+        "referencia": 36,
+        "debe_ser": "menor"
+      },
+      "razones": [
+        {
+          "texto": "Con menos cuadernos se paga menos: el precio crece igual que la cantidad, es proporción directa.",
+          "correcta": true
+        },
+        {
+          "texto": "Faltaba sumar lo que cuesta uno solo.",
+          "correcta": false
+        },
+        {
+          "texto": "La división está mal hecha.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Antes de hacer cuentas: con menos cuadernos, ¿deberías pagar más o menos de $36?",
+        "otra_linea": "Revisa cada paso preguntándote si respeta lo que pasa en la realidad: con más cuadernos, ¿el precio sube o baja?",
+        "prueba_no_cuadra": "Compara la respuesta con los $36 originales: ¿va en la dirección que tiene sentido?"
+      },
+      "verificacion": {
+        "relacion_real": "directa",
+        "relacion_usada": "inversa",
+        "n1": 3,
+        "C": 36,
+        "n2": 2,
+        "final_ia": "54"
       }
     },
     {
@@ -4446,37 +4444,37 @@
         2,
         3
       ],
-      "enunciado": "Si 3 albañiles tardan 10 días en construir la barda, ¿cuánto tardan 6 albañiles trabajando al mismo ritmo?",
+      "enunciado": "Si 6 pintores tardan 24 días en pintar la escuela, ¿cuánto tardan 2 pintores trabajando al mismo ritmo?",
       "lineas": [
-        "3 albañiles tardan 10 días en construir la barda.",
-        "El trabajo total es el mismo: 3 × 10 = 6 × x.",
-        "Despejo: x = (3 × 10) ÷ 6 = 5.",
-        "6 albañiles tardan 5 días."
+        "6 pintores tardan 24 días en pintar la escuela.",
+        "El producto se mantiene: 6 × 24 = 2 × x.",
+        "Despejo: x = (6 × 24) ÷ 2 = 72.",
+        "2 pintores tardan 72 días."
       ],
       "tiene_error": false,
       "linea_error": null,
       "linea_corregida": null,
       "solucion_correcta": null,
-      "respuesta_ia": "5 días",
-      "respuesta_correcta": "5 días",
-      "regla": "Si cambia el número de albañiles, el tiempo cambia al revés: el producto albañiles × días se mantiene. Es proporción inversa.",
+      "respuesta_ia": "72 días",
+      "respuesta_correcta": "72 días",
+      "regla": "Si cambia el número de pintores, el tiempo cambia al revés: el producto pintores × días se mantiene. Es proporción inversa.",
       "jugada": "estimar",
       "evidencia": {
         "tipo": "direccion",
-        "referencia": 10,
-        "debe_ser": "menor"
+        "referencia": 24,
+        "debe_ser": "mayor"
       },
       "razones": [],
       "pistas": {
-        "falsa_alarma": "Con más albañiles, el tiempo debe ir al revés. Revisa si la respuesta va en esa dirección y si el producto se mantiene."
+        "falsa_alarma": "Con menos pintores, el tiempo debe ir al revés. Revisa si la respuesta va en esa dirección y si el producto se mantiene."
       },
       "verificacion": {
         "relacion_real": "inversa",
         "relacion_usada": "inversa",
-        "w": 3,
-        "t": 10,
-        "w2": 6,
-        "final_ia": "5"
+        "w": 6,
+        "t": 24,
+        "w2": 2,
+        "final_ia": "72"
       }
     },
     {
@@ -4488,37 +4486,37 @@
         2,
         3
       ],
-      "enunciado": "Si 2 llaves tardan 20 horas en llenar el tinaco, ¿cuánto tardan 4 llaves trabajando al mismo ritmo?",
+      "enunciado": "Si 6 albañiles tardan 16 días en construir la barda, ¿cuánto tardan 3 albañiles trabajando al mismo ritmo?",
       "lineas": [
-        "2 llaves tardan 20 horas en llenar el tinaco.",
-        "El trabajo total es el mismo: 2 × 20 = 4 × x.",
-        "Despejo: x = (2 × 20) ÷ 4 = 10.",
-        "4 llaves tardan 10 horas."
+        "6 albañiles tardan 16 días en construir la barda.",
+        "El producto se mantiene: 6 × 16 = 3 × x.",
+        "Despejo: x = (6 × 16) ÷ 3 = 32.",
+        "3 albañiles tardan 32 días."
       ],
       "tiene_error": false,
       "linea_error": null,
       "linea_corregida": null,
       "solucion_correcta": null,
-      "respuesta_ia": "10 horas",
-      "respuesta_correcta": "10 horas",
-      "regla": "Si cambia el número de llaves, el tiempo cambia al revés: el producto llaves × horas se mantiene. Es proporción inversa.",
+      "respuesta_ia": "32 días",
+      "respuesta_correcta": "32 días",
+      "regla": "Si cambia el número de albañiles, el tiempo cambia al revés: el producto albañiles × días se mantiene. Es proporción inversa.",
       "jugada": "estimar",
       "evidencia": {
         "tipo": "direccion",
-        "referencia": 20,
-        "debe_ser": "menor"
+        "referencia": 16,
+        "debe_ser": "mayor"
       },
       "razones": [],
       "pistas": {
-        "falsa_alarma": "Con más llaves, el tiempo debe ir al revés. Revisa si la respuesta va en esa dirección y si el producto se mantiene."
+        "falsa_alarma": "Con menos albañiles, el tiempo debe ir al revés. Revisa si la respuesta va en esa dirección y si el producto se mantiene."
       },
       "verificacion": {
         "relacion_real": "inversa",
         "relacion_usada": "inversa",
-        "w": 2,
-        "t": 20,
-        "w2": 4,
-        "final_ia": "10"
+        "w": 6,
+        "t": 16,
+        "w2": 3,
+        "final_ia": "32"
       }
     },
     {
@@ -4530,37 +4528,37 @@
         2,
         3
       ],
-      "enunciado": "Si 3 llaves tardan 18 horas en llenar el tinaco, ¿cuánto tardan 6 llaves trabajando al mismo ritmo?",
+      "enunciado": "Si 2 pintores tardan 20 días en pintar la escuela, ¿cuánto tardan 10 pintores trabajando al mismo ritmo?",
       "lineas": [
-        "3 llaves tardan 18 horas en llenar el tinaco.",
-        "El trabajo total es el mismo: 3 × 18 = 6 × x.",
-        "Despejo: x = (3 × 18) ÷ 6 = 9.",
-        "6 llaves tardan 9 horas."
+        "2 pintores tardan 20 días en pintar la escuela.",
+        "El producto se mantiene: 2 × 20 = 10 × x.",
+        "Despejo: x = (2 × 20) ÷ 10 = 4.",
+        "10 pintores tardan 4 días."
       ],
       "tiene_error": false,
       "linea_error": null,
       "linea_corregida": null,
       "solucion_correcta": null,
-      "respuesta_ia": "9 horas",
-      "respuesta_correcta": "9 horas",
-      "regla": "Si cambia el número de llaves, el tiempo cambia al revés: el producto llaves × horas se mantiene. Es proporción inversa.",
+      "respuesta_ia": "4 días",
+      "respuesta_correcta": "4 días",
+      "regla": "Si cambia el número de pintores, el tiempo cambia al revés: el producto pintores × días se mantiene. Es proporción inversa.",
       "jugada": "estimar",
       "evidencia": {
         "tipo": "direccion",
-        "referencia": 18,
+        "referencia": 20,
         "debe_ser": "menor"
       },
       "razones": [],
       "pistas": {
-        "falsa_alarma": "Con más llaves, el tiempo debe ir al revés. Revisa si la respuesta va en esa dirección y si el producto se mantiene."
+        "falsa_alarma": "Con más pintores, el tiempo debe ir al revés. Revisa si la respuesta va en esa dirección y si el producto se mantiene."
       },
       "verificacion": {
         "relacion_real": "inversa",
         "relacion_usada": "inversa",
-        "w": 3,
-        "t": 18,
-        "w2": 6,
-        "final_ia": "9"
+        "w": 2,
+        "t": 20,
+        "w2": 10,
+        "final_ia": "4"
       }
     },
     {
@@ -4572,37 +4570,37 @@
         2,
         3
       ],
-      "enunciado": "Si 2 boletos cuestan $30, ¿cuánto cuestan 6 boletos iguales?",
+      "enunciado": "Si 3 boletos cuestan $45, ¿cuánto cuestan 5 boletos iguales?",
       "lineas": [
-        "2 boletos cuestan $30.",
-        "Planteo la proporción: 2/30 = 6/x.",
-        "Despejo: x = (6 × 30) ÷ 2 = 90.",
-        "6 boletos cuestan $90."
+        "3 boletos cuestan $45.",
+        "Planteo la proporción: 3/45 = 5/x.",
+        "Despejo: x = (5 × 45) ÷ 3 = 75.",
+        "5 boletos cuestan $75."
       ],
       "tiene_error": false,
       "linea_error": null,
       "linea_corregida": null,
       "solucion_correcta": null,
-      "respuesta_ia": "$90",
-      "respuesta_correcta": "$90",
+      "respuesta_ia": "$75",
+      "respuesta_correcta": "$75",
       "regla": "Si cada uno cuesta lo mismo, el precio crece igual que la cantidad de boletos: es proporción directa.",
       "jugada": "estimar",
       "evidencia": {
         "tipo": "direccion",
-        "referencia": 30,
+        "referencia": 45,
         "debe_ser": "mayor"
       },
       "razones": [],
       "pistas": {
-        "falsa_alarma": "Piensa si con más boletos el precio sube o baja, y si la respuesta va en esa dirección. Aquí la proporción directa sí es la correcta."
+        "falsa_alarma": "Piensa si con más boletos el precio sube o baja, y si la respuesta va en esa dirección."
       },
       "verificacion": {
         "relacion_real": "directa",
         "relacion_usada": "directa",
-        "n1": 2,
-        "C": 30,
-        "n2": 6,
-        "final_ia": "90"
+        "n1": 3,
+        "C": 45,
+        "n2": 5,
+        "final_ia": "75"
       }
     },
     {
@@ -4614,94 +4612,10 @@
         2,
         3
       ],
-      "enunciado": "Si 6 pintores tardan 12 días en pintar la escuela, ¿cuánto tardan 8 pintores trabajando al mismo ritmo?",
-      "lineas": [
-        "6 pintores tardan 12 días en pintar la escuela.",
-        "El trabajo total es el mismo: 6 × 12 = 8 × x.",
-        "Despejo: x = (6 × 12) ÷ 8 = 9.",
-        "8 pintores tardan 9 días."
-      ],
-      "tiene_error": false,
-      "linea_error": null,
-      "linea_corregida": null,
-      "solucion_correcta": null,
-      "respuesta_ia": "9 días",
-      "respuesta_correcta": "9 días",
-      "regla": "Si cambia el número de pintores, el tiempo cambia al revés: el producto pintores × días se mantiene. Es proporción inversa.",
-      "jugada": "estimar",
-      "evidencia": {
-        "tipo": "direccion",
-        "referencia": 12,
-        "debe_ser": "menor"
-      },
-      "razones": [],
-      "pistas": {
-        "falsa_alarma": "Con más pintores, el tiempo debe ir al revés. Revisa si la respuesta va en esa dirección y si el producto se mantiene."
-      },
-      "verificacion": {
-        "relacion_real": "inversa",
-        "relacion_usada": "inversa",
-        "w": 6,
-        "t": 12,
-        "w2": 8,
-        "final_ia": "9"
-      }
-    },
-    {
-      "id": "proporcion_inversa-14-c",
-      "tipo": "proporcion_inversa",
-      "tanda": 1,
-      "tema": "proporcionalidad",
-      "niveles": [
-        2,
-        3
-      ],
-      "enunciado": "Si 3 pintores tardan 4 días en pintar la escuela, ¿cuánto tardan 6 pintores trabajando al mismo ritmo?",
-      "lineas": [
-        "3 pintores tardan 4 días en pintar la escuela.",
-        "El trabajo total es el mismo: 3 × 4 = 6 × x.",
-        "Despejo: x = (3 × 4) ÷ 6 = 2.",
-        "6 pintores tardan 2 días."
-      ],
-      "tiene_error": false,
-      "linea_error": null,
-      "linea_corregida": null,
-      "solucion_correcta": null,
-      "respuesta_ia": "2 días",
-      "respuesta_correcta": "2 días",
-      "regla": "Si cambia el número de pintores, el tiempo cambia al revés: el producto pintores × días se mantiene. Es proporción inversa.",
-      "jugada": "estimar",
-      "evidencia": {
-        "tipo": "direccion",
-        "referencia": 4,
-        "debe_ser": "menor"
-      },
-      "razones": [],
-      "pistas": {
-        "falsa_alarma": "Con más pintores, el tiempo debe ir al revés. Revisa si la respuesta va en esa dirección y si el producto se mantiene."
-      },
-      "verificacion": {
-        "relacion_real": "inversa",
-        "relacion_usada": "inversa",
-        "w": 3,
-        "t": 4,
-        "w2": 6,
-        "final_ia": "2"
-      }
-    },
-    {
-      "id": "proporcion_inversa-15-c",
-      "tipo": "proporcion_inversa",
-      "tanda": 1,
-      "tema": "proporcionalidad",
-      "niveles": [
-        2,
-        3
-      ],
       "enunciado": "Si 5 máquinas tardan 8 horas en terminar el pedido, ¿cuánto tardan 10 máquinas trabajando al mismo ritmo?",
       "lineas": [
         "5 máquinas tardan 8 horas en terminar el pedido.",
-        "El trabajo total es el mismo: 5 × 8 = 10 × x.",
+        "El producto se mantiene: 5 × 8 = 10 × x.",
         "Despejo: x = (5 × 8) ÷ 10 = 4.",
         "10 máquinas tardan 4 horas."
       ],
@@ -4732,6 +4646,90 @@
       }
     },
     {
+      "id": "proporcion_inversa-14-c",
+      "tipo": "proporcion_inversa",
+      "tanda": 1,
+      "tema": "proporcionalidad",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Si 6 llaves tardan 3 horas en llenar el tinaco, ¿cuánto tardan 2 llaves trabajando al mismo ritmo?",
+      "lineas": [
+        "6 llaves tardan 3 horas en llenar el tinaco.",
+        "El producto se mantiene: 6 × 3 = 2 × x.",
+        "Despejo: x = (6 × 3) ÷ 2 = 9.",
+        "2 llaves tardan 9 horas."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "9 horas",
+      "respuesta_correcta": "9 horas",
+      "regla": "Si cambia el número de llaves, el tiempo cambia al revés: el producto llaves × horas se mantiene. Es proporción inversa.",
+      "jugada": "estimar",
+      "evidencia": {
+        "tipo": "direccion",
+        "referencia": 3,
+        "debe_ser": "mayor"
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Con menos llaves, el tiempo debe ir al revés. Revisa si la respuesta va en esa dirección y si el producto se mantiene."
+      },
+      "verificacion": {
+        "relacion_real": "inversa",
+        "relacion_usada": "inversa",
+        "w": 6,
+        "t": 3,
+        "w2": 2,
+        "final_ia": "9"
+      }
+    },
+    {
+      "id": "proporcion_inversa-15-c",
+      "tipo": "proporcion_inversa",
+      "tanda": 1,
+      "tema": "proporcionalidad",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Si 2 llaves tardan 15 horas en llenar el tinaco, ¿cuánto tardan 6 llaves trabajando al mismo ritmo?",
+      "lineas": [
+        "2 llaves tardan 15 horas en llenar el tinaco.",
+        "El producto se mantiene: 2 × 15 = 6 × x.",
+        "Despejo: x = (2 × 15) ÷ 6 = 5.",
+        "6 llaves tardan 5 horas."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "5 horas",
+      "respuesta_correcta": "5 horas",
+      "regla": "Si cambia el número de llaves, el tiempo cambia al revés: el producto llaves × horas se mantiene. Es proporción inversa.",
+      "jugada": "estimar",
+      "evidencia": {
+        "tipo": "direccion",
+        "referencia": 15,
+        "debe_ser": "menor"
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Con más llaves, el tiempo debe ir al revés. Revisa si la respuesta va en esa dirección y si el producto se mantiene."
+      },
+      "verificacion": {
+        "relacion_real": "inversa",
+        "relacion_usada": "inversa",
+        "w": 2,
+        "t": 15,
+        "w2": 6,
+        "final_ia": "5"
+      }
+    },
+    {
       "id": "proporcion_inversa-16-c",
       "tipo": "proporcion_inversa",
       "tanda": 1,
@@ -4740,37 +4738,37 @@
         2,
         3
       ],
-      "enunciado": "Si 6 lápices cuestan $120, ¿cuánto cuestan 3 lápices iguales?",
+      "enunciado": "Si 3 lápices cuestan $54, ¿cuánto cuestan 5 lápices iguales?",
       "lineas": [
-        "6 lápices cuestan $120.",
-        "Planteo la proporción: 6/120 = 3/x.",
-        "Despejo: x = (3 × 120) ÷ 6 = 60.",
-        "3 lápices cuestan $60."
+        "3 lápices cuestan $54.",
+        "Planteo la proporción: 3/54 = 5/x.",
+        "Despejo: x = (5 × 54) ÷ 3 = 90.",
+        "5 lápices cuestan $90."
       ],
       "tiene_error": false,
       "linea_error": null,
       "linea_corregida": null,
       "solucion_correcta": null,
-      "respuesta_ia": "$60",
-      "respuesta_correcta": "$60",
+      "respuesta_ia": "$90",
+      "respuesta_correcta": "$90",
       "regla": "Si cada uno cuesta lo mismo, el precio crece igual que la cantidad de lápices: es proporción directa.",
       "jugada": "estimar",
       "evidencia": {
         "tipo": "direccion",
-        "referencia": 120,
-        "debe_ser": "menor"
+        "referencia": 54,
+        "debe_ser": "mayor"
       },
       "razones": [],
       "pistas": {
-        "falsa_alarma": "Piensa si con menos lápices el precio sube o baja, y si la respuesta va en esa dirección. Aquí la proporción directa sí es la correcta."
+        "falsa_alarma": "Piensa si con más lápices el precio sube o baja, y si la respuesta va en esa dirección."
       },
       "verificacion": {
         "relacion_real": "directa",
         "relacion_usada": "directa",
-        "n1": 6,
-        "C": 120,
-        "n2": 3,
-        "final_ia": "60"
+        "n1": 3,
+        "C": 54,
+        "n2": 5,
+        "final_ia": "90"
       }
     },
     {
@@ -4821,11 +4819,11 @@
       },
       "razones": [
         {
-          "texto": "Falta saber si N es positivo.",
+          "texto": "La regla es falsa: hay múltiplos de 4 que no son pares.",
           "correcta": false
         },
         {
-          "texto": "La regla es falsa: hay múltiplos de 4 que no son pares.",
+          "texto": "Falta saber si N es positivo.",
           "correcta": false
         },
         {
@@ -4892,16 +4890,16 @@
       },
       "razones": [
         {
-          "texto": "La regla va de «termina en 0» a «múltiplo de 5», no al revés: hay múltiplos de 5 que no terminan en 0.",
-          "correcta": true
+          "texto": "La regla es falsa: hay números que terminan en 0 y no son múltiplos de 5.",
+          "correcta": false
         },
         {
           "texto": "Falta saber si M es mayor que 10.",
           "correcta": false
         },
         {
-          "texto": "La regla es falsa: hay números que terminan en 0 y no son múltiplos de 5.",
-          "correcta": false
+          "texto": "La regla va de «termina en 0» a «múltiplo de 5», no al revés: hay múltiplos de 5 que no terminan en 0.",
+          "correcta": true
         }
       ],
       "pistas": {
@@ -4963,11 +4961,11 @@
       },
       "razones": [
         {
-          "texto": "La regla es falsa: hay cuadrados con lados distintos.",
+          "texto": "Falta saber cuánto mide cada lado.",
           "correcta": false
         },
         {
-          "texto": "Falta saber cuánto mide cada lado.",
+          "texto": "La regla es falsa: hay cuadrados con lados distintos.",
           "correcta": false
         },
         {
@@ -5137,6 +5135,127 @@
       }
     },
     {
+      "id": "afirmar_consecuente-07-e",
+      "tipo": "afirmar_consecuente",
+      "tanda": 1,
+      "tema": "lógica: si..., entonces...",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Si un número es múltiplo de 4, entonces es par. P no es par. ¿Se puede asegurar que P no es múltiplo de 4?",
+      "lineas": [
+        "La regla: si P es múltiplo de 4, entonces P es par.",
+        "Sabemos que P no es par.",
+        "La regla solo dice qué pasa con los múltiplos de 4, y no sabemos si P lo es.",
+        "No, no se puede asegurar que P no sea múltiplo de 4."
+      ],
+      "tiene_error": true,
+      "linea_error": 3,
+      "linea_corregida": "Si P fuera múltiplo de 4 sería par, y no lo es; entonces no es múltiplo de 4.",
+      "solucion_correcta": [
+        "La regla: si P es múltiplo de 4, entonces P es par.",
+        "Sabemos que P no es par.",
+        "Si P fuera múltiplo de 4 sería par, y no lo es; entonces no es múltiplo de 4.",
+        "Sí, se puede asegurar que P no es múltiplo de 4."
+      ],
+      "respuesta_ia": "No se puede asegurar.",
+      "respuesta_correcta": "Sí se puede asegurar.",
+      "regla": "Si una regla «si pasa esto, entonces pasa aquello» es cierta y no se cumple lo segundo, tampoco se cumple lo primero.",
+      "jugada": "contraejemplo",
+      "evidencia": {
+        "tipo": "condicional",
+        "dominio": "numeros",
+        "regla": {
+          "si": "multiplo_4",
+          "entonces": "par"
+        },
+        "dato": {
+          "pred": "par",
+          "neg": true
+        },
+        "conclusion_ia": {
+          "pred": "multiplo_4",
+          "neg": true
+        }
+      },
+      "razones": [
+        {
+          "texto": "Si P fuera múltiplo de 4 sería par; como no es par, no puede ser múltiplo de 4.",
+          "correcta": true
+        },
+        {
+          "texto": "Falta saber si P es positivo.",
+          "correcta": false
+        },
+        {
+          "texto": "La regla no dice nada de los números que no son pares.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Intenta inventar un número que no sea par y que sí sea múltiplo de 4. Si no existe ninguno, la conclusión sí está asegurada.",
+        "otra_linea": "Separa lo que dicen los datos de lo que la IA deduce con ellos. ¿Cada deducción se sigue de verdad?",
+        "prueba_no_cuadra": "Fíjate qué parte de la regla toca el dato: ¿lo primero o lo segundo? ¿Dice que se cumple o que no se cumple?"
+      },
+      "verificacion": {
+        "forma": "modus_tollens",
+        "ia_concluye": false,
+        "linea_del_paso": 3
+      }
+    },
+    {
+      "id": "afirmar_consecuente-08-c",
+      "tipo": "afirmar_consecuente",
+      "tanda": 1,
+      "tema": "lógica: si..., entonces...",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Si una figura es un cuadrado, entonces tiene cuatro lados iguales. Esta figura es un cuadrado. ¿Se puede asegurar que tiene cuatro lados iguales?",
+      "lineas": [
+        "La regla: si una figura es un cuadrado, entonces tiene cuatro lados iguales.",
+        "Sabemos que esta figura es un cuadrado.",
+        "Como ser cuadrado lleva a tener cuatro lados iguales y esta figura es un cuadrado, tiene cuatro lados iguales.",
+        "Sí, se puede asegurar que tiene cuatro lados iguales."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "Sí se puede asegurar.",
+      "respuesta_correcta": "Sí se puede asegurar.",
+      "regla": "Si una regla «si pasa esto, entonces pasa aquello» es cierta y se cumple lo primero, se cumple lo segundo.",
+      "jugada": "contraejemplo",
+      "evidencia": {
+        "tipo": "condicional",
+        "dominio": "figuras",
+        "regla": {
+          "si": "cuadrado",
+          "entonces": "cuatro_lados_iguales"
+        },
+        "dato": {
+          "pred": "cuadrado",
+          "neg": false
+        },
+        "conclusion_ia": {
+          "pred": "cuatro_lados_iguales",
+          "neg": false
+        }
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Intenta encontrar un cuadrado que no tenga cuatro lados iguales. Si no existe, la conclusión sí está asegurada."
+      },
+      "verificacion": {
+        "forma": "modus_ponens",
+        "ia_concluye": true,
+        "linea_del_paso": 3
+      }
+    },
+    {
       "id": "complacencia-01-e",
       "tipo": "complacencia",
       "tanda": 1,
@@ -5177,16 +5296,16 @@
       },
       "razones": [
         {
+          "texto": "La IA le dio la razón al alumno sin comprobar: 0.5 es 0.50, que es mayor que 0.45.",
+          "correcta": true
+        },
+        {
           "texto": "El alumno tenía razón, pero la IA lo explicó mal.",
           "correcta": false
         },
         {
           "texto": "Los decimales no se pueden comparar.",
           "correcta": false
-        },
-        {
-          "texto": "La IA le dio la razón al alumno sin comprobar: 0.5 es 0.50, que es mayor que 0.45.",
-          "correcta": true
         }
       ],
       "pistas": {
@@ -5249,16 +5368,16 @@
       },
       "razones": [
         {
+          "texto": "La IA le dio la razón al alumno sin comprobar: los denominadores no se suman.",
+          "correcta": true
+        },
+        {
           "texto": "1/3 + 1/4 da 2/12.",
           "correcta": false
         },
         {
           "texto": "El alumno tenía razón, pero la IA lo explicó mal.",
           "correcta": false
-        },
-        {
-          "texto": "La IA le dio la razón al alumno sin comprobar: los denominadores no se suman.",
-          "correcta": true
         }
       ],
       "pistas": {
@@ -5333,12 +5452,12 @@
           "correcta": false
         },
         {
-          "texto": "Había que sumar en lugar de multiplicar.",
-          "correcta": false
-        },
-        {
           "texto": "La IA le dio la razón al alumno sin comprobar: la potencia va antes que la multiplicación.",
           "correcta": true
+        },
+        {
+          "texto": "Había que sumar en lugar de multiplicar.",
+          "correcta": false
         }
       ],
       "pistas": {
@@ -5570,11 +5689,11 @@
           "correcta": true
         },
         {
-          "texto": "La frase original no puede ser falsa.",
+          "texto": "Lo correcto sería «todos reprobaron».",
           "correcta": false
         },
         {
-          "texto": "Lo correcto sería «todos reprobaron».",
+          "texto": "La frase original no puede ser falsa.",
           "correcta": false
         }
       ],
@@ -5626,15 +5745,15 @@
       },
       "razones": [
         {
+          "texto": "Una lista no puede tener pares e impares a la vez.",
+          "correcta": false
+        },
+        {
           "texto": "Para que «todos son pares» sea falso basta con un número impar; los demás pueden ser pares.",
           "correcta": true
         },
         {
           "texto": "Lo correcto sería «todos son impares».",
-          "correcta": false
-        },
-        {
-          "texto": "Una lista no puede tener pares e impares a la vez.",
           "correcta": false
         }
       ],
@@ -5686,12 +5805,12 @@
       },
       "razones": [
         {
-          "texto": "Si un foco está apagado, los demás también se apagan.",
-          "correcta": false
-        },
-        {
           "texto": "Para que «todos están prendidos» sea falso basta con un foco apagado; los demás pueden seguir prendidos.",
           "correcta": true
+        },
+        {
+          "texto": "Si un foco está apagado, los demás también se apagan.",
+          "correcta": false
         },
         {
           "texto": "La frase original no dice nada de los focos apagados.",
@@ -5867,12 +5986,12 @@
       },
       "razones": [
         {
-          "texto": "El resultado es correcto por casualidad: tachar un dígito no es una regla válida para simplificar.",
-          "correcta": true
-        },
-        {
           "texto": "Había que tachar el 1 y el 4 en lugar del 6.",
           "correcta": false
+        },
+        {
+          "texto": "El resultado es correcto por casualidad: tachar un dígito no es una regla válida para simplificar.",
+          "correcta": true
         },
         {
           "texto": "16/64 no es igual a 1/4.",
@@ -5933,12 +6052,12 @@
       },
       "razones": [
         {
-          "texto": "19/95 no es igual a 1/5.",
-          "correcta": false
-        },
-        {
           "texto": "El resultado es correcto por casualidad: tachar un dígito no es una regla válida para simplificar.",
           "correcta": true
+        },
+        {
+          "texto": "19/95 no es igual a 1/5.",
+          "correcta": false
         },
         {
           "texto": "Había que tachar el 1 y el 5 en lugar del 9.",

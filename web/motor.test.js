@@ -87,9 +87,9 @@ test("el motor vuelve a derivar si cada caso tiene error, con aritmética exacta
   for (const c of CASOS) assert.equal(derivarError(c), c.tiene_error, c.id);
 });
 
-test("el banco trae los 90 casos de la tanda 1, mitad y mitad", () => {
-  assert.equal(CASOS.length, 90);
-  assert.equal(CON_ERROR.length, 45);
+test("el banco trae mitad de casos con error y mitad de controles", () => {
+  assert.ok(CASOS.length >= 90);
+  assert.equal(CON_ERROR.length * 2, CASOS.length);
 });
 
 // --- Las pruebas del alumno ----------------------------------------------------------------
@@ -180,6 +180,8 @@ test("el formulario no delata la verdad: misma forma en errores y controles de u
   for (const [clave, porFirma] of firmas) {
     assert.equal(porFirma.size, 1, `${clave}: ${[...porFirma.keys()]}`);
     const verdades = new Set([...porFirma.values()][0]);
+    // En «si..., entonces...» hay pocos casos por combinación de dominio y conclusión. Ahí la mezcla
+    // la vigila tests/test_banco.py: lo que concluye la IA aparece con error y sin error.
     if (!clave.startsWith("afirmar_consecuente")) assert.equal(verdades.size, 2, `${clave} no mezcla errores y controles`);
   }
 });

@@ -655,7 +655,11 @@ export function reparacion(caso, rng = Math.random) {
   if (ev.tipo === "sustitucion") final = { tipo: "numero", etiqueta: "Entonces x =" };
   if (ev.tipo === "valor_de_prueba") final = { tipo: "desigualdad", etiqueta: "Entonces x" };
   if (ev.tipo === "recalculo_o_extremo") final = { tipo: "numero", etiqueta: "Precio final: $" };
-  if (ev.tipo === "direccion") final = { tipo: "numero", etiqueta: `Tardan (${unidadDe(caso.respuesta_correcta)})` };
+  if (ev.tipo === "direccion") {
+    final = caso.respuesta_correcta.startsWith("$")
+      ? { tipo: "numero", etiqueta: "Precio correcto: $" }
+      : { tipo: "numero", etiqueta: `Tardan (${unidadDe(caso.respuesta_correcta)})` };
+  }
   return { linea: k, opciones, final };
 }
 

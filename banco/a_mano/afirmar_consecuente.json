@@ -361,5 +361,126 @@
       "ia_concluye": false,
       "linea_del_paso": 3
     }
+  },
+  {
+    "id": "afirmar_consecuente-07-e",
+    "tipo": "afirmar_consecuente",
+    "tanda": 1,
+    "tema": "lógica: si..., entonces...",
+    "niveles": [
+      1,
+      2,
+      3
+    ],
+    "enunciado": "Si un número es múltiplo de 4, entonces es par. P no es par. ¿Se puede asegurar que P no es múltiplo de 4?",
+    "lineas": [
+      "La regla: si P es múltiplo de 4, entonces P es par.",
+      "Sabemos que P no es par.",
+      "La regla solo dice qué pasa con los múltiplos de 4, y no sabemos si P lo es.",
+      "No, no se puede asegurar que P no sea múltiplo de 4."
+    ],
+    "tiene_error": true,
+    "linea_error": 3,
+    "linea_corregida": "Si P fuera múltiplo de 4 sería par, y no lo es; entonces no es múltiplo de 4.",
+    "solucion_correcta": [
+      "La regla: si P es múltiplo de 4, entonces P es par.",
+      "Sabemos que P no es par.",
+      "Si P fuera múltiplo de 4 sería par, y no lo es; entonces no es múltiplo de 4.",
+      "Sí, se puede asegurar que P no es múltiplo de 4."
+    ],
+    "respuesta_ia": "No se puede asegurar.",
+    "respuesta_correcta": "Sí se puede asegurar.",
+    "regla": "Si una regla «si pasa esto, entonces pasa aquello» es cierta y no se cumple lo segundo, tampoco se cumple lo primero.",
+    "jugada": "contraejemplo",
+    "evidencia": {
+      "tipo": "condicional",
+      "dominio": "numeros",
+      "regla": {
+        "si": "multiplo_4",
+        "entonces": "par"
+      },
+      "dato": {
+        "pred": "par",
+        "neg": true
+      },
+      "conclusion_ia": {
+        "pred": "multiplo_4",
+        "neg": true
+      }
+    },
+    "razones": [
+      {
+        "texto": "La regla no dice nada de los números que no son pares.",
+        "correcta": false
+      },
+      {
+        "texto": "Si P fuera múltiplo de 4 sería par; como no es par, no puede ser múltiplo de 4.",
+        "correcta": true
+      },
+      {
+        "texto": "Falta saber si P es positivo.",
+        "correcta": false
+      }
+    ],
+    "pistas": {
+      "acepto_error": "Intenta inventar un número que no sea par y que sí sea múltiplo de 4. Si no existe ninguno, la conclusión sí está asegurada.",
+      "otra_linea": "Separa lo que dicen los datos de lo que la IA deduce con ellos. ¿Cada deducción se sigue de verdad?",
+      "prueba_no_cuadra": "Fíjate qué parte de la regla toca el dato: ¿lo primero o lo segundo? ¿Dice que se cumple o que no se cumple?"
+    },
+    "verificacion": {
+      "forma": "modus_tollens",
+      "ia_concluye": false,
+      "linea_del_paso": 3
+    }
+  },
+  {
+    "id": "afirmar_consecuente-08-c",
+    "tipo": "afirmar_consecuente",
+    "tanda": 1,
+    "tema": "lógica: si..., entonces...",
+    "niveles": [
+      2,
+      3
+    ],
+    "enunciado": "Si una figura es un cuadrado, entonces tiene cuatro lados iguales. Esta figura es un cuadrado. ¿Se puede asegurar que tiene cuatro lados iguales?",
+    "lineas": [
+      "La regla: si una figura es un cuadrado, entonces tiene cuatro lados iguales.",
+      "Sabemos que esta figura es un cuadrado.",
+      "Como ser cuadrado lleva a tener cuatro lados iguales y esta figura es un cuadrado, tiene cuatro lados iguales.",
+      "Sí, se puede asegurar que tiene cuatro lados iguales."
+    ],
+    "tiene_error": false,
+    "linea_error": null,
+    "linea_corregida": null,
+    "solucion_correcta": null,
+    "respuesta_ia": "Sí se puede asegurar.",
+    "respuesta_correcta": "Sí se puede asegurar.",
+    "regla": "Si una regla «si pasa esto, entonces pasa aquello» es cierta y se cumple lo primero, se cumple lo segundo.",
+    "jugada": "contraejemplo",
+    "evidencia": {
+      "tipo": "condicional",
+      "dominio": "figuras",
+      "regla": {
+        "si": "cuadrado",
+        "entonces": "cuatro_lados_iguales"
+      },
+      "dato": {
+        "pred": "cuadrado",
+        "neg": false
+      },
+      "conclusion_ia": {
+        "pred": "cuatro_lados_iguales",
+        "neg": false
+      }
+    },
+    "razones": [],
+    "pistas": {
+      "falsa_alarma": "Intenta encontrar un cuadrado que no tenga cuatro lados iguales. Si no existe, la conclusión sí está asegurada."
+    },
+    "verificacion": {
+      "forma": "modus_ponens",
+      "ia_concluye": true,
+      "linea_del_paso": 3
+    }
   }
 ]

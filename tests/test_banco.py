@@ -44,9 +44,38 @@ def test_todos_los_casos_tienen_cuatro_lineas():
     assert all(len(c.lineas) == 4 for c in BANCO)
 
 
-def test_el_nivel_1_no_lleva_controles_y_si_todos_los_errores():
+def test_el_nivel_1_no_lleva_controles_y_cada_tipo_tiene_errores_ahi():
     assert all(1 not in c.niveles for c in CONTROLES)
-    assert all(1 in c.niveles for c in CON_ERROR)
+    for tipo in {c.tipo for c in BANCO}:
+        assert sum(1 for c in CON_ERROR if c.tipo == tipo and 1 in c.niveles) >= 3, tipo
+
+
+def test_un_error_en_contexto_directo_no_va_en_el_nivel_1():
+    # El ejemplo resuelto del tipo es inverso y usa el producto: no se puede enseñar ese método como
+    # correcto y enseguida presentarlo como el error avisado.
+    directos = [c for c in CON_ERROR if c.tipo == "proporcion_inversa" and c.verificacion["relacion_real"] == "directa"]
+    assert directos and all(1 not in c.niveles for c in directos)
+
+
+def _verdades(casos, clave):
+    vistas = {}
+    for c in casos:
+        vistas.setdefault(clave(c), set()).add(c.tiene_error)
+    return vistas
+
+
+def test_en_proporcion_ni_el_contexto_ni_el_metodo_delatan_la_verdad():
+    prop = [c for c in BANCO if c.tipo == "proporcion_inversa"]
+    for nombre, clave in [("contexto", lambda c: c.verificacion["relacion_real"]),
+                          ("método", lambda c: c.verificacion["relacion_usada"])]:
+        for valor, verdades in _verdades(prop, clave).items():
+            assert verdades == {True, False}, f"{nombre} {valor} solo aparece con tiene_error={verdades}"
+
+
+def test_en_si_entonces_lo_que_concluye_la_ia_no_delata_la_verdad():
+    cond = [c for c in BANCO if c.tipo == "afirmar_consecuente"]
+    for concluye, verdades in _verdades(cond, lambda c: c.verificacion["ia_concluye"]).items():
+        assert verdades == {True, False}, f"ia_concluye={concluye} solo aparece con tiene_error={verdades}"
 
 
 def test_los_errores_traen_la_solucion_completa():
@@ -185,3 +214,17 @@ def test_atrapa_un_control_que_repite_el_enunciado_de_un_error():
     copia.enunciado = error.enunciado
     banco = [c for c in BANCO if c.id != copia.id] + [copia]
     assert any("enunciados repetidos" in p for p in verificar_banco(banco))
+
+
+def test_atrapa_un_error_directo_en_el_nivel_1():
+    caso = next(c for c in CON_ERROR if c.tipo == "proporcion_inversa" and c.verificacion["relacion_real"] == "directa")
+    roto = copy.deepcopy(caso)
+    roto.niveles = [1, 2, 3]
+    assert any("nivel 1" in p for p in verificar_caso(roto))
+
+
+def test_atrapa_un_error_directo_que_no_viola_la_direccion():
+    caso = next(c for c in CON_ERROR if c.tipo == "proporcion_inversa" and c.verificacion["relacion_real"] == "directa")
+    roto = copy.deepcopy(caso)
+    roto.verificacion["relacion_usada"] = "directa"
+    assert verificar_caso(roto)

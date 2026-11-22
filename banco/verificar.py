@@ -89,8 +89,6 @@ def _revision_comun(c: Caso) -> list[str]:
         correctas = [r for r in c.razones if r.get("correcta")]
         if len(c.razones) < 2 or len(correctas) != 1:
             p.append("el menú de razones debe tener al menos dos opciones y una sola correcta")
-        if c.tanda == 1 and 1 not in c.niveles:
-            p.append("los casos con error de la tanda 1 deben aparecer en el nivel 1")
     else:
         if c.respuesta_ia != c.respuesta_correcta:
             p.append("control cuya respuesta no es la correcta")
@@ -275,22 +273,46 @@ def _v_porcentajes_sucesivos(c: Caso) -> list[str]:
     return p
 
 
+_ERRORES_PROPORCION = {("inversa", "directa"), ("directa", "inversa")}
+
+
 def _v_proporcion_inversa(c: Caso) -> list[str]:
     v = c.verificacion
     p = []
     real_rel, usada = v["relacion_real"], v["relacion_usada"]
     if c.tiene_error != (usada != real_rel):
         p.append("tiene_error no coincide con la relación usada frente a la real")
-    if c.tiene_error and (real_rel, usada, c.linea_error) != ("inversa", "directa", 2):
-        p.append("el error de este tipo es usar proporción directa donde es inversa, en la línea 2")
+    if c.tiene_error and ((real_rel, usada) not in _ERRORES_PROPORCION or c.linea_error != 2):
+        p.append("el error de este tipo es usar la relación equivocada, en la línea 2")
     final = F(v["final_ia"])
     if real_rel == "directa":
         n1, C, n2 = v["n1"], v["C"], v["n2"]
         real = F(n2 * C, n1)
-        if final != real:
+
+        def frags_directa(producto: bool, x):
+            if producto:
+                return [[f"{n1} ", dinero(C)], f"{n1} × {C} = {n2} × x", f"({n1} × {C}) ÷ {n2} = {num(x)}",
+                        [f"{n2} ", dinero(x)]]
+            return [[f"{n1} ", dinero(C)], f"{n1}/{C} = {n2}/x", f"({n2} × {C}) ÷ {n1} = {num(x)}",
+                    [f"{n2} ", dinero(x)]]
+
+        if c.tiene_error:
+            if final != F(n1 * C, n2):
+                p.append("el resultado del caso con error no sigue el producto constante")
+            if final == real:
+                p.append("el caso con error llega al resultado correcto")
+            if (n2 > n1) == (final > C):
+                p.append("el error no viola la dirección del cambio, así que estimar no lo detectaría")
+            if 1 in c.niveles:
+                p.append("un error en contexto directo no va en el nivel 1: el ejemplo resuelto del tipo usa el producto")
+            if (final * 100).denominator != 1:
+                p.append("el resultado de la IA no es una cantidad exacta en centavos")
+                return p
+        elif final != real:
             p.append("el control directo no llega al resultado correcto")
-        p += _texto(c.lineas, [[f"{n1} ", dinero(C)], f"{n1}/{C} = {n2}/x",
-                               f"({n2} × {C}) ÷ {n1} = {num(real)}", [f"{n2} ", dinero(real)]], "la IA")
+        p += _texto(c.lineas, frags_directa(c.tiene_error, final), "la IA")
+        if c.tiene_error:
+            p += _texto(c.solucion_correcta, frags_directa(False, real), "la solución")
         if c.respuesta_correcta != dinero(real) or c.respuesta_ia != dinero(final):
             p.append("las respuestas no coinciden con el resultado recalculado")
         if c.evidencia["referencia"] != C or c.evidencia["debe_ser"] != ("mayor" if n2 > n1 else "menor"):
@@ -574,6 +596,11 @@ def verificar_banco(casos: list[Caso]) -> list[str]:
     for c in casos:
         por_tipo.setdefault(c.tipo, Counter())[c.tiene_error] += 1
         problemas += verificar_caso(c)
+    # Cada tipo de la tanda 1 necesita casos con error en el nivel 1, donde el error viene avisado.
+    for tipo in {c.tipo for c in casos if c.tanda == 1}:
+        en_nivel_1 = sum(1 for c in casos if c.tipo == tipo and c.tiene_error and 1 in c.niveles)
+        if en_nivel_1 < 3:
+            problemas.append(f"{tipo}: solo {en_nivel_1} casos con error en el nivel 1; hacen falta 3")
     for tipo, cuenta in por_tipo.items():
         if cuenta[True] != cuenta[False]:
             problemas.append(f"{tipo}: {cuenta[True]} casos con error y {cuenta[False]} controles; "

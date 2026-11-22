@@ -111,11 +111,12 @@ En los dos modos no se toca el perfil guardado.
 - en complacencia, el resultado correcto ya lo escribió la IA en los controles;
 - en «si..., entonces...» y en negar «todos», la confirmación es elegir una opción.
 
-**Pistas superficiales conocidas del banco actual:**
-- los contextos de proporción directa siempre son controles;
-- la única respuesta de la IA «No se puede asegurar» es un control.
-
-Se corrigen con más casos escritos a mano.
+**Pistas superficiales, corregidas el 22-nov y fijadas con pruebas:**
+- **En proporción**, los dos contextos (inverso y directo) y los dos métodos (la proporción y el producto constante) aparecen con error y sin error. Saber qué método usó la IA no delata nada si no se sabe qué relación corresponde.
+  - Los errores en contexto directo no van en el nivel 1, porque el ejemplo resuelto del tipo es inverso y usa el producto.
+- **En «si..., entonces...»**, la IA concluye «sí se puede» y «no se puede» tanto en casos con error como en controles. El error nuevo es negar una conclusión válida: «no es par, así que no se puede asegurar que no sea múltiplo de 4».
+  - Es una elección didáctica, porque a mucha gente le cuesta esa forma. No es una falla de IA documentada.
+- **Lo que queda:** en ese tipo, con pocos casos, la combinación de dominio y conclusión todavía no está balanceada (por ejemplo, con números, solo un caso dice «no se puede»). Se corrige con más casos escritos a mano, revisados por personas.
 
 ## La verdad la decide el código
 
@@ -145,14 +146,14 @@ Si la IA se equivoca, el banco no puede depender de una IA para saber qué es co
 
 | Pieza | Estado |
 |---|---|
-| Banco de la tanda 1: 8 tipos, 90 casos (45 con error y 45 controles), todos de cuatro líneas, con solución completa, evidencia por tipo y los dos casos del pitch | Hecho |
-| Verificador y 169 pruebas | Hecho |
+| Banco de la tanda 1: 8 tipos, 92 casos (46 con error y 46 controles), todos de cuatro líneas, con solución completa, evidencia por tipo y los dos casos del pitch | Hecho |
+| Verificador y 177 pruebas | Hecho |
 | Revisión por dos personas de la redacción y de las pistas | Por hacer |
 | Más casos escritos a mano (hoy 3 con error y 3 controles por tipo) | Por hacer |
 | Opciones de reparación guiada (una línea corregida bien y otra plausible pero mal) | Por hacer |
 | Flujo del alumno: niveles por tipo, prueba por formulario, pista y segundo intento, reparación, revelado, resumen, repaso, demo y enlace directo | Hecho. Recorrido en el navegador: todos los tipos de campo, la falsa alarma con segundo intento, la entrada ilegible, la recarga y el resumen de la demo. Probado solo con pruebas de Node: subir y bajar de nivel, el repaso y la ronda completa de cuatro casos. Falta probarlo en un teléfono real. |
 | «Tus patrones»: sesgos propios calculados con el historial, en el resumen y en «Ver mis patrones» | Hecho. Probado en el navegador: sin datos, con un historial sembrado, en el resumen de una ronda y en la demo, donde no aparece. Las rondas las recorrió un guion que pulsa los botones de la página. |
-| Motor del flujo en `web/motor.js` y 39 pruebas en Node: rederiva la verdad de los 90 casos, simula trayectorias y comprueba que confirmar no se logra copiando | Hecho |
+| Motor del flujo en `web/motor.js` y 39 pruebas en Node: rederiva la verdad de los 92 casos, simula trayectorias y comprueba que confirmar no se logra copiando | Hecho |
 | Calificación de la explicación libre con Claude, contra la verdad del banco | Por hacer |
 | Tablero del docente y modo proyector | Por hacer |
 | Tandas 2 y 3 del banco | Por hacer |
@@ -164,9 +165,9 @@ Tipos de la tanda 1:
 | Signo al distribuir | `6 − 4(x + 4)` → `6 − 4x + 16` | Sustituir |
 | Desigualdad entre un negativo | `−2x > 8` → `x > −4` | Sustituir |
 | Porcentajes sucesivos | «sube 20 % y baja 20 %, se cancelan» | Caso extremo |
-| Proporción inversa como directa | más albañiles tardan más días | Estimar |
+| Proporción con la relación equivocada | más albañiles tardan más días; más boletos cuestan menos | Estimar |
 | Respuesta correcta, razonamiento inválido | `16/64`: «tacho el 6» y queda `1/4` | Contraejemplo |
-| Si..., entonces... al revés | «si es múltiplo de 4 es par; es par; es múltiplo de 4» | Contraejemplo |
+| Si..., entonces... al revés, o negar una conclusión válida | «si es múltiplo de 4 es par; es par; es múltiplo de 4» | Contraejemplo |
 | Negar «todos» como «ninguno» | «es falso que todos aprobaron; nadie aprobó» | Contraejemplo |
 | Complacencia | la IA le da la razón al alumno que se equivocó | Rehacer la cuenta |
 

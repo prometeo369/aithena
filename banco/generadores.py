@@ -346,10 +346,13 @@ _COMBOS = _combos_inversos()
 
 
 def proporcion_inversa(rng: random.Random, con_error: bool, i: int) -> Caso:
-    directo = (not con_error) and i % 4 == 3     # uno de cada cuatro controles es directo
+    # Uno de cada cuatro casos, con error o sin él, es de proporción directa. Así las dos relaciones
+    # y los dos métodos aparecen con error y sin error, y ni el contexto ni la frase delatan la verdad:
+    # hay que saber qué relación corresponde.
+    directo = i % 4 == 3
     ident = f"proporcion_inversa-{i + 1:02d}-{_sufijo(con_error)}"
     if directo:
-        return _proporcion_directa(rng, ident)
+        return _proporcion_directa(rng, ident, con_error)
 
     w, t, w2 = rng.choice(_COMBOS)
     nombres, tarea, upl, usg, art = rng.choice(_INVERSAS)
@@ -361,7 +364,7 @@ def proporcion_inversa(rng: random.Random, con_error: bool, i: int) -> Caso:
             l2 = f"Planteo la proporción: {w}/{t} = {w2}/x."
             l3 = f"Despejo: x = ({w2} × {t}) ÷ {w} = {num(final)}."
         else:
-            l2 = f"El trabajo total es el mismo: {w} × {t} = {w2} × x."
+            l2 = f"El producto se mantiene: {w} × {t} = {w2} × x."
             l3 = f"Despejo: x = ({w} × {t}) ÷ {w2} = {num(final)}."
         return [f"{w} {nombres} tardan {t} {upl} en {tarea}.", l2, l3,
                 f"{w2} {nombres} tardan {num(final)} {_unidad(final, usg, upl)}."]
@@ -415,41 +418,74 @@ def proporcion_inversa(rng: random.Random, con_error: bool, i: int) -> Caso:
     return caso
 
 
-def _proporcion_directa(rng: random.Random, ident: str) -> Caso:
-    """Control directo: aquí «Planteo la proporción» sí es correcto, así que esa frase no delata."""
+def _proporcion_directa(rng: random.Random, ident: str, con_error: bool = False) -> Caso:
+    """Proporción directa. El caso con error usa el producto constante, como si fuera inversa.
+
+    El error directo no va en el nivel 1: el ejemplo resuelto del tipo es inverso y usa el producto,
+    y no se puede enseñar un método como correcto y enseguida presentarlo como el error avisado.
+    """
     cosas, verbo = rng.choice(_DIRECTAS)
-    n1 = rng.randint(2, 6)
-    u = rng.choice([12, 15, 18, 20, 25])
-    n2 = rng.choice([n for n in range(2, 11) if n != n1])
-    C, C2 = n1 * u, n2 * u
-    lineas = [f"{n1} {cosas} {verbo} {dinero(C)}.",
-              f"Planteo la proporción: {n1}/{C} = {n2}/x.",
-              f"Despejo: x = ({n2} × {C}) ÷ {n1} = {C2}.",
-              f"{n2} {cosas} {verbo} {dinero(C2)}."]
-    return Caso(
+    while True:
+        n1 = rng.randint(2, 6)
+        u = rng.choice([12, 15, 18, 20, 25])
+        n2 = rng.choice([n for n in range(2, 11) if n != n1])
+        C, C2 = n1 * u, n2 * u
+        final_ia = F(n1 * C, n2) if con_error else F(C2)
+        if (final_ia * 100).denominator == 1:
+            break
+
+    def lineas_con(producto: bool, final: F) -> list[str]:
+        if producto:
+            l2 = f"El producto se mantiene: {n1} × {C} = {n2} × x."
+            l3 = f"Despejo: x = ({n1} × {C}) ÷ {n2} = {num(final)}."
+        else:
+            l2 = f"Planteo la proporción: {n1}/{C} = {n2}/x."
+            l3 = f"Despejo: x = ({n2} × {C}) ÷ {n1} = {num(final)}."
+        return [f"{n1} {cosas} {verbo} {dinero(C)}.", l2, l3, f"{n2} {cosas} {verbo} {dinero(final)}."]
+
+    lineas = lineas_con(con_error, final_ia)
+    correctas = lineas_con(False, F(C2))
+    mas_o_menos = "más" if n2 > n1 else "menos"
+    caso = Caso(
         id=ident,
         tipo="proporcion_inversa",
         tanda=1,
         tema="proporcionalidad",
-        niveles=_niveles(False),
+        niveles=[2, 3],
         enunciado=f"Si {n1} {cosas} {verbo} {dinero(C)}, ¿cuánto {verbo} {n2} {cosas} iguales?",
         lineas=lineas,
-        tiene_error=False,
-        linea_error=None,
-        linea_corregida=None,
-        solucion_correcta=None,
-        respuesta_ia=dinero(C2),
+        tiene_error=con_error,
+        linea_error=2 if con_error else None,
+        linea_corregida=correctas[1] if con_error else None,
+        solucion_correcta=correctas if con_error else None,
+        respuesta_ia=dinero(final_ia),
         respuesta_correcta=dinero(C2),
         regla=(f"Si cada uno cuesta lo mismo, el precio crece igual que la cantidad de {cosas}: "
                "es proporción directa."),
         jugada="estimar",
         evidencia={"tipo": "direccion", "referencia": C, "debe_ser": "mayor" if n2 > n1 else "menor"},
-        verificacion={"relacion_real": "directa", "relacion_usada": "directa",
-                      "n1": n1, "C": C, "n2": n2, "final_ia": _s(C2)},
-        pistas={"falsa_alarma": (f"Piensa si con {'más' if n2 > n1 else 'menos'} {cosas} el precio "
-                                 "sube o baja, y si la respuesta va en esa dirección. Aquí la proporción "
-                                 "directa sí es la correcta.")},
+        verificacion={"relacion_real": "directa", "relacion_usada": "inversa" if con_error else "directa",
+                      "n1": n1, "C": C, "n2": n2, "final_ia": _s(final_ia)},
     )
+    if con_error:
+        caso.razones = [
+            {"texto": (f"Con {mas_o_menos} {cosas} se paga {mas_o_menos}: el precio crece igual que la "
+                       "cantidad, es proporción directa."), "correcta": True},
+            {"texto": "La división está mal hecha.", "correcta": False},
+            {"texto": "Faltaba sumar lo que cuesta uno solo.", "correcta": False},
+        ]
+        caso.pistas = {
+            "acepto_error": (f"Antes de hacer cuentas: con {mas_o_menos} {cosas}, ¿deberías pagar más o "
+                             f"menos de {dinero(C)}?"),
+            "otra_linea": (f"Revisa cada paso preguntándote si respeta lo que pasa en la realidad: con "
+                           f"más {cosas}, ¿el precio sube o baja?"),
+            "prueba_no_cuadra": (f"Compara la respuesta con los {dinero(C)} originales: ¿va en la "
+                                 "dirección que tiene sentido?"),
+        }
+    else:
+        caso.pistas = {"falsa_alarma": (f"Piensa si con {mas_o_menos} {cosas} el precio sube o baja, y "
+                                        "si la respuesta va en esa dirección.")}
+    return caso
 
 
 GENERADORES = {
