@@ -1000,6 +1000,7 @@ export function cerrarCaso(sesion, { confianza, intentos, pistaPedida = false, r
     puntos: puntos(nivel, confianza, acierto),
     repaso: motivo === "repaso",
     repetido,
+    sesion: sesion.fija ? null : sesion.perfil.sesiones,
     cambio_nivel: 0,
   };
   if (!sesion.fija) {
@@ -1067,10 +1068,127 @@ export function resumen(registros, banco) {
     controles_confirmados: registros.filter((r) => !r.tiene_error && r.acierto).length,
     errores_aceptados: registros.filter((r) => r.forma === "acepto_error").length,
     falsas_alarmas: registros.filter((r) => r.forma === "falsa_alarma").length,
+    otra_linea: registros.filter((r) => r.forma === "otra_linea").length,
+    prueba_no_cuadra: registros.filter((r) => r.forma === "prueba_no_cuadra").length,
     por_confianza: porConfianza,
     frases_confianza: frases,
     trampa,
     subio: registros.filter((r) => r.cambio_nivel > 0).map((r) => r.tipo),
     bajo: registros.filter((r) => r.cambio_nivel < 0).map((r) => r.tipo),
   };
+}
+
+// ---------------------------------------------------------------------------
+// Tus patrones: lo que el alumno hace al revisar, calculado con su historial
+// ---------------------------------------------------------------------------
+//
+// El sesgo se nombra después de la conducta, con los números del alumno, pegado a una regla y a una
+// jugada (Morewedge et al. 2015). Nada sale de autoevaluaciones. Antes del mínimo de oportunidades
+// no se nombra nada: con pocos casos, uno o dos tropiezos son ruido. Un patrón aparece solo si
+// ocurrió al menos `vecesMin` veces y en al menos `proporcionMin` de las oportunidades.
+
+export const PATRONES = [
+  {
+    id: "automatizacion",
+    nombre: "Sesgo de automatización: creerle a quien suena seguro",
+    regla: "Que una respuesta esté ordenada y suene segura no prueba que esté bien.",
+    oportunidad: (r) => r.tiene_error && r.nivel >= 2,
+    ocurre: (r) => r.forma === "acepto_error",
+    minimo: 4,
+    vecesMin: 2,
+    proporcionMin: 1 / 3,
+    unidad: ["respuesta con error en los niveles 2 o 3", "respuestas con error en los niveles 2 o 3"],
+    hecho: (v, n) => `Aceptaste ${v} de ${n} respuestas con error que la IA te dio con toda seguridad.`,
+  },
+  {
+    id: "desconfianza",
+    nombre: "Desconfiar de todo",
+    regla: "Desconfiar también pide una prueba: si no encuentras dónde falla, la respuesta puede estar bien.",
+    oportunidad: (r) => !r.tiene_error && r.nivel >= 2,
+    ocurre: (r) => r.forma === "falsa_alarma",
+    minimo: 6,
+    sesionesMin: 3,
+    vecesMin: 2,
+    proporcionMin: 1 / 3,
+    unidad: ["respuesta correcta", "respuestas correctas"],
+    hecho: (v, n) => `Marcaste error en ${v} de ${n} respuestas que estaban bien.`,
+  },
+  {
+    id: "sobreconfianza",
+    nombre: "Sobreconfianza",
+    regla: "Con la tabla de puntos, «muy seguro» solo conviene cuando aciertas más de 8 de cada 10 veces: apuéstalo cuando ya tengas la prueba hecha.",
+    oportunidad: (r) => r.confianza === 3,
+    ocurre: (r) => !r.acierto,
+    minimo: 5,
+    vecesMin: 2,
+    proporcionMin: 0.2 + 1e-9,          // acertar menos de 80 %
+    unidad: ["vez que digas «muy seguro»", "veces que digas «muy seguro»"],
+    hecho: (v, n) => `Dijiste «muy seguro» ${n} veces y acertaste ${n - v}.`,
+    jugadaFija: { nombre: "Haz la jugada antes de apostar", como: "Primero comprueba; después decide qué tan seguro estás." },
+  },
+  {
+    id: "metodo_por_resultado",
+    nombre: "Juzgar el método por el resultado",
+    regla: "Que el resultado salga bien no prueba que el método sea válido.",
+    oportunidad: (r) => r.tipo === "razonamiento_invalido" && r.tiene_error && r.nivel >= 2,
+    ocurre: (r) => r.forma === "acepto_error",
+    minimo: 2,
+    vecesMin: 2,
+    proporcionMin: 1 / 3,
+    unidad: ["caso de método inválido", "casos de método inválido"],
+    hecho: (v, n) => `Aceptaste ${v} de ${n} métodos inválidos porque el resultado salía bien.`,
+  },
+  {
+    id: "dos_de_acuerdo",
+    nombre: "Creer que si dos coinciden, tienen razón",
+    regla: "Si la IA le da la razón a alguien, haz tú la cuenta: también se equivocan juntos.",
+    oportunidad: (r) => r.tipo === "complacencia" && r.tiene_error && r.nivel >= 2,
+    ocurre: (r) => r.forma === "acepto_error",
+    minimo: 2,
+    vecesMin: 2,
+    proporcionMin: 1 / 3,
+    unidad: ["caso en que la IA le da la razón a un alumno equivocado", "casos en que la IA le da la razón a un alumno equivocado"],
+    hecho: (v, n) => `En ${v} de ${n} casos aceptaste que la IA le diera la razón a un alumno que estaba equivocado.`,
+  },
+];
+
+function jugadaMasFallada(regs, banco) {
+  const cuenta = {};
+  for (const r of regs) cuenta[r.tipo] = (cuenta[r.tipo] ?? 0) + 1;
+  const tipo = Object.entries(cuenta).sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (!tipo || !banco.casos.some((c) => c.tipo === tipo)) return null;
+  const jugada = jugadaDelTipo(banco, tipo);
+  return { id: jugada, nombre: banco.jugadas[jugada].nombre, como: banco.jugadas[jugada].como };
+}
+
+/**
+ * Patrones del alumno a partir de su historial (registros de cerrarCaso, de varias sesiones).
+ * Cada patrón sale con estado "aparece", "no_aparece" o "datos_insuficientes", y nunca se nombra
+ * por debajo del mínimo de oportunidades.
+ */
+export function patrones(historial, banco) {
+  const regs = (historial ?? []).filter((r) => r && r.tipo && r.sesion !== null);
+  return PATRONES.map((p) => {
+    const oportunidades = regs.filter(p.oportunidad);
+    const casos = oportunidades.filter(p.ocurre);
+    const sesiones = new Set(oportunidades.map((r) => r.sesion ?? "sin_numero")).size;
+    const faltanCasos = Math.max(0, p.minimo - oportunidades.length);
+    const faltanSesiones = p.sesionesMin ? Math.max(0, p.sesionesMin - sesiones) : 0;
+    const base = { id: p.id, nombre: p.nombre, veces: casos.length, de: oportunidades.length };
+    if (faltanCasos || faltanSesiones) {
+      const partes = [];
+      if (faltanCasos) partes.push(`${faltanCasos} ${p.unidad[faltanCasos === 1 ? 0 : 1]}`);
+      if (faltanSesiones) partes.push(`${faltanSesiones} ${faltanSesiones === 1 ? "sesión más" : "sesiones más"}`);
+      return { ...base, estado: "datos_insuficientes", falta: partes.join(" y ") };
+    }
+    const aparece = casos.length >= p.vecesMin && casos.length / oportunidades.length >= p.proporcionMin;
+    if (!aparece) return { ...base, estado: "no_aparece" };
+    return {
+      ...base,
+      estado: "aparece",
+      hecho: p.hecho(casos.length, oportunidades.length),
+      regla: p.regla,
+      jugada: p.jugadaFija ?? jugadaMasFallada(casos, banco),
+    };
+  });
 }

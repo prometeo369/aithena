@@ -66,6 +66,34 @@ La app es una página estática en `web/`, sin cuenta ni contraseña. El alumno 
    - sus tropiezos (errores aceptados y falsas alarmas);
    - la trampa que más lo engañó.
    Lo que falló con confianza alta vuelve 20 horas o más después, con otros números y con la misma verdad. Una falsa alarma vuelve como respuesta correcta, para no premiar marcar error.
+8. **Tus patrones:** al final de cada ronda, y desde el inicio con «Ver mis patrones».
+
+## Tus patrones: los sesgos propios, con los datos del alumno
+
+AIthena no da una clase de sesgos. Junta lo que el alumno hizo en todas sus sesiones y, cuando hay datos suficientes, se lo muestra en este orden:
+1. el hecho con sus números;
+2. el nombre del sesgo, dicho después de que ocurrió;
+3. la regla;
+4. una jugada para la próxima.
+
+Ejemplo: «Aceptaste 4 de 7 respuestas con error que la IA te dio con toda seguridad. A eso se le llama sesgo de automatización: creerle a quien suena seguro.»
+
+| Patrón | Se mira cuando hay | Aparece si |
+|---|---|---|
+| Sesgo de automatización: aceptar respuestas con error | 4 casos con error en los niveles 2 o 3 | ocurre 2 veces o más y en al menos un tercio de los casos |
+| Desconfiar de todo: marcar error en respuestas correctas | 6 respuestas correctas, repartidas en 3 sesiones | ocurre 2 veces o más y en al menos un tercio de los casos |
+| Sobreconfianza | 5 veces «muy seguro» | falla 2 veces o más y acierta menos de 8 de cada 10 |
+| Juzgar el método por el resultado | 2 casos de método inválido | acepta 2 o más |
+| Creer que si dos coinciden, tienen razón (complacencia) | 2 casos de complacencia con error | acepta 2 o más |
+
+Por qué así:
+- Practicar sobre la conducta propia, con el nombre dado después, redujo sesgos en adultos.
+- Las lecciones, las advertencias y las autoevaluaciones no los redujeron.
+- Darse cuenta de un sesgo propio no predice cometerlo menos.
+
+Por eso nada sale de cuestionarios. Con menos datos que el mínimo, la app dice que todavía no hay datos, y nunca nombra un patrón por uno o dos tropiezos. La demo y el enlace directo no cuentan.
+
+Los mínimos son una propuesta de diseño, no un umbral probado. Una función pura los calcula (`patrones` en `web/motor.js`), con 8 pruebas en Node.
 
 **El nivel se lleva por tipo.** Un tipo sube al nivel 2 con dos aciertos seguidos sin pista, y baja con dos fallos seguidos. Hay como máximo dos tipos en el nivel 1 a la vez. Que bastan dos aciertos para subir es una hipótesis que el piloto prueba, no un umbral con respaldo.
 
@@ -123,7 +151,8 @@ Si la IA se equivoca, el banco no puede depender de una IA para saber qué es co
 | Más casos escritos a mano (hoy 3 con error y 3 controles por tipo) | Por hacer |
 | Opciones de reparación guiada (una línea corregida bien y otra plausible pero mal) | Por hacer |
 | Flujo del alumno: niveles por tipo, prueba por formulario, pista y segundo intento, reparación, revelado, resumen, repaso, demo y enlace directo | Hecho. Recorrido en el navegador: todos los tipos de campo, la falsa alarma con segundo intento, la entrada ilegible, la recarga y el resumen de la demo. Probado solo con pruebas de Node: subir y bajar de nivel, el repaso y la ronda completa de cuatro casos. Falta probarlo en un teléfono real. |
-| Motor del flujo en `web/motor.js` y 30 pruebas en Node: rederiva la verdad de los 90 casos, simula trayectorias y comprueba que confirmar no se logra copiando | Hecho |
+| «Tus patrones»: sesgos propios calculados con el historial, en el resumen y en «Ver mis patrones» | Hecho. Probado en el navegador: sin datos, con un historial sembrado, en el resumen de una ronda y en la demo, donde no aparece. Las rondas las recorrió un guion que pulsa los botones de la página. |
+| Motor del flujo en `web/motor.js` y 39 pruebas en Node: rederiva la verdad de los 90 casos, simula trayectorias y comprueba que confirmar no se logra copiando | Hecho |
 | Calificación de la explicación libre con Claude, contra la verdad del banco | Por hacer |
 | Tablero del docente y modo proyector | Por hacer |
 | Tandas 2 y 3 del banco | Por hacer |

@@ -81,14 +81,23 @@ function ir(pantalla) {
 // Flujo
 // ---------------------------------------------------------------------------
 
+function claveDelFormulario() {
+  const grupo = (document.getElementById("grupo")?.value || "").trim().toUpperCase() || "SIN-GRUPO";
+  const lista = (document.getElementById("lista")?.value || "").trim() || "0";
+  return `aithena:perfil:${grupo}:${lista}`;
+}
+
+function historial() {
+  if (E.clave) return almacen.leer(`${E.clave}:registros`) ?? [];
+  return E.sesion?.registros ?? [];
+}
+
 function empezar(demo) {
   if (demo) {
     E.clave = null;
     E.perfil = M.perfilNuevo();
   } else {
-    const grupo = (document.getElementById("grupo")?.value || "").trim().toUpperCase() || "SIN-GRUPO";
-    const lista = (document.getElementById("lista")?.value || "").trim() || "0";
-    E.clave = `aithena:perfil:${grupo}:${lista}`;
+    E.clave = claveDelFormulario();
     E.perfil = almacen.leer(E.clave) ?? M.perfilNuevo();
   }
   E.sesion = M.crearSesion(E.banco, E.perfil, { demo, semilla: Date.now() >>> 0, ahora: Date.now() });
@@ -236,6 +245,29 @@ function campoDeFormulario(campo, valor, invalido) {
   return "";
 }
 
+function bloquePatrones(lista, { conTitulo = true } = {}) {
+  const aparecen = lista.filter((p) => p.estado === "aparece");
+  const noAparecen = lista.filter((p) => p.estado === "no_aparece");
+  const faltan = lista.filter((p) => p.estado === "datos_insuficientes");
+  const tarjetas = aparecen.map((p) => `
+    <div class="patron">
+      <p class="patron-hecho">${esc(p.hecho)}</p>
+      <p>A eso se le llama <strong>${esc(p.nombre.charAt(0).toLowerCase() + p.nombre.slice(1))}</strong>. ${esc(p.regla)}</p>
+      ${p.jugada ? `<p class="sub">Jugada para la próxima: <strong>${esc(p.jugada.nombre)}</strong>. ${esc(p.jugada.como)}</p>` : ""}
+    </div>`).join("");
+  const sinPatron = noAparecen.length
+    ? `<p class="sub">Con tus datos no aparece${noAparecen.length === 1 ? "" : "n"}: ${noAparecen.map((p) => esc(p.nombre.split(":")[0].toLowerCase())).join(", ")}.</p>` : "";
+  const pendientes = faltan.length
+    ? `<details class="pendientes"><summary>Todavía no hay datos para ${faltan.length === 1 ? "un patrón" : `${faltan.length} patrones`}</summary><ul class="lista-plana">${faltan.map((p) => `<li>${esc(p.nombre.split(":")[0])}: faltan ${esc(p.falta)}.</li>`).join("")}</ul></details>` : "";
+  const vacio = !aparecen.length && !noAparecen.length
+    ? "<p>Todavía no hay datos suficientes para decir nada. Con unos pocos casos, un tropiezo es casualidad; tus patrones aparecen después de varias sesiones.</p>" : "";
+  return `
+    <div class="tarjeta">${conTitulo ? "<h3>Tus patrones</h3>" : ""}
+      <p class="sub">Salen de lo que hiciste en todas tus sesiones, no de lo que crees de ti.</p>
+      ${vacio}${tarjetas}${sinPatron}${pendientes}
+    </div>`;
+}
+
 // ---------------------------------------------------------------------------
 // Pantallas
 // ---------------------------------------------------------------------------
@@ -260,6 +292,7 @@ const PANTALLAS = {
         <div class="acciones">
           <button type="button" class="boton principal" data-accion="empezar">Empezar</button>
           <button type="button" class="boton" data-accion="demo">Ver la demo (2 casos)</button>
+          <button type="button" class="boton texto" data-accion="ver-patrones">Ver mis patrones</button>
         </div>
         <p class="sub">Sin cuenta ni contraseña. Tu avance se guarda solo en este dispositivo.</p>
       </div>`;
@@ -483,13 +516,26 @@ const PANTALLAS = {
       <button type="button" class="boton principal ancho" data-accion="siguiente">${ultimo ? "Ver mi resumen" : "Siguiente caso"}</button>`;
   },
 
+  patrones() {
+    return `
+      <h1>Tus patrones</h1>
+      ${bloquePatrones(M.patrones(historial(), E.banco), { conTitulo: false })}
+      <div class="acciones">
+        <button type="button" class="boton principal" data-accion="empezar-desde-patrones">Empezar una ronda</button>
+        <button type="button" class="boton" data-accion="inicio">Inicio</button>
+      </div>`;
+  },
+
   resumen() {
     const r = M.resumen(E.sesion.registros, E.banco);
-    const tropiezos = r.errores_aceptados + r.falsas_alarmas === 0
+    const vez = (n, una, varias) => (n === 1 ? una : varias.replace("N", n));
+    const tropiezos = r.errores_aceptados + r.falsas_alarmas + r.otra_linea + r.prueba_no_cuadra === 0
       ? "<p>Ninguno en esta ronda.</p>"
       : `<ul class="lista-plana">
-          ${r.errores_aceptados ? `<li>Le creíste ${r.errores_aceptados === 1 ? "una respuesta que tenía" : `${r.errores_aceptados} respuestas que tenían`} un error.</li>` : ""}
-          ${r.falsas_alarmas ? `<li>Marcaste error en ${r.falsas_alarmas === 1 ? "una respuesta que estaba bien" : `${r.falsas_alarmas} respuestas que estaban bien`}.</li>` : ""}
+          ${r.errores_aceptados ? `<li>Le creíste ${vez(r.errores_aceptados, "una respuesta que tenía", "N respuestas que tenían")} un error.</li>` : ""}
+          ${r.falsas_alarmas ? `<li>Marcaste error en ${vez(r.falsas_alarmas, "una respuesta que estaba bien", "N respuestas que estaban bien")}.</li>` : ""}
+          ${r.otra_linea ? `<li>Viste que había un error, pero marcaste una línea que no era ${vez(r.otra_linea, "una vez", "N veces")}. Cuando el error se arrastra, cuenta el primer paso que falla.</li>` : ""}
+          ${r.prueba_no_cuadra ? `<li>Tu veredicto iba bien, pero tu prueba no lo sostuvo ${vez(r.prueba_no_cuadra, "una vez", "N veces")}. Ubicar sin poder probar todavía no es dominar.</li>` : ""}
         </ul>`;
     const conPista = r.corregidos_con_pista
       ? `<p class="sub">${r.corregidos_con_pista === 1 ? "Un caso lo resolviste" : `${r.corregidos_con_pista} casos los resolviste`} en el segundo intento, con la pista. No suma puntos, pero sí cuenta como práctica.</p>` : "";
@@ -510,6 +556,7 @@ const PANTALLAS = {
       <div class="tarjeta"><h3>Tu confianza</h3>${r.frases_confianza.map((f) => `<p>${esc(f)}</p>`).join("") || "<p>Sin datos.</p>"}</div>
       <div class="tarjeta"><h3>Tus tropiezos al revisar</h3>${tropiezos}${conPista}</div>
       ${trampa}
+      ${E.sesion.fija ? "" : bloquePatrones(M.patrones(historial(), E.banco))}
       ${repaso}
       <div class="acciones">
         <button type="button" class="boton principal" data-accion="${E.sesion.fija ? "inicio" : "otra-ronda"}">${E.sesion.fija ? "Probar como alumno" : "Otra ronda"}</button>
@@ -524,7 +571,7 @@ const PANTALLAS = {
 
 function render(cambioDePantalla) {
   raiz.innerHTML = PANTALLAS[E.pantalla]();
-  if (E.paso && !["inicio", "resumen"].includes(E.pantalla)) {
+  if (E.paso && !["inicio", "resumen", "patrones"].includes(E.pantalla)) {
     const { numero, total, nivel, caso } = E.paso;
     barraEstado.textContent = `Caso ${numero} de ${total} · Nivel ${nivel}, ${NOMBRE_NIVEL[nivel]} · ${caso.tema}`;
   } else {
@@ -544,6 +591,17 @@ raiz.addEventListener("click", (evento) => {
   switch (b.dataset.accion) {
     case "empezar": empezar(false); break;
     case "demo": empezar(true); break;
+    case "ver-patrones":
+      E.clave = claveDelFormulario();
+      E.sesion = null;
+      E.paso = null;
+      ir("patrones");
+      break;
+    case "empezar-desde-patrones":
+      E.perfil = almacen.leer(E.clave) ?? M.perfilNuevo();
+      E.sesion = M.crearSesion(E.banco, E.perfil, { semilla: Date.now() >>> 0, ahora: Date.now() });
+      avanzar();
+      break;
     case "seguir-previo":
       if (E.previo < E.paso.previos.length - 1) { E.previo += 1; ir("previo"); } else entrarAlCaso();
       break;

@@ -263,6 +263,12 @@ textarea { min-height: 72px; resize: vertical; }
 .instruccion { font-weight: 600; margin-bottom: 4px; }
 .sub { color: var(--tinta-suave); font-size: 15px; }
 
+/* Tus patrones */
+.patron { border-left: 4px solid var(--aviso); padding: 4px 0 4px 12px; margin: 0 0 14px; }
+.patron-hecho { font-weight: 600; }
+.pendientes summary { cursor: pointer; color: var(--tinta-suave); font-size: 15px; min-height: 32px; }
+.pendientes ul { margin-top: 8px; }
+
 /* Revelado: dos columnas en pantallas anchas */
 .lado-a-lado { display: grid; gap: 12px; }
 @media (min-width: 620px) {

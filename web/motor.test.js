@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import {
   AJUSTES, CURRICULO, Q, cerrarCaso, comprobacion, comprobarPrueba, comprobarReparacion, crearSesion,
   derivarError, evaluar, evaluarIntento, formaLogica, formulario, generador, leerNumero, num, perfilNuevo,
-  primerContraejemplo, puntos, reparacion, resumen, siguienteCaso, tacharDigito, valorFinalCorrecto,
+  patrones, primerContraejemplo, puntos, reparacion, resumen, siguienteCaso, tacharDigito, valorFinalCorrecto,
 } from "./motor.js";
 
 const BANCO = JSON.parse(readFileSync(new URL("../data/banco.json", import.meta.url), "utf-8"));
@@ -538,4 +538,92 @@ test("comprobarPrueba devuelve qué campos faltan", () => {
   const c = CON_ERROR.find((x) => x.evidencia.tipo === "sustitucion");
   const r = comprobarPrueba(c, "error", { parentesis: "16" });
   assert.deepEqual(r.faltan, ["producto", "izquierda"]);
+});
+
+// --- Tus patrones -----------------------------------------------------------------------------
+
+function reg(extra) {
+  return { tipo: "porcentajes_sucesivos", nivel: 2, tiene_error: true, acierto: true, forma: null, confianza: 2, sesion: 1, ...extra };
+}
+const porId = (lista) => Object.fromEntries(lista.map((p) => [p.id, p]));
+
+test("sin historial, ningún patrón se nombra", () => {
+  for (const p of patrones([], BANCO)) {
+    assert.equal(p.estado, "datos_insuficientes", p.id);
+    assert.ok(p.falta.length > 5, p.id);
+  }
+});
+
+test("aceptar errores aparece solo con el mínimo, dos veces y un tercio de las oportunidades", () => {
+  const tres = [reg({ forma: "acepto_error", acierto: false }), reg({ forma: "acepto_error", acierto: false }), reg({})];
+  assert.equal(porId(patrones(tres, BANCO)).automatizacion.estado, "datos_insuficientes");
+  const cuatroUno = [...tres.slice(1), reg({}), reg({})];
+  assert.equal(porId(patrones(cuatroUno, BANCO)).automatizacion.estado, "no_aparece");
+  const cuatroDos = [...tres, reg({})];
+  const p = porId(patrones(cuatroDos, BANCO)).automatizacion;
+  assert.equal(p.estado, "aparece");
+  assert.equal(p.hecho, "Aceptaste 2 de 4 respuestas con error que la IA te dio con toda seguridad.");
+  assert.equal(p.jugada.id, "caso_extremo");
+});
+
+test("los casos del nivel 1 no cuentan para aceptar errores ni para falsas alarmas", () => {
+  const nivel1 = Array.from({ length: 8 }, () => reg({ nivel: 1, forma: "otra_linea", acierto: false }));
+  const r = porId(patrones(nivel1, BANCO));
+  assert.equal(r.automatizacion.de, 0);
+  assert.equal(r.desconfianza.de, 0);
+});
+
+test("desconfiar de todo pide 6 controles repartidos en 3 sesiones", () => {
+  const control = (sesion, forma) => reg({ tiene_error: false, sesion, forma, acierto: forma === null, tipo: "signo_distribuir" });
+  const dosSesiones = [1, 1, 1, 2, 2, 2].map((s, i) => control(s, i < 3 ? "falsa_alarma" : null));
+  const r1 = porId(patrones(dosSesiones, BANCO)).desconfianza;
+  assert.equal(r1.estado, "datos_insuficientes");
+  assert.match(r1.falta, /1 sesión más/);
+  const tresSesiones = [1, 1, 2, 2, 3, 3].map((s, i) => control(s, i < 3 ? "falsa_alarma" : null));
+  const r2 = porId(patrones(tresSesiones, BANCO)).desconfianza;
+  assert.equal(r2.estado, "aparece");
+  assert.equal(r2.hecho, "Marcaste error en 3 de 6 respuestas que estaban bien.");
+  assert.equal(r2.jugada.id, "sustituir");
+});
+
+test("sobreconfianza: 4 de 5 con «muy seguro» no aparece; 3 de 5 sí", () => {
+  const apuestas = (fallos) => Array.from({ length: 5 }, (_, i) => reg({ confianza: 3, acierto: i >= fallos, forma: i < fallos ? "acepto_error" : null }));
+  assert.equal(porId(patrones(apuestas(1), BANCO)).sobreconfianza.estado, "no_aparece");
+  const p = porId(patrones(apuestas(2), BANCO)).sobreconfianza;
+  assert.equal(p.estado, "aparece");
+  assert.equal(p.hecho, "Dijiste «muy seguro» 5 veces y acertaste 3.");
+});
+
+test("juzgar el método por el resultado y «dos de acuerdo» se leen en sus tipos", () => {
+  const h = [
+    reg({ tipo: "razonamiento_invalido", forma: "acepto_error", acierto: false }),
+    reg({ tipo: "razonamiento_invalido", forma: "acepto_error", acierto: false }),
+    reg({ tipo: "complacencia", forma: "acepto_error", acierto: false }),
+    reg({ tipo: "complacencia", forma: null }),
+  ];
+  const r = porId(patrones(h, BANCO));
+  assert.equal(r.metodo_por_resultado.estado, "aparece");
+  assert.equal(r.metodo_por_resultado.jugada.id, "contraejemplo");
+  assert.equal(r.dos_de_acuerdo.estado, "no_aparece");
+});
+
+test("las sesiones fijas (demo o enlace) no entran a los patrones", () => {
+  const h = Array.from({ length: 6 }, () => reg({ sesion: null, forma: "acepto_error", acierto: false }));
+  assert.equal(porId(patrones(h, BANCO)).automatizacion.de, 0);
+});
+
+test("los patrones del historial simulado salen bien formados", () => {
+  const porAlumno = new Map();
+  for (const { alumno, registro } of SIMULACION) porAlumno.set(alumno, [...(porAlumno.get(alumno) ?? []), registro]);
+  let aparecen = 0;
+  for (const historial of porAlumno.values()) {
+    for (const p of patrones(historial, BANCO)) {
+      assert.ok(["aparece", "no_aparece", "datos_insuficientes"].includes(p.estado));
+      if (p.estado === "aparece") {
+        aparecen += 1;
+        assert.doesNotMatch(`${p.hecho} ${p.regla} ${p.jugada?.nombre}`, /undefined|NaN|null/);
+      }
+    }
+  }
+  assert.ok(aparecen > 0);
 });
