@@ -1,0 +1,272 @@
+[
+  {
+    "id": "negar_todos-01-e",
+    "tipo": "negar_todos",
+    "tanda": 1,
+    "tema": "lógica: cuantificadores",
+    "niveles": [
+      1,
+      2,
+      3
+    ],
+    "enunciado": "Un compañero dice: «Todos los alumnos del equipo aprobaron». Resulta que es falso. ¿Qué se puede asegurar?",
+    "lineas": [
+      "La frase dice que todos los alumnos del equipo aprobaron.",
+      "Sabemos que esa frase es falsa.",
+      "Si es falso que todos aprobaron, lo contrario es que ninguno aprobó.",
+      "Entonces nadie del equipo aprobó."
+    ],
+    "tiene_error": true,
+    "linea_error": 3,
+    "linea_corregida": "Si es falso que todos aprobaron, basta con que uno no haya aprobado.",
+    "respuesta_ia": "Nadie aprobó.",
+    "respuesta_correcta": "Al menos uno no aprobó.",
+    "regla": "Lo contrario de «todos» no es «ninguno»: para que «todos» sea falso basta con uno que no cumpla.",
+    "jugada": "contraejemplo",
+    "evidencia": {
+      "tipo": "modelo_minimo",
+      "dominio": 3
+    },
+    "razones": [
+      {
+        "texto": "Para que «todos aprobaron» sea falso basta con que uno no apruebe; puede haber otros que sí aprobaron.",
+        "correcta": true
+      },
+      {
+        "texto": "La frase original no puede ser falsa.",
+        "correcta": false
+      },
+      {
+        "texto": "Lo correcto sería «todos reprobaron».",
+        "correcta": false
+      }
+    ],
+    "pistas": {
+      "acepto_error": "Imagina un equipo de 3 donde aprueban 2 y uno no. ¿Es verdad «todos aprobaron»? ¿Es verdad «nadie aprobó»?",
+      "otra_linea": "Inventa un ejemplo pequeño donde la frase original sea falsa y revisa, una por una, si cada afirmación de la IA se cumple en tu ejemplo.",
+      "prueba_no_cuadra": "Tu ejemplo tiene que hacer falsa la frase original sin hacer verdadera la conclusión de la IA."
+    },
+    "verificacion": {
+      "afirmacion_ia": "ninguno",
+      "dominio": 3,
+      "linea_del_paso": 3
+    }
+  },
+  {
+    "id": "negar_todos-02-e",
+    "tipo": "negar_todos",
+    "tanda": 1,
+    "tema": "lógica: cuantificadores",
+    "niveles": [
+      1,
+      2,
+      3
+    ],
+    "enunciado": "Alguien afirma: «Todos los números de la lista son pares». Resulta que es falso. ¿Qué se puede asegurar?",
+    "lineas": [
+      "La frase dice que todos los números de la lista son pares.",
+      "Sabemos que esa frase es falsa.",
+      "Si es falso que todos son pares, lo contrario es que ninguno es par.",
+      "Entonces ningún número de la lista es par."
+    ],
+    "tiene_error": true,
+    "linea_error": 3,
+    "linea_corregida": "Si es falso que todos son pares, basta con que uno no sea par.",
+    "respuesta_ia": "Ningún número es par.",
+    "respuesta_correcta": "Al menos un número no es par.",
+    "regla": "Lo contrario de «todos» no es «ninguno»: para que «todos» sea falso basta con uno que no cumpla.",
+    "jugada": "contraejemplo",
+    "evidencia": {
+      "tipo": "modelo_minimo",
+      "dominio": 3
+    },
+    "razones": [
+      {
+        "texto": "Para que «todos son pares» sea falso basta con un número impar; los demás pueden ser pares.",
+        "correcta": true
+      },
+      {
+        "texto": "Una lista no puede tener pares e impares a la vez.",
+        "correcta": false
+      },
+      {
+        "texto": "Lo correcto sería «todos son impares».",
+        "correcta": false
+      }
+    ],
+    "pistas": {
+      "acepto_error": "Imagina la lista 2, 4, 7. ¿Es verdad «todos son pares»? ¿Es verdad «ninguno es par»?",
+      "otra_linea": "Inventa un ejemplo pequeño donde la frase original sea falsa y revisa, una por una, si cada afirmación de la IA se cumple en tu ejemplo.",
+      "prueba_no_cuadra": "Tu ejemplo tiene que hacer falsa la frase original sin hacer verdadera la conclusión de la IA."
+    },
+    "verificacion": {
+      "afirmacion_ia": "ninguno",
+      "dominio": 3,
+      "linea_del_paso": 3
+    }
+  },
+  {
+    "id": "negar_todos-03-e",
+    "tipo": "negar_todos",
+    "tanda": 1,
+    "tema": "lógica: cuantificadores",
+    "niveles": [
+      1,
+      2,
+      3
+    ],
+    "enunciado": "Alguien afirma: «Todos los focos del salón están prendidos». Resulta que es falso. ¿Qué se puede asegurar?",
+    "lineas": [
+      "La frase dice que todos los focos del salón están prendidos.",
+      "Sabemos que esa frase es falsa.",
+      "Si es falso que todos están prendidos, lo contrario es que ninguno está prendido.",
+      "Entonces todos los focos están apagados."
+    ],
+    "tiene_error": true,
+    "linea_error": 3,
+    "linea_corregida": "Si es falso que todos están prendidos, basta con que uno esté apagado.",
+    "respuesta_ia": "Todos los focos están apagados.",
+    "respuesta_correcta": "Al menos un foco está apagado.",
+    "regla": "Lo contrario de «todos» no es «ninguno»: para que «todos» sea falso basta con uno que no cumpla.",
+    "jugada": "contraejemplo",
+    "evidencia": {
+      "tipo": "modelo_minimo",
+      "dominio": 3
+    },
+    "razones": [
+      {
+        "texto": "Para que «todos están prendidos» sea falso basta con un foco apagado; los demás pueden seguir prendidos.",
+        "correcta": true
+      },
+      {
+        "texto": "Si un foco está apagado, los demás también se apagan.",
+        "correcta": false
+      },
+      {
+        "texto": "La frase original no dice nada de los focos apagados.",
+        "correcta": false
+      }
+    ],
+    "pistas": {
+      "acepto_error": "Imagina un salón con 3 focos: 2 prendidos y 1 apagado. ¿Es verdad «todos están prendidos»? ¿Es verdad «todos están apagados»?",
+      "otra_linea": "Inventa un ejemplo pequeño donde la frase original sea falsa y revisa, una por una, si cada afirmación de la IA se cumple en tu ejemplo.",
+      "prueba_no_cuadra": "Tu ejemplo tiene que hacer falsa la frase original sin hacer verdadera la conclusión de la IA."
+    },
+    "verificacion": {
+      "afirmacion_ia": "ninguno",
+      "dominio": 3,
+      "linea_del_paso": 3
+    }
+  },
+  {
+    "id": "negar_todos-04-c",
+    "tipo": "negar_todos",
+    "tanda": 1,
+    "tema": "lógica: cuantificadores",
+    "niveles": [
+      2,
+      3
+    ],
+    "enunciado": "Un compañero dice: «Todos los alumnos del equipo aprobaron». Resulta que es falso. ¿Qué se puede asegurar?",
+    "lineas": [
+      "La frase dice que todos los alumnos del equipo aprobaron.",
+      "Sabemos que esa frase es falsa.",
+      "Si es falso que todos aprobaron, basta con que uno no haya aprobado.",
+      "Entonces al menos un alumno del equipo no aprobó."
+    ],
+    "tiene_error": false,
+    "linea_error": null,
+    "linea_corregida": null,
+    "respuesta_ia": "Al menos uno no aprobó.",
+    "respuesta_correcta": "Al menos uno no aprobó.",
+    "regla": "Lo contrario de «todos» no es «ninguno»: para que «todos» sea falso basta con uno que no cumpla.",
+    "jugada": "contraejemplo",
+    "evidencia": {
+      "tipo": "modelo_minimo",
+      "dominio": 3
+    },
+    "razones": [],
+    "pistas": {
+      "falsa_alarma": "Prueba con un equipo de 3: si todos aprobaron, la frase es verdadera; si al menos uno no aprobó, es falsa. ¿Coincide con lo que dice la IA?"
+    },
+    "verificacion": {
+      "afirmacion_ia": "alguno_no",
+      "dominio": 3,
+      "linea_del_paso": 3
+    }
+  },
+  {
+    "id": "negar_todos-05-c",
+    "tipo": "negar_todos",
+    "tanda": 1,
+    "tema": "lógica: cuantificadores",
+    "niveles": [
+      2,
+      3
+    ],
+    "enunciado": "Alguien afirma: «Todos los números de la lista son pares». Resulta que es falso. ¿Qué se puede asegurar?",
+    "lineas": [
+      "La frase dice que todos los números de la lista son pares.",
+      "Sabemos que esa frase es falsa.",
+      "Si es falso que todos son pares, basta con que uno no sea par.",
+      "Entonces al menos un número de la lista no es par."
+    ],
+    "tiene_error": false,
+    "linea_error": null,
+    "linea_corregida": null,
+    "respuesta_ia": "Al menos un número no es par.",
+    "respuesta_correcta": "Al menos un número no es par.",
+    "regla": "Lo contrario de «todos» no es «ninguno»: para que «todos» sea falso basta con uno que no cumpla.",
+    "jugada": "contraejemplo",
+    "evidencia": {
+      "tipo": "modelo_minimo",
+      "dominio": 3
+    },
+    "razones": [],
+    "pistas": {
+      "falsa_alarma": "Prueba con una lista de 3 números: ¿cuándo es falso que todos sean pares? ¿Coincide con lo que dice la IA?"
+    },
+    "verificacion": {
+      "afirmacion_ia": "alguno_no",
+      "dominio": 3,
+      "linea_del_paso": 3
+    }
+  },
+  {
+    "id": "negar_todos-06-c",
+    "tipo": "negar_todos",
+    "tanda": 1,
+    "tema": "lógica: cuantificadores",
+    "niveles": [
+      2,
+      3
+    ],
+    "enunciado": "Alguien afirma: «Todos los focos del salón están prendidos». Resulta que es falso. ¿Qué se puede asegurar?",
+    "lineas": [
+      "La frase dice que todos los focos del salón están prendidos.",
+      "Sabemos que esa frase es falsa.",
+      "Si es falso que todos están prendidos, basta con que uno esté apagado.",
+      "Entonces al menos un foco del salón está apagado."
+    ],
+    "tiene_error": false,
+    "linea_error": null,
+    "linea_corregida": null,
+    "respuesta_ia": "Al menos un foco está apagado.",
+    "respuesta_correcta": "Al menos un foco está apagado.",
+    "regla": "Lo contrario de «todos» no es «ninguno»: para que «todos» sea falso basta con uno que no cumpla.",
+    "jugada": "contraejemplo",
+    "evidencia": {
+      "tipo": "modelo_minimo",
+      "dominio": 3
+    },
+    "razones": [],
+    "pistas": {
+      "falsa_alarma": "Prueba con un salón de 3 focos: ¿cuándo es falso que todos estén prendidos? ¿Coincide con lo que dice la IA?"
+    },
+    "verificacion": {
+      "afirmacion_ia": "alguno_no",
+      "dominio": 3,
+      "linea_del_paso": 3
+    }
+  }
+]

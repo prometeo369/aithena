@@ -1,0 +1,3 @@
+# El banco y su verificador usan solo la biblioteca estándar de Python (3.11+).
+# Esto es solo para correr las pruebas.
+pytest>=8

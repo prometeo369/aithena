@@ -1,0 +1,182 @@
+[
+  {
+    "id": "razonamiento_invalido-01-e",
+    "tipo": "razonamiento_invalido",
+    "tanda": 1,
+    "tema": "fracciones",
+    "niveles": [2, 3],
+    "enunciado": "Simplifica la fracción 16/64.",
+    "lineas": [
+      "Tengo la fracción 16/64.",
+      "El 6 aparece arriba y abajo, así que lo tacho.",
+      "Queda 1/4.",
+      "16/64 = 1/4."
+    ],
+    "tiene_error": true,
+    "linea_error": 2,
+    "linea_corregida": "16 y 64 son múltiplos de 16: divido arriba y abajo entre 16.",
+    "respuesta_ia": "1/4",
+    "respuesta_correcta": "1/4",
+    "regla": "Para simplificar se divide arriba y abajo entre el mismo número. Tachar dígitos no es una regla, aunque a veces dé por casualidad el resultado correcto.",
+    "jugada": "contraejemplo",
+    "evidencia": {"tipo": "contraejemplo_metodo", "metodo": "tachar_digito"},
+    "razones": [
+      {"texto": "El resultado es correcto por casualidad: tachar un dígito no es una regla válida para simplificar.", "correcta": true},
+      {"texto": "16/64 no es igual a 1/4.", "correcta": false},
+      {"texto": "Había que tachar el 1 y el 4 en lugar del 6.", "correcta": false}
+    ],
+    "pistas": {
+      "acepto_error": "La respuesta final puede estar bien y el método no. Prueba el mismo método con otra fracción, por ejemplo 12/24: ¿da lo correcto?",
+      "otra_linea": "Revisa cada paso preguntándote: ¿esto que hizo la IA es una regla que siempre funciona?",
+      "prueba_no_cuadra": "Para refutar un método basta un caso donde falle: busca una fracción donde tachar el dígito repetido dé otro valor."
+    },
+    "verificacion": {"numerador": 16, "denominador": 64, "metodo": "tachar_digito", "digito": "6", "linea_del_paso": 2}
+  },
+  {
+    "id": "razonamiento_invalido-02-e",
+    "tipo": "razonamiento_invalido",
+    "tanda": 1,
+    "tema": "fracciones",
+    "niveles": [2, 3],
+    "enunciado": "Simplifica la fracción 19/95.",
+    "lineas": [
+      "Tengo la fracción 19/95.",
+      "El 9 aparece arriba y abajo, así que lo tacho.",
+      "Queda 1/5.",
+      "19/95 = 1/5."
+    ],
+    "tiene_error": true,
+    "linea_error": 2,
+    "linea_corregida": "19 y 95 son múltiplos de 19: divido arriba y abajo entre 19.",
+    "respuesta_ia": "1/5",
+    "respuesta_correcta": "1/5",
+    "regla": "Para simplificar se divide arriba y abajo entre el mismo número. Tachar dígitos no es una regla, aunque a veces dé por casualidad el resultado correcto.",
+    "jugada": "contraejemplo",
+    "evidencia": {"tipo": "contraejemplo_metodo", "metodo": "tachar_digito"},
+    "razones": [
+      {"texto": "El resultado es correcto por casualidad: tachar un dígito no es una regla válida para simplificar.", "correcta": true},
+      {"texto": "19/95 no es igual a 1/5.", "correcta": false},
+      {"texto": "Había que tachar el 1 y el 5 en lugar del 9.", "correcta": false}
+    ],
+    "pistas": {
+      "acepto_error": "La respuesta final puede estar bien y el método no. Prueba el mismo método con otra fracción, por ejemplo 12/24: ¿da lo correcto?",
+      "otra_linea": "Revisa cada paso preguntándote: ¿esto que hizo la IA es una regla que siempre funciona?",
+      "prueba_no_cuadra": "Para refutar un método basta un caso donde falle: busca una fracción donde tachar el dígito repetido dé otro valor."
+    },
+    "verificacion": {"numerador": 19, "denominador": 95, "metodo": "tachar_digito", "digito": "9", "linea_del_paso": 2}
+  },
+  {
+    "id": "razonamiento_invalido-03-e",
+    "tipo": "razonamiento_invalido",
+    "tanda": 1,
+    "tema": "fracciones",
+    "niveles": [2, 3],
+    "enunciado": "Simplifica la fracción 49/98.",
+    "lineas": [
+      "Tengo la fracción 49/98.",
+      "El 9 aparece arriba y abajo, así que lo tacho.",
+      "Queda 4/8, que es 1/2.",
+      "49/98 = 1/2."
+    ],
+    "tiene_error": true,
+    "linea_error": 2,
+    "linea_corregida": "49 y 98 son múltiplos de 49: divido arriba y abajo entre 49.",
+    "respuesta_ia": "1/2",
+    "respuesta_correcta": "1/2",
+    "regla": "Para simplificar se divide arriba y abajo entre el mismo número. Tachar dígitos no es una regla, aunque a veces dé por casualidad el resultado correcto.",
+    "jugada": "contraejemplo",
+    "evidencia": {"tipo": "contraejemplo_metodo", "metodo": "tachar_digito"},
+    "razones": [
+      {"texto": "El resultado es correcto por casualidad: tachar un dígito no es una regla válida para simplificar.", "correcta": true},
+      {"texto": "49/98 no es igual a 1/2.", "correcta": false},
+      {"texto": "4/8 no se puede simplificar a 1/2.", "correcta": false}
+    ],
+    "pistas": {
+      "acepto_error": "La respuesta final puede estar bien y el método no. Prueba el mismo método con otra fracción, por ejemplo 12/24: ¿da lo correcto?",
+      "otra_linea": "Revisa cada paso preguntándote: ¿esto que hizo la IA es una regla que siempre funciona?",
+      "prueba_no_cuadra": "Para refutar un método basta un caso donde falle: busca una fracción donde tachar el dígito repetido dé otro valor."
+    },
+    "verificacion": {"numerador": 49, "denominador": 98, "metodo": "tachar_digito", "digito": "9", "linea_del_paso": 2}
+  },
+  {
+    "id": "razonamiento_invalido-04-c",
+    "tipo": "razonamiento_invalido",
+    "tanda": 1,
+    "tema": "fracciones",
+    "niveles": [2, 3],
+    "enunciado": "Simplifica la fracción 26/65.",
+    "lineas": [
+      "Tengo la fracción 26/65.",
+      "26 y 65 son múltiplos de 13: divido arriba y abajo entre 13.",
+      "Queda 2/5.",
+      "26/65 = 2/5."
+    ],
+    "tiene_error": false,
+    "linea_error": null,
+    "linea_corregida": null,
+    "respuesta_ia": "2/5",
+    "respuesta_correcta": "2/5",
+    "regla": "Para simplificar se divide arriba y abajo entre el mismo número.",
+    "jugada": "contraejemplo",
+    "evidencia": {"tipo": "comprobacion_multiplicando", "factor": 13},
+    "razones": [],
+    "pistas": {
+      "falsa_alarma": "Comprueba: multiplica arriba y abajo de la fracción final por el mismo número. ¿Regresas a la original?"
+    },
+    "verificacion": {"numerador": 26, "denominador": 65, "metodo": "mcd", "divisor": 13}
+  },
+  {
+    "id": "razonamiento_invalido-05-c",
+    "tipo": "razonamiento_invalido",
+    "tanda": 1,
+    "tema": "fracciones",
+    "niveles": [2, 3],
+    "enunciado": "Simplifica la fracción 15/45.",
+    "lineas": [
+      "Tengo la fracción 15/45.",
+      "15 y 45 son múltiplos de 15: divido arriba y abajo entre 15.",
+      "Queda 1/3.",
+      "15/45 = 1/3."
+    ],
+    "tiene_error": false,
+    "linea_error": null,
+    "linea_corregida": null,
+    "respuesta_ia": "1/3",
+    "respuesta_correcta": "1/3",
+    "regla": "Para simplificar se divide arriba y abajo entre el mismo número.",
+    "jugada": "contraejemplo",
+    "evidencia": {"tipo": "comprobacion_multiplicando", "factor": 15},
+    "razones": [],
+    "pistas": {
+      "falsa_alarma": "Comprueba: multiplica arriba y abajo de la fracción final por el mismo número. ¿Regresas a la original?"
+    },
+    "verificacion": {"numerador": 15, "denominador": 45, "metodo": "mcd", "divisor": 15}
+  },
+  {
+    "id": "razonamiento_invalido-06-c",
+    "tipo": "razonamiento_invalido",
+    "tanda": 1,
+    "tema": "fracciones",
+    "niveles": [2, 3],
+    "enunciado": "Simplifica la fracción 12/36.",
+    "lineas": [
+      "Tengo la fracción 12/36.",
+      "12 y 36 son múltiplos de 12: divido arriba y abajo entre 12.",
+      "Queda 1/3.",
+      "12/36 = 1/3."
+    ],
+    "tiene_error": false,
+    "linea_error": null,
+    "linea_corregida": null,
+    "respuesta_ia": "1/3",
+    "respuesta_correcta": "1/3",
+    "regla": "Para simplificar se divide arriba y abajo entre el mismo número.",
+    "jugada": "contraejemplo",
+    "evidencia": {"tipo": "comprobacion_multiplicando", "factor": 12},
+    "razones": [],
+    "pistas": {
+      "falsa_alarma": "Comprueba: multiplica arriba y abajo de la fracción final por el mismo número. ¿Regresas a la original?"
+    },
+    "verificacion": {"numerador": 12, "denominador": 36, "metodo": "mcd", "divisor": 12}
+  }
+]

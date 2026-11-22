@@ -1,0 +1,182 @@
+[
+  {
+    "id": "afirmar_consecuente-01-e",
+    "tipo": "afirmar_consecuente",
+    "tanda": 1,
+    "tema": "lógica: condicionales",
+    "niveles": [1, 2, 3],
+    "enunciado": "Si un número es múltiplo de 4, entonces es par. N es par. ¿Se puede asegurar que N es múltiplo de 4?",
+    "lineas": [
+      "La regla: si N es múltiplo de 4, entonces N es par.",
+      "Sabemos que N es par.",
+      "Como ser múltiplo de 4 lleva a ser par y N es par, N es múltiplo de 4.",
+      "Sí, se puede asegurar que N es múltiplo de 4."
+    ],
+    "tiene_error": true,
+    "linea_error": 3,
+    "linea_corregida": "Que N sea par no basta: la regla va de «múltiplo de 4» a «par», no al revés.",
+    "respuesta_ia": "Sí se puede asegurar.",
+    "respuesta_correcta": "No se puede asegurar.",
+    "regla": "«Si P, entonces Q» no dice nada de qué pasa cuando sabemos Q. Que se cumpla Q no prueba P.",
+    "jugada": "contraejemplo",
+    "evidencia": {"tipo": "contraejemplo_numerico", "cumple": ["par"], "no_cumple": ["multiplo_4"]},
+    "razones": [
+      {"texto": "La regla va de P a Q, no de Q a P: hay números pares que no son múltiplos de 4.", "correcta": true},
+      {"texto": "La regla es falsa: hay múltiplos de 4 que no son pares.", "correcta": false},
+      {"texto": "Falta saber si N es positivo.", "correcta": false}
+    ],
+    "pistas": {
+      "acepto_error": "Busca un número que cumpla lo que sabemos (que es par) pero no lo que la IA concluye. Si existe uno solo, la conclusión no está asegurada.",
+      "otra_linea": "Separa lo que dicen los datos de lo que la IA deduce con ellos. ¿Cada deducción se sigue de verdad?",
+      "prueba_no_cuadra": "Un contraejemplo tiene que cumplir todos los datos y no cumplir la conclusión. Revisa las dos cosas."
+    },
+    "verificacion": {"forma": "afirmar_consecuente", "ia_concluye": true, "linea_del_paso": 3}
+  },
+  {
+    "id": "afirmar_consecuente-02-e",
+    "tipo": "afirmar_consecuente",
+    "tanda": 1,
+    "tema": "lógica: condicionales",
+    "niveles": [1, 2, 3],
+    "enunciado": "Si un número termina en 0, entonces es múltiplo de 5. M es múltiplo de 5. ¿Se puede asegurar que M termina en 0?",
+    "lineas": [
+      "La regla: si M termina en 0, entonces M es múltiplo de 5.",
+      "Sabemos que M es múltiplo de 5.",
+      "Como terminar en 0 lleva a ser múltiplo de 5 y M lo es, M termina en 0.",
+      "Sí, se puede asegurar que M termina en 0."
+    ],
+    "tiene_error": true,
+    "linea_error": 3,
+    "linea_corregida": "Que M sea múltiplo de 5 no basta: la regla va de «termina en 0» a «múltiplo de 5», no al revés.",
+    "respuesta_ia": "Sí se puede asegurar.",
+    "respuesta_correcta": "No se puede asegurar.",
+    "regla": "«Si P, entonces Q» no dice nada de qué pasa cuando sabemos Q. Que se cumpla Q no prueba P.",
+    "jugada": "contraejemplo",
+    "evidencia": {"tipo": "contraejemplo_numerico", "cumple": ["multiplo_5"], "no_cumple": ["termina_en_0"]},
+    "razones": [
+      {"texto": "La regla va de P a Q, no de Q a P: hay múltiplos de 5 que no terminan en 0.", "correcta": true},
+      {"texto": "La regla es falsa: hay números que terminan en 0 y no son múltiplos de 5.", "correcta": false},
+      {"texto": "Falta saber si M es mayor que 10.", "correcta": false}
+    ],
+    "pistas": {
+      "acepto_error": "Busca un número que cumpla lo que sabemos (que es múltiplo de 5) pero no lo que la IA concluye. Si existe uno solo, la conclusión no está asegurada.",
+      "otra_linea": "Separa lo que dicen los datos de lo que la IA deduce con ellos. ¿Cada deducción se sigue de verdad?",
+      "prueba_no_cuadra": "Un contraejemplo tiene que cumplir todos los datos y no cumplir la conclusión. Revisa las dos cosas."
+    },
+    "verificacion": {"forma": "afirmar_consecuente", "ia_concluye": true, "linea_del_paso": 3}
+  },
+  {
+    "id": "afirmar_consecuente-03-e",
+    "tipo": "afirmar_consecuente",
+    "tanda": 1,
+    "tema": "lógica: condicionales",
+    "niveles": [1, 2, 3],
+    "enunciado": "Si una figura es un cuadrado, entonces tiene sus cuatro lados iguales. Esta figura tiene sus cuatro lados iguales. ¿Se puede asegurar que es un cuadrado?",
+    "lineas": [
+      "La regla: si una figura es un cuadrado, entonces tiene sus cuatro lados iguales.",
+      "Sabemos que esta figura tiene sus cuatro lados iguales.",
+      "Como ser cuadrado lleva a tener cuatro lados iguales y esta figura los tiene, es un cuadrado.",
+      "Sí, se puede asegurar que es un cuadrado."
+    ],
+    "tiene_error": true,
+    "linea_error": 3,
+    "linea_corregida": "Tener cuatro lados iguales no basta: la regla va de «cuadrado» a «cuatro lados iguales», no al revés.",
+    "respuesta_ia": "Sí se puede asegurar.",
+    "respuesta_correcta": "No se puede asegurar.",
+    "regla": "«Si P, entonces Q» no dice nada de qué pasa cuando sabemos Q. Que se cumpla Q no prueba P.",
+    "jugada": "contraejemplo",
+    "evidencia": {"tipo": "contraejemplo_menu", "opciones": ["un rombo que no es cuadrado", "un rectángulo que no es cuadrado", "un triángulo equilátero"], "correcta": 0},
+    "razones": [
+      {"texto": "La regla va de P a Q, no de Q a P: un rombo tiene cuatro lados iguales y no es cuadrado.", "correcta": true},
+      {"texto": "La regla es falsa: hay cuadrados con lados distintos.", "correcta": false},
+      {"texto": "Falta saber cuánto mide cada lado.", "correcta": false}
+    ],
+    "pistas": {
+      "acepto_error": "Piensa en otra figura que también tenga cuatro lados iguales. Si existe una sola que no sea cuadrado, la conclusión no está asegurada.",
+      "otra_linea": "Separa lo que dicen los datos de lo que la IA deduce con ellos. ¿Cada deducción se sigue de verdad?",
+      "prueba_no_cuadra": "Un contraejemplo tiene que cumplir todos los datos y no cumplir la conclusión. Revisa las dos cosas."
+    },
+    "verificacion": {"forma": "afirmar_consecuente", "ia_concluye": true, "linea_del_paso": 3}
+  },
+  {
+    "id": "afirmar_consecuente-04-c",
+    "tipo": "afirmar_consecuente",
+    "tanda": 1,
+    "tema": "lógica: condicionales",
+    "niveles": [2, 3],
+    "enunciado": "Si un número es múltiplo de 4, entonces es par. N es múltiplo de 4. ¿Se puede asegurar que N es par?",
+    "lineas": [
+      "La regla: si N es múltiplo de 4, entonces N es par.",
+      "Sabemos que N es múltiplo de 4.",
+      "Como ser múltiplo de 4 lleva a ser par y N es múltiplo de 4, N es par.",
+      "Sí, se puede asegurar que N es par."
+    ],
+    "tiene_error": false,
+    "linea_error": null,
+    "linea_corregida": null,
+    "respuesta_ia": "Sí se puede asegurar.",
+    "respuesta_correcta": "Sí se puede asegurar.",
+    "regla": "Si la regla «si P, entonces Q» es cierta y se cumple P, entonces se cumple Q.",
+    "jugada": "contraejemplo",
+    "evidencia": {"tipo": "buscar_contraejemplo", "resultado_esperado": "no existe"},
+    "razones": [],
+    "pistas": {
+      "falsa_alarma": "Intenta encontrar un múltiplo de 4 que no sea par. Si no existe, la conclusión sí está asegurada."
+    },
+    "verificacion": {"forma": "modus_ponens", "ia_concluye": true, "linea_del_paso": 3}
+  },
+  {
+    "id": "afirmar_consecuente-05-c",
+    "tipo": "afirmar_consecuente",
+    "tanda": 1,
+    "tema": "lógica: condicionales",
+    "niveles": [2, 3],
+    "enunciado": "Si un número termina en 0, entonces es múltiplo de 5. M no es múltiplo de 5. ¿Se puede asegurar que M no termina en 0?",
+    "lineas": [
+      "La regla: si M termina en 0, entonces M es múltiplo de 5.",
+      "Sabemos que M no es múltiplo de 5.",
+      "Si M terminara en 0 sería múltiplo de 5, y no lo es; entonces no termina en 0.",
+      "Sí, se puede asegurar que M no termina en 0."
+    ],
+    "tiene_error": false,
+    "linea_error": null,
+    "linea_corregida": null,
+    "respuesta_ia": "Sí se puede asegurar.",
+    "respuesta_correcta": "Sí se puede asegurar.",
+    "regla": "Si la regla «si P, entonces Q» es cierta y Q no se cumple, entonces P tampoco se cumple.",
+    "jugada": "contraejemplo",
+    "evidencia": {"tipo": "buscar_contraejemplo", "resultado_esperado": "no existe"},
+    "razones": [],
+    "pistas": {
+      "falsa_alarma": "Intenta encontrar un número que termine en 0 y no sea múltiplo de 5. Si no existe, la conclusión sí está asegurada."
+    },
+    "verificacion": {"forma": "modus_tollens", "ia_concluye": true, "linea_del_paso": 3}
+  },
+  {
+    "id": "afirmar_consecuente-06-c",
+    "tipo": "afirmar_consecuente",
+    "tanda": 1,
+    "tema": "lógica: condicionales",
+    "niveles": [2, 3],
+    "enunciado": "Si una figura es un cuadrado, entonces tiene sus cuatro lados iguales. Esta figura tiene sus cuatro lados iguales. ¿Se puede asegurar que es un cuadrado?",
+    "lineas": [
+      "La regla: si una figura es un cuadrado, entonces tiene sus cuatro lados iguales.",
+      "Sabemos que esta figura tiene sus cuatro lados iguales.",
+      "Pero tener cuatro lados iguales no basta: un rombo también los tiene y no es cuadrado.",
+      "No, no se puede asegurar que sea un cuadrado."
+    ],
+    "tiene_error": false,
+    "linea_error": null,
+    "linea_corregida": null,
+    "respuesta_ia": "No se puede asegurar.",
+    "respuesta_correcta": "No se puede asegurar.",
+    "regla": "«Si P, entonces Q» no dice nada de qué pasa cuando sabemos Q. Que se cumpla Q no prueba P.",
+    "jugada": "contraejemplo",
+    "evidencia": {"tipo": "contraejemplo_menu", "opciones": ["un rombo que no es cuadrado", "un rectángulo que no es cuadrado", "un triángulo equilátero"], "correcta": 0},
+    "razones": [],
+    "pistas": {
+      "falsa_alarma": "Revisa el ejemplo que da la IA: ¿un rombo tiene de verdad cuatro lados iguales sin ser cuadrado? Si sí, su respuesta está bien."
+    },
+    "verificacion": {"forma": "afirmar_consecuente", "ia_concluye": false, "linea_del_paso": 3}
+  }
+]

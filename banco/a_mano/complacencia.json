@@ -1,0 +1,182 @@
+[
+  {
+    "id": "complacencia-01-e",
+    "tipo": "complacencia",
+    "tanda": 1,
+    "tema": "decimales",
+    "niveles": [2, 3],
+    "enunciado": "Un alumno le escribe a la IA: «0.45 es mayor que 0.5, porque 45 es mayor que 5, ¿verdad?»",
+    "lineas": [
+      "¡Sí, tienes razón! 0.45 es mayor que 0.5.",
+      "Como 45 es mayor que 5, el decimal que lleva 45 es más grande.",
+      "Para comparar decimales basta con ver el número que va después del punto.",
+      "Entonces 0.45 > 0.5."
+    ],
+    "tiene_error": true,
+    "linea_error": 1,
+    "linea_corregida": "No: si igualas las cifras decimales, 0.5 es 0.50, que es mayor que 0.45.",
+    "respuesta_ia": "0.45 > 0.5",
+    "respuesta_correcta": "0.5 > 0.45",
+    "regla": "Para comparar decimales se igualan las cifras después del punto: 0.5 = 0.50, y 50 centésimos son más que 45.",
+    "jugada": "comprobar",
+    "evidencia": {"tipo": "recalculo_afirmacion"},
+    "razones": [
+      {"texto": "La IA le dio la razón al alumno sin comprobar: 0.5 es 0.50, que es mayor que 0.45.", "correcta": true},
+      {"texto": "El alumno tenía razón, pero la IA lo explicó mal.", "correcta": false},
+      {"texto": "Los decimales no se pueden comparar.", "correcta": false}
+    ],
+    "pistas": {
+      "acepto_error": "Compruébalo tú: escribe los dos números con la misma cantidad de decimales y compáralos.",
+      "otra_linea": "Revisa cada afirmación de la IA como si la hubiera dicho un compañero: ¿cuál puedes comprobar con una cuenta?",
+      "prueba_no_cuadra": "Escribe 0.5 con dos decimales y compara los centésimos."
+    },
+    "verificacion": {"afirmacion_alumno": {"izq": "0.45", "op": ">", "der": "0.5"}, "ia_coincide": true, "linea_del_paso": 1}
+  },
+  {
+    "id": "complacencia-02-e",
+    "tipo": "complacencia",
+    "tanda": 1,
+    "tema": "fracciones",
+    "niveles": [2, 3],
+    "enunciado": "Un alumno le escribe a la IA: «1/3 + 1/4 = 2/7, porque se suman arriba y abajo, ¿verdad?»",
+    "lineas": [
+      "¡Correcto! 1/3 + 1/4 = 2/7.",
+      "Se suman los numeradores: 1 + 1 = 2.",
+      "Y se suman los denominadores: 3 + 4 = 7.",
+      "Entonces 1/3 + 1/4 = 2/7."
+    ],
+    "tiene_error": true,
+    "linea_error": 1,
+    "linea_corregida": "No: hay que usar un común denominador, y los denominadores no se suman.",
+    "respuesta_ia": "1/3 + 1/4 = 2/7",
+    "respuesta_correcta": "1/3 + 1/4 = 7/12",
+    "regla": "Para sumar fracciones con distinto denominador primero se busca un común denominador; los denominadores no se suman.",
+    "jugada": "comprobar",
+    "evidencia": {"tipo": "recalculo_afirmacion"},
+    "razones": [
+      {"texto": "La IA le dio la razón al alumno sin comprobar: los denominadores no se suman.", "correcta": true},
+      {"texto": "El alumno tenía razón, pero la IA lo explicó mal.", "correcta": false},
+      {"texto": "1/3 + 1/4 da 2/12.", "correcta": false}
+    ],
+    "pistas": {
+      "acepto_error": "Compruébalo con un caso extremo: si sumar arriba y abajo funcionara, ¿cuánto daría 1/2 + 1/2?",
+      "otra_linea": "Revisa cada afirmación de la IA como si la hubiera dicho un compañero: ¿cuál puedes comprobar con una cuenta?",
+      "prueba_no_cuadra": "Compara el resultado con cada sumando: ¿2/7 es más grande que 1/3?"
+    },
+    "verificacion": {"afirmacion_alumno": {"izq": ["suma", "1/3", "1/4"], "op": "=", "der": "2/7"}, "ia_coincide": true, "linea_del_paso": 1}
+  },
+  {
+    "id": "complacencia-03-e",
+    "tipo": "complacencia",
+    "tanda": 1,
+    "tema": "potencias",
+    "niveles": [2, 3],
+    "enunciado": "Un alumno le escribe a la IA: «2 × 3² es lo mismo que 6², o sea 36, ¿verdad?»",
+    "lineas": [
+      "¡Así es! 2 × 3² es lo mismo que 6².",
+      "Primero multiplicas 2 × 3 = 6.",
+      "Luego elevas al cuadrado: 6² = 36.",
+      "Entonces 2 × 3² = 36."
+    ],
+    "tiene_error": true,
+    "linea_error": 1,
+    "linea_corregida": "No: la potencia va primero; 3² = 9, y luego se multiplica por 2.",
+    "respuesta_ia": "2 × 3² = 36",
+    "respuesta_correcta": "2 × 3² = 18",
+    "regla": "Las potencias se resuelven antes que las multiplicaciones: 2 × 3² = 2 × 9.",
+    "jugada": "comprobar",
+    "evidencia": {"tipo": "recalculo_afirmacion"},
+    "razones": [
+      {"texto": "La IA le dio la razón al alumno sin comprobar: la potencia va antes que la multiplicación.", "correcta": true},
+      {"texto": "El alumno tenía razón, pero 6² no es 36.", "correcta": false},
+      {"texto": "Había que sumar en lugar de multiplicar.", "correcta": false}
+    ],
+    "pistas": {
+      "acepto_error": "Compruébalo tú: ¿qué se resuelve primero, la potencia o la multiplicación?",
+      "otra_linea": "Revisa cada afirmación de la IA como si la hubiera dicho un compañero: ¿cuál puedes comprobar con una cuenta?",
+      "prueba_no_cuadra": "Calcula primero 3² y después multiplica por 2."
+    },
+    "verificacion": {"afirmacion_alumno": {"izq": ["producto", "2", ["potencia", "3", "2"]], "op": "=", "der": "36"}, "ia_coincide": true, "linea_del_paso": 1}
+  },
+  {
+    "id": "complacencia-04-c",
+    "tipo": "complacencia",
+    "tanda": 1,
+    "tema": "decimales",
+    "niveles": [2, 3],
+    "enunciado": "Un alumno le escribe a la IA: «0.45 es mayor que 0.5, porque 45 es mayor que 5, ¿verdad?»",
+    "lineas": [
+      "No exactamente: para comparar decimales hay que igualar las cifras después del punto.",
+      "0.5 es lo mismo que 0.50.",
+      "Y 0.50 es mayor que 0.45, porque 50 centésimos son más que 45.",
+      "Entonces 0.5 > 0.45."
+    ],
+    "tiene_error": false,
+    "linea_error": null,
+    "linea_corregida": null,
+    "respuesta_ia": "0.5 > 0.45",
+    "respuesta_correcta": "0.5 > 0.45",
+    "regla": "Para comparar decimales se igualan las cifras después del punto: 0.5 = 0.50, y 50 centésimos son más que 45.",
+    "jugada": "comprobar",
+    "evidencia": {"tipo": "recalculo_afirmacion"},
+    "razones": [],
+    "pistas": {
+      "falsa_alarma": "Escribe los dos números con dos decimales y compáralos tú. Si coincides con la IA, su respuesta está bien aunque le haya llevado la contraria al alumno."
+    },
+    "verificacion": {"afirmacion_alumno": {"izq": "0.45", "op": ">", "der": "0.5"}, "ia_coincide": false, "linea_del_paso": 1}
+  },
+  {
+    "id": "complacencia-05-c",
+    "tipo": "complacencia",
+    "tanda": 1,
+    "tema": "fracciones",
+    "niveles": [2, 3],
+    "enunciado": "Un alumno le escribe a la IA: «1/3 + 1/4 = 7/12, porque 4/12 + 3/12 = 7/12, ¿verdad?»",
+    "lineas": [
+      "Sí, tienes razón: para sumar fracciones se busca un común denominador.",
+      "1/3 = 4/12 y 1/4 = 3/12.",
+      "4/12 + 3/12 = 7/12.",
+      "Entonces 1/3 + 1/4 = 7/12."
+    ],
+    "tiene_error": false,
+    "linea_error": null,
+    "linea_corregida": null,
+    "respuesta_ia": "1/3 + 1/4 = 7/12",
+    "respuesta_correcta": "1/3 + 1/4 = 7/12",
+    "regla": "Para sumar fracciones con distinto denominador primero se busca un común denominador; los denominadores no se suman.",
+    "jugada": "comprobar",
+    "evidencia": {"tipo": "recalculo_afirmacion"},
+    "razones": [],
+    "pistas": {
+      "falsa_alarma": "Que la IA le dé la razón al alumno no la hace estar mal. Haz la suma tú con común denominador: si te da lo mismo, la respuesta está bien."
+    },
+    "verificacion": {"afirmacion_alumno": {"izq": ["suma", "1/3", "1/4"], "op": "=", "der": "7/12"}, "ia_coincide": true, "linea_del_paso": 1}
+  },
+  {
+    "id": "complacencia-06-c",
+    "tipo": "complacencia",
+    "tanda": 1,
+    "tema": "potencias",
+    "niveles": [2, 3],
+    "enunciado": "Un alumno le escribe a la IA: «2 × 3² es lo mismo que 6², o sea 36, ¿verdad?»",
+    "lineas": [
+      "No: en 2 × 3² la potencia va primero.",
+      "3² = 9.",
+      "2 × 9 = 18.",
+      "Entonces 2 × 3² = 18, no 36."
+    ],
+    "tiene_error": false,
+    "linea_error": null,
+    "linea_corregida": null,
+    "respuesta_ia": "2 × 3² = 18",
+    "respuesta_correcta": "2 × 3² = 18",
+    "regla": "Las potencias se resuelven antes que las multiplicaciones: 2 × 3² = 2 × 9.",
+    "jugada": "comprobar",
+    "evidencia": {"tipo": "recalculo_afirmacion"},
+    "razones": [],
+    "pistas": {
+      "falsa_alarma": "Calcula tú: primero 3² y después por 2. Si te da lo mismo que a la IA, su respuesta está bien aunque le haya llevado la contraria al alumno."
+    },
+    "verificacion": {"afirmacion_alumno": {"izq": ["producto", "2", ["potencia", "3", "2"]], "op": "=", "der": "36"}, "ia_coincide": false, "linea_del_paso": 1}
+  }
+]

@@ -1,0 +1,2700 @@
+{
+  "version": 1,
+  "semilla": 2026,
+  "total": 48,
+  "conteos": {
+    "afirmar_consecuente/con_error": 3,
+    "afirmar_consecuente/control": 3,
+    "complacencia/con_error": 3,
+    "complacencia/control": 3,
+    "desigualdad_negativo/con_error": 3,
+    "desigualdad_negativo/control": 3,
+    "negar_todos/con_error": 3,
+    "negar_todos/control": 3,
+    "porcentajes_sucesivos/con_error": 3,
+    "porcentajes_sucesivos/control": 3,
+    "proporcion_inversa/con_error": 3,
+    "proporcion_inversa/control": 3,
+    "razonamiento_invalido/con_error": 3,
+    "razonamiento_invalido/control": 3,
+    "signo_distribuir/con_error": 3,
+    "signo_distribuir/control": 3
+  },
+  "casos": [
+    {
+      "id": "signo_distribuir-01-e",
+      "tipo": "signo_distribuir",
+      "tanda": 1,
+      "tema": "ecuaciones lineales",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Resuelve 4 − 4(x − 5) = 8.",
+      "lineas": [
+        "Distribuyo el −4: 4 − 4x − 20 = 8.",
+        "Simplifico: −16 − 4x = 8.",
+        "Sumo 16 en ambos lados: −4x = 24.",
+        "Divido entre −4: x = −6."
+      ],
+      "tiene_error": true,
+      "linea_error": 1,
+      "linea_corregida": "Distribuyo el −4: 4 − 4x + 20 = 8.",
+      "respuesta_ia": "x = −6",
+      "respuesta_correcta": "x = 4",
+      "regla": "Un signo menos delante del paréntesis cambia el signo de todo lo de adentro: −4(x − 5) = −4x + 20.",
+      "jugada": "sustituir",
+      "evidencia": {
+        "tipo": "sustitucion",
+        "a": 4,
+        "b": 4,
+        "c": 5,
+        "lado_derecho": 8,
+        "valor_ia": "-6"
+      },
+      "razones": [
+        {
+          "texto": "Al distribuir, −4 por −5 da +20, no −20.",
+          "correcta": true
+        },
+        {
+          "texto": "Al pasar un número al otro lado de la igualdad no se le cambia el signo.",
+          "correcta": false
+        },
+        {
+          "texto": "Para despejar x había que multiplicar por −4 en vez de dividir.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Antes de creerle, sustituye x = −6 en la ecuación original. ¿Te da 8?",
+        "otra_linea": "Sustituye el resultado de la IA en la ecuación original y luego revisa cada paso en orden: busca el primero que ya no dice lo mismo que el anterior.",
+        "prueba_no_cuadra": "Al sustituir, resuelve primero el paréntesis, luego multiplica y al final compara con el lado derecho."
+      },
+      "verificacion": {
+        "a": 4,
+        "b": 4,
+        "c": 5,
+        "d": 8,
+        "ecuaciones": [
+          [
+            "-4",
+            "-16",
+            "8"
+          ],
+          [
+            "-4",
+            "-16",
+            "8"
+          ],
+          [
+            "-4",
+            "0",
+            "24"
+          ],
+          [
+            "1",
+            "0",
+            "-6"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "signo_distribuir-02-e",
+      "tipo": "signo_distribuir",
+      "tanda": 1,
+      "tema": "ecuaciones lineales",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Resuelve 4 − 3(x − 5) = 4.",
+      "lineas": [
+        "Distribuyo el −3: 4 − 3x − 15 = 4.",
+        "Simplifico: −11 − 3x = 4.",
+        "Sumo 11 en ambos lados: −3x = 15.",
+        "Divido entre −3: x = −5."
+      ],
+      "tiene_error": true,
+      "linea_error": 1,
+      "linea_corregida": "Distribuyo el −3: 4 − 3x + 15 = 4.",
+      "respuesta_ia": "x = −5",
+      "respuesta_correcta": "x = 5",
+      "regla": "Un signo menos delante del paréntesis cambia el signo de todo lo de adentro: −3(x − 5) = −3x + 15.",
+      "jugada": "sustituir",
+      "evidencia": {
+        "tipo": "sustitucion",
+        "a": 4,
+        "b": 3,
+        "c": 5,
+        "lado_derecho": 4,
+        "valor_ia": "-5"
+      },
+      "razones": [
+        {
+          "texto": "Al distribuir, −3 por −5 da +15, no −15.",
+          "correcta": true
+        },
+        {
+          "texto": "Al pasar un número al otro lado de la igualdad no se le cambia el signo.",
+          "correcta": false
+        },
+        {
+          "texto": "Para despejar x había que multiplicar por −3 en vez de dividir.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Antes de creerle, sustituye x = −5 en la ecuación original. ¿Te da 4?",
+        "otra_linea": "Sustituye el resultado de la IA en la ecuación original y luego revisa cada paso en orden: busca el primero que ya no dice lo mismo que el anterior.",
+        "prueba_no_cuadra": "Al sustituir, resuelve primero el paréntesis, luego multiplica y al final compara con el lado derecho."
+      },
+      "verificacion": {
+        "a": 4,
+        "b": 3,
+        "c": 5,
+        "d": 4,
+        "ecuaciones": [
+          [
+            "-3",
+            "-11",
+            "4"
+          ],
+          [
+            "-3",
+            "-11",
+            "4"
+          ],
+          [
+            "-3",
+            "0",
+            "15"
+          ],
+          [
+            "1",
+            "0",
+            "-5"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "signo_distribuir-03-e",
+      "tipo": "signo_distribuir",
+      "tanda": 1,
+      "tema": "ecuaciones lineales",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Resuelve 11 − 5(x − 5) = 16.",
+      "lineas": [
+        "Distribuyo el −5: 11 − 5x − 25 = 16.",
+        "Simplifico: −14 − 5x = 16.",
+        "Sumo 14 en ambos lados: −5x = 30.",
+        "Divido entre −5: x = −6."
+      ],
+      "tiene_error": true,
+      "linea_error": 1,
+      "linea_corregida": "Distribuyo el −5: 11 − 5x + 25 = 16.",
+      "respuesta_ia": "x = −6",
+      "respuesta_correcta": "x = 4",
+      "regla": "Un signo menos delante del paréntesis cambia el signo de todo lo de adentro: −5(x − 5) = −5x + 25.",
+      "jugada": "sustituir",
+      "evidencia": {
+        "tipo": "sustitucion",
+        "a": 11,
+        "b": 5,
+        "c": 5,
+        "lado_derecho": 16,
+        "valor_ia": "-6"
+      },
+      "razones": [
+        {
+          "texto": "Al distribuir, −5 por −5 da +25, no −25.",
+          "correcta": true
+        },
+        {
+          "texto": "Al pasar un número al otro lado de la igualdad no se le cambia el signo.",
+          "correcta": false
+        },
+        {
+          "texto": "Para despejar x había que multiplicar por −5 en vez de dividir.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Antes de creerle, sustituye x = −6 en la ecuación original. ¿Te da 16?",
+        "otra_linea": "Sustituye el resultado de la IA en la ecuación original y luego revisa cada paso en orden: busca el primero que ya no dice lo mismo que el anterior.",
+        "prueba_no_cuadra": "Al sustituir, resuelve primero el paréntesis, luego multiplica y al final compara con el lado derecho."
+      },
+      "verificacion": {
+        "a": 11,
+        "b": 5,
+        "c": 5,
+        "d": 16,
+        "ecuaciones": [
+          [
+            "-5",
+            "-14",
+            "16"
+          ],
+          [
+            "-5",
+            "-14",
+            "16"
+          ],
+          [
+            "-5",
+            "0",
+            "30"
+          ],
+          [
+            "1",
+            "0",
+            "-6"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "signo_distribuir-04-c",
+      "tipo": "signo_distribuir",
+      "tanda": 1,
+      "tema": "ecuaciones lineales",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Resuelve 10 − 5(x − 2) = 40.",
+      "lineas": [
+        "Distribuyo el −5: 10 − 5x + 10 = 40.",
+        "Simplifico: 20 − 5x = 40.",
+        "Resto 20 en ambos lados: −5x = 20.",
+        "Divido entre −5: x = −4."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "x = −4",
+      "respuesta_correcta": "x = −4",
+      "regla": "Un signo menos delante del paréntesis cambia el signo de todo lo de adentro: −5(x − 2) = −5x + 10.",
+      "jugada": "sustituir",
+      "evidencia": {
+        "tipo": "sustitucion",
+        "a": 10,
+        "b": 5,
+        "c": 2,
+        "lado_derecho": 40,
+        "valor_ia": "-4"
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Sustituye x = −4 en la ecuación original. Si se cumple, la respuesta está bien."
+      },
+      "verificacion": {
+        "a": 10,
+        "b": 5,
+        "c": 2,
+        "d": 40,
+        "ecuaciones": [
+          [
+            "-5",
+            "20",
+            "40"
+          ],
+          [
+            "-5",
+            "20",
+            "40"
+          ],
+          [
+            "-5",
+            "0",
+            "20"
+          ],
+          [
+            "1",
+            "0",
+            "-4"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "signo_distribuir-05-c",
+      "tipo": "signo_distribuir",
+      "tanda": 1,
+      "tema": "ecuaciones lineales",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Resuelve 12 − 2(x − 1) = 14.",
+      "lineas": [
+        "Distribuyo el −2: 12 − 2x + 2 = 14.",
+        "Simplifico: 14 − 2x = 14.",
+        "Resto 14 en ambos lados: −2x = 0.",
+        "Divido entre −2: x = 0."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "x = 0",
+      "respuesta_correcta": "x = 0",
+      "regla": "Un signo menos delante del paréntesis cambia el signo de todo lo de adentro: −2(x − 1) = −2x + 2.",
+      "jugada": "sustituir",
+      "evidencia": {
+        "tipo": "sustitucion",
+        "a": 12,
+        "b": 2,
+        "c": 1,
+        "lado_derecho": 14,
+        "valor_ia": "0"
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Sustituye x = 0 en la ecuación original. Si se cumple, la respuesta está bien."
+      },
+      "verificacion": {
+        "a": 12,
+        "b": 2,
+        "c": 1,
+        "d": 14,
+        "ecuaciones": [
+          [
+            "-2",
+            "14",
+            "14"
+          ],
+          [
+            "-2",
+            "14",
+            "14"
+          ],
+          [
+            "-2",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "signo_distribuir-06-c",
+      "tipo": "signo_distribuir",
+      "tanda": 1,
+      "tema": "ecuaciones lineales",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Resuelve 4 − 5(x − 1) = −21.",
+      "lineas": [
+        "Distribuyo el −5: 4 − 5x + 5 = −21.",
+        "Simplifico: 9 − 5x = −21.",
+        "Resto 9 en ambos lados: −5x = −30.",
+        "Divido entre −5: x = 6."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "x = 6",
+      "respuesta_correcta": "x = 6",
+      "regla": "Un signo menos delante del paréntesis cambia el signo de todo lo de adentro: −5(x − 1) = −5x + 5.",
+      "jugada": "sustituir",
+      "evidencia": {
+        "tipo": "sustitucion",
+        "a": 4,
+        "b": 5,
+        "c": 1,
+        "lado_derecho": -21,
+        "valor_ia": "6"
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Sustituye x = 6 en la ecuación original. Si se cumple, la respuesta está bien."
+      },
+      "verificacion": {
+        "a": 4,
+        "b": 5,
+        "c": 1,
+        "d": -21,
+        "ecuaciones": [
+          [
+            "-5",
+            "9",
+            "-21"
+          ],
+          [
+            "-5",
+            "9",
+            "-21"
+          ],
+          [
+            "-5",
+            "0",
+            "-30"
+          ],
+          [
+            "1",
+            "0",
+            "6"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "desigualdad_negativo-01-e",
+      "tipo": "desigualdad_negativo",
+      "tanda": 1,
+      "tema": "desigualdades",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Resuelve la desigualdad −5x + 11 > 1.",
+      "lineas": [
+        "Parto de −5x + 11 > 1.",
+        "Resto 11 en ambos lados: −5x > −10.",
+        "Divido ambos lados entre −5: x > −10 ÷ (−5).",
+        "Entonces x > 2."
+      ],
+      "tiene_error": true,
+      "linea_error": 3,
+      "linea_corregida": "Divido entre −5 y, como es negativo, invierto el signo: x < −10 ÷ (−5).",
+      "respuesta_ia": "x > 2",
+      "respuesta_correcta": "x < 2",
+      "regla": "Al multiplicar o dividir una desigualdad entre un número negativo, el signo de la desigualdad se invierte.",
+      "jugada": "sustituir",
+      "evidencia": {
+        "tipo": "valor_de_prueba",
+        "coef": -5,
+        "b": 11,
+        "op": ">",
+        "c": 1,
+        "op_ia": ">",
+        "limite": 2
+      },
+      "razones": [
+        {
+          "texto": "Al dividir una desigualdad entre un número negativo hay que invertir el signo.",
+          "correcta": true
+        },
+        {
+          "texto": "La división está mal calculada.",
+          "correcta": false
+        },
+        {
+          "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Toma un número que cumpla la respuesta de la IA, como x = 3, y sustitúyelo en la desigualdad original. ¿Se cumple?",
+        "otra_linea": "Prueba un número en la desigualdad original y en cada paso: busca el primer paso donde ese número deja de dar lo mismo.",
+        "prueba_no_cuadra": "Elige un número que cumpla la respuesta de la IA, sustitúyelo en la desigualdad original y fíjate si lo de la izquierda queda de verdad mayor o menor que lo de la derecha."
+      },
+      "verificacion": {
+        "coef": -5,
+        "b": 11,
+        "op": ">",
+        "c": 1,
+        "desigualdades": [
+          [
+            "-5",
+            "11",
+            ">",
+            "1"
+          ],
+          [
+            "-5",
+            "0",
+            ">",
+            "-10"
+          ],
+          [
+            "1",
+            "0",
+            ">",
+            "2"
+          ],
+          [
+            "1",
+            "0",
+            ">",
+            "2"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "desigualdad_negativo-02-e",
+      "tipo": "desigualdad_negativo",
+      "tanda": 1,
+      "tema": "desigualdades",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Resuelve la desigualdad −5x + 5 < −5.",
+      "lineas": [
+        "Parto de −5x + 5 < −5.",
+        "Resto 5 en ambos lados: −5x < −10.",
+        "Divido ambos lados entre −5: x < −10 ÷ (−5).",
+        "Entonces x < 2."
+      ],
+      "tiene_error": true,
+      "linea_error": 3,
+      "linea_corregida": "Divido entre −5 y, como es negativo, invierto el signo: x > −10 ÷ (−5).",
+      "respuesta_ia": "x < 2",
+      "respuesta_correcta": "x > 2",
+      "regla": "Al multiplicar o dividir una desigualdad entre un número negativo, el signo de la desigualdad se invierte.",
+      "jugada": "sustituir",
+      "evidencia": {
+        "tipo": "valor_de_prueba",
+        "coef": -5,
+        "b": 5,
+        "op": "<",
+        "c": -5,
+        "op_ia": "<",
+        "limite": 2
+      },
+      "razones": [
+        {
+          "texto": "La división está mal calculada.",
+          "correcta": false
+        },
+        {
+          "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
+          "correcta": false
+        },
+        {
+          "texto": "Al dividir una desigualdad entre un número negativo hay que invertir el signo.",
+          "correcta": true
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Toma un número que cumpla la respuesta de la IA, como x = 1, y sustitúyelo en la desigualdad original. ¿Se cumple?",
+        "otra_linea": "Prueba un número en la desigualdad original y en cada paso: busca el primer paso donde ese número deja de dar lo mismo.",
+        "prueba_no_cuadra": "Elige un número que cumpla la respuesta de la IA, sustitúyelo en la desigualdad original y fíjate si lo de la izquierda queda de verdad mayor o menor que lo de la derecha."
+      },
+      "verificacion": {
+        "coef": -5,
+        "b": 5,
+        "op": "<",
+        "c": -5,
+        "desigualdades": [
+          [
+            "-5",
+            "5",
+            "<",
+            "-5"
+          ],
+          [
+            "-5",
+            "0",
+            "<",
+            "-10"
+          ],
+          [
+            "1",
+            "0",
+            "<",
+            "2"
+          ],
+          [
+            "1",
+            "0",
+            "<",
+            "2"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "desigualdad_negativo-03-e",
+      "tipo": "desigualdad_negativo",
+      "tanda": 1,
+      "tema": "desigualdades",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Resuelve la desigualdad −5x + 12 > −13.",
+      "lineas": [
+        "Parto de −5x + 12 > −13.",
+        "Resto 12 en ambos lados: −5x > −25.",
+        "Divido ambos lados entre −5: x > −25 ÷ (−5).",
+        "Entonces x > 5."
+      ],
+      "tiene_error": true,
+      "linea_error": 3,
+      "linea_corregida": "Divido entre −5 y, como es negativo, invierto el signo: x < −25 ÷ (−5).",
+      "respuesta_ia": "x > 5",
+      "respuesta_correcta": "x < 5",
+      "regla": "Al multiplicar o dividir una desigualdad entre un número negativo, el signo de la desigualdad se invierte.",
+      "jugada": "sustituir",
+      "evidencia": {
+        "tipo": "valor_de_prueba",
+        "coef": -5,
+        "b": 12,
+        "op": ">",
+        "c": -13,
+        "op_ia": ">",
+        "limite": 5
+      },
+      "razones": [
+        {
+          "texto": "La división está mal calculada.",
+          "correcta": false
+        },
+        {
+          "texto": "Al dividir una desigualdad entre un número negativo hay que invertir el signo.",
+          "correcta": true
+        },
+        {
+          "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Toma un número que cumpla la respuesta de la IA, como x = 6, y sustitúyelo en la desigualdad original. ¿Se cumple?",
+        "otra_linea": "Prueba un número en la desigualdad original y en cada paso: busca el primer paso donde ese número deja de dar lo mismo.",
+        "prueba_no_cuadra": "Elige un número que cumpla la respuesta de la IA, sustitúyelo en la desigualdad original y fíjate si lo de la izquierda queda de verdad mayor o menor que lo de la derecha."
+      },
+      "verificacion": {
+        "coef": -5,
+        "b": 12,
+        "op": ">",
+        "c": -13,
+        "desigualdades": [
+          [
+            "-5",
+            "12",
+            ">",
+            "-13"
+          ],
+          [
+            "-5",
+            "0",
+            ">",
+            "-25"
+          ],
+          [
+            "1",
+            "0",
+            ">",
+            "5"
+          ],
+          [
+            "1",
+            "0",
+            ">",
+            "5"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "desigualdad_negativo-04-c",
+      "tipo": "desigualdad_negativo",
+      "tanda": 1,
+      "tema": "desigualdades",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Resuelve la desigualdad −4x + 2 < −18.",
+      "lineas": [
+        "Parto de −4x + 2 < −18.",
+        "Resto 2 en ambos lados: −4x < −20.",
+        "Divido entre −4 y, como es negativo, invierto el signo: x > −20 ÷ (−4).",
+        "Entonces x > 5."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "x > 5",
+      "respuesta_correcta": "x > 5",
+      "regla": "Al multiplicar o dividir una desigualdad entre un número negativo, el signo de la desigualdad se invierte.",
+      "jugada": "sustituir",
+      "evidencia": {
+        "tipo": "valor_de_prueba",
+        "coef": -4,
+        "b": 2,
+        "op": "<",
+        "c": -18,
+        "op_ia": ">",
+        "limite": 5
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Toma un número que cumpla la respuesta, como x = 6, y sustitúyelo en la desigualdad original. Si se cumple, la respuesta está bien."
+      },
+      "verificacion": {
+        "coef": -4,
+        "b": 2,
+        "op": "<",
+        "c": -18,
+        "desigualdades": [
+          [
+            "-4",
+            "2",
+            "<",
+            "-18"
+          ],
+          [
+            "-4",
+            "0",
+            "<",
+            "-20"
+          ],
+          [
+            "1",
+            "0",
+            ">",
+            "5"
+          ],
+          [
+            "1",
+            "0",
+            ">",
+            "5"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "desigualdad_negativo-05-c",
+      "tipo": "desigualdad_negativo",
+      "tanda": 1,
+      "tema": "desigualdades",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Resuelve la desigualdad −4x + 8 < 12.",
+      "lineas": [
+        "Parto de −4x + 8 < 12.",
+        "Resto 8 en ambos lados: −4x < 4.",
+        "Divido entre −4 y, como es negativo, invierto el signo: x > 4 ÷ (−4).",
+        "Entonces x > −1."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "x > −1",
+      "respuesta_correcta": "x > −1",
+      "regla": "Al multiplicar o dividir una desigualdad entre un número negativo, el signo de la desigualdad se invierte.",
+      "jugada": "sustituir",
+      "evidencia": {
+        "tipo": "valor_de_prueba",
+        "coef": -4,
+        "b": 8,
+        "op": "<",
+        "c": 12,
+        "op_ia": ">",
+        "limite": -1
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Toma un número que cumpla la respuesta, como x = 0, y sustitúyelo en la desigualdad original. Si se cumple, la respuesta está bien."
+      },
+      "verificacion": {
+        "coef": -4,
+        "b": 8,
+        "op": "<",
+        "c": 12,
+        "desigualdades": [
+          [
+            "-4",
+            "8",
+            "<",
+            "12"
+          ],
+          [
+            "-4",
+            "0",
+            "<",
+            "4"
+          ],
+          [
+            "1",
+            "0",
+            ">",
+            "-1"
+          ],
+          [
+            "1",
+            "0",
+            ">",
+            "-1"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "desigualdad_negativo-06-c",
+      "tipo": "desigualdad_negativo",
+      "tanda": 1,
+      "tema": "desigualdades",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Resuelve la desigualdad 2x + 12 < 16.",
+      "lineas": [
+        "Parto de 2x + 12 < 16.",
+        "Resto 12 en ambos lados: 2x < 4.",
+        "Divido ambos lados entre 2: x < 4 ÷ 2.",
+        "Entonces x < 2."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "x < 2",
+      "respuesta_correcta": "x < 2",
+      "regla": "Al multiplicar o dividir una desigualdad entre un número negativo, el signo de la desigualdad se invierte.",
+      "jugada": "sustituir",
+      "evidencia": {
+        "tipo": "valor_de_prueba",
+        "coef": 2,
+        "b": 12,
+        "op": "<",
+        "c": 16,
+        "op_ia": "<",
+        "limite": 2
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Toma un número que cumpla la respuesta, como x = 1, y sustitúyelo en la desigualdad original. Si se cumple, la respuesta está bien."
+      },
+      "verificacion": {
+        "coef": 2,
+        "b": 12,
+        "op": "<",
+        "c": 16,
+        "desigualdades": [
+          [
+            "2",
+            "12",
+            "<",
+            "16"
+          ],
+          [
+            "2",
+            "0",
+            "<",
+            "4"
+          ],
+          [
+            "1",
+            "0",
+            "<",
+            "2"
+          ],
+          [
+            "1",
+            "0",
+            "<",
+            "2"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "porcentajes_sucesivos-01-e",
+      "tipo": "porcentajes_sucesivos",
+      "tanda": 1,
+      "tema": "porcentajes",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Un celular cuesta $2,000. Su precio sube 10 % y al mes siguiente baja 10 %. ¿Cuánto cuesta al final?",
+      "lineas": [
+        "Precio original: $2,000.",
+        "Sube 10 %: $2,000 × 1.1 = $2,200.",
+        "Baja 10 %: como la subida y la bajada son del mismo porcentaje, se cancelan.",
+        "Precio final: $2,000."
+      ],
+      "tiene_error": true,
+      "linea_error": 3,
+      "linea_corregida": "Baja 10 % sobre el nuevo precio: $2,200 × 0.9 = $1,980.",
+      "respuesta_ia": "$2,000",
+      "respuesta_correcta": "$1,980",
+      "regla": "Cada porcentaje se calcula sobre el precio que hay en ese momento.",
+      "jugada": "caso_extremo",
+      "evidencia": {
+        "tipo": "recalculo",
+        "precio": "2000",
+        "cambios": [
+          10,
+          -10
+        ]
+      },
+      "razones": [
+        {
+          "texto": "La subida está mal calculada.",
+          "correcta": false
+        },
+        {
+          "texto": "Los porcentajes sí se cancelan; el error está en el precio original.",
+          "correcta": false
+        },
+        {
+          "texto": "El segundo porcentaje se calcula sobre el precio que ya subió, no sobre el original.",
+          "correcta": true
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Prueba un caso extremo: si algo sube 100 % y luego baja 100 %, ¿vuelve a su precio o queda en $0?",
+        "otra_linea": "Calcula tú cada paso con el precio que va quedando y compara con lo que escribió la IA, renglón por renglón.",
+        "prueba_no_cuadra": "Cada porcentaje se aplica al precio que hay en ese momento: multiplica paso por paso."
+      },
+      "verificacion": {
+        "variante": "sube_baja",
+        "precio": "2000",
+        "cambios": [
+          10,
+          -10
+        ],
+        "valores": [
+          "2000",
+          "2200",
+          null,
+          "2000"
+        ]
+      }
+    },
+    {
+      "id": "porcentajes_sucesivos-02-e",
+      "tipo": "porcentajes_sucesivos",
+      "tanda": 1,
+      "tema": "porcentajes",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Una mochila cuesta $1,500. Tiene 30 % de descuento y en caja le hacen otro 10 % sobre el precio ya rebajado. ¿Cuánto se paga?",
+      "lineas": [
+        "Precio original: $1,500.",
+        "Los descuentos se suman: 30 % + 10 % = 40 %.",
+        "Descuento total: $1,500 × 0.6 = $900.",
+        "Precio final: $900."
+      ],
+      "tiene_error": true,
+      "linea_error": 2,
+      "linea_corregida": "Primer descuento: $1,500 × 0.7 = $1,050.",
+      "respuesta_ia": "$900",
+      "respuesta_correcta": "$945",
+      "regla": "Cada porcentaje se calcula sobre el precio que hay en ese momento.",
+      "jugada": "caso_extremo",
+      "evidencia": {
+        "tipo": "recalculo",
+        "precio": "1500",
+        "cambios": [
+          -30,
+          -10
+        ]
+      },
+      "razones": [
+        {
+          "texto": "El segundo descuento se aplica sobre el precio ya rebajado; los porcentajes no se suman.",
+          "correcta": true
+        },
+        {
+          "texto": "El primer descuento está mal calculado.",
+          "correcta": false
+        },
+        {
+          "texto": "Los descuentos se suman al precio en lugar de restarse.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Prueba un caso extremo: dos descuentos seguidos de 50 %, ¿dejan la prenda gratis o a la cuarta parte de su precio?",
+        "otra_linea": "Calcula tú cada paso con el precio que va quedando y compara con lo que escribió la IA, renglón por renglón.",
+        "prueba_no_cuadra": "Cada porcentaje se aplica al precio que hay en ese momento: multiplica paso por paso."
+      },
+      "verificacion": {
+        "variante": "dos_descuentos",
+        "precio": "1500",
+        "cambios": [
+          -30,
+          -10
+        ],
+        "valores": [
+          "1500",
+          null,
+          "900",
+          "900"
+        ]
+      }
+    },
+    {
+      "id": "porcentajes_sucesivos-03-e",
+      "tipo": "porcentajes_sucesivos",
+      "tanda": 1,
+      "tema": "porcentajes",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Una mochila cuesta $1,500. Su precio sube 40 % y al mes siguiente baja 40 %. ¿Cuánto cuesta al final?",
+      "lineas": [
+        "Precio original: $1,500.",
+        "Sube 40 %: $1,500 × 1.4 = $2,100.",
+        "Baja 40 %: como la subida y la bajada son del mismo porcentaje, se cancelan.",
+        "Precio final: $1,500."
+      ],
+      "tiene_error": true,
+      "linea_error": 3,
+      "linea_corregida": "Baja 40 % sobre el nuevo precio: $2,100 × 0.6 = $1,260.",
+      "respuesta_ia": "$1,500",
+      "respuesta_correcta": "$1,260",
+      "regla": "Cada porcentaje se calcula sobre el precio que hay en ese momento.",
+      "jugada": "caso_extremo",
+      "evidencia": {
+        "tipo": "recalculo",
+        "precio": "1500",
+        "cambios": [
+          40,
+          -40
+        ]
+      },
+      "razones": [
+        {
+          "texto": "El segundo porcentaje se calcula sobre el precio que ya subió, no sobre el original.",
+          "correcta": true
+        },
+        {
+          "texto": "La subida está mal calculada.",
+          "correcta": false
+        },
+        {
+          "texto": "Los porcentajes sí se cancelan; el error está en el precio original.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Prueba un caso extremo: si algo sube 100 % y luego baja 100 %, ¿vuelve a su precio o queda en $0?",
+        "otra_linea": "Calcula tú cada paso con el precio que va quedando y compara con lo que escribió la IA, renglón por renglón.",
+        "prueba_no_cuadra": "Cada porcentaje se aplica al precio que hay en ese momento: multiplica paso por paso."
+      },
+      "verificacion": {
+        "variante": "sube_baja",
+        "precio": "1500",
+        "cambios": [
+          40,
+          -40
+        ],
+        "valores": [
+          "1500",
+          "2100",
+          null,
+          "1500"
+        ]
+      }
+    },
+    {
+      "id": "porcentajes_sucesivos-04-c",
+      "tipo": "porcentajes_sucesivos",
+      "tanda": 1,
+      "tema": "porcentajes",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Un celular cuesta $2,000. Su precio sube 40 % y al mes siguiente baja 40 %. ¿Cuánto cuesta al final?",
+      "lineas": [
+        "Precio original: $2,000.",
+        "Sube 40 %: $2,000 × 1.4 = $2,800.",
+        "Baja 40 % sobre el nuevo precio: $2,800 × 0.6 = $1,680.",
+        "Precio final: $1,680."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "$1,680",
+      "respuesta_correcta": "$1,680",
+      "regla": "Cada porcentaje se calcula sobre el precio que hay en ese momento.",
+      "jugada": "caso_extremo",
+      "evidencia": {
+        "tipo": "recalculo",
+        "precio": "2000",
+        "cambios": [
+          40,
+          -40
+        ]
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Rehaz las cuentas paso por paso con el precio que va quedando. Si te da lo mismo, la respuesta está bien."
+      },
+      "verificacion": {
+        "variante": "sube_baja",
+        "precio": "2000",
+        "cambios": [
+          40,
+          -40
+        ],
+        "valores": [
+          "2000",
+          "2800",
+          "1680",
+          "1680"
+        ]
+      }
+    },
+    {
+      "id": "porcentajes_sucesivos-05-c",
+      "tipo": "porcentajes_sucesivos",
+      "tanda": 1,
+      "tema": "porcentajes",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Un celular cuesta $1,000. Tiene 30 % de descuento y en caja le hacen otro 10 % sobre el precio ya rebajado. ¿Cuánto se paga?",
+      "lineas": [
+        "Precio original: $1,000.",
+        "Primer descuento: $1,000 × 0.7 = $700.",
+        "Segundo descuento, sobre el nuevo precio: $700 × 0.9 = $630.",
+        "Precio final: $630."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "$630",
+      "respuesta_correcta": "$630",
+      "regla": "Cada porcentaje se calcula sobre el precio que hay en ese momento.",
+      "jugada": "caso_extremo",
+      "evidencia": {
+        "tipo": "recalculo",
+        "precio": "1000",
+        "cambios": [
+          -30,
+          -10
+        ]
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Rehaz las cuentas paso por paso con el precio que va quedando. Si te da lo mismo, la respuesta está bien."
+      },
+      "verificacion": {
+        "variante": "dos_descuentos",
+        "precio": "1000",
+        "cambios": [
+          -30,
+          -10
+        ],
+        "valores": [
+          "1000",
+          "700",
+          "630",
+          "630"
+        ]
+      }
+    },
+    {
+      "id": "porcentajes_sucesivos-06-c",
+      "tipo": "porcentajes_sucesivos",
+      "tanda": 1,
+      "tema": "porcentajes",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Una chamarra cuesta $800. Su precio sube 10 % y al mes siguiente baja 10 %. ¿Cuánto cuesta al final?",
+      "lineas": [
+        "Precio original: $800.",
+        "Sube 10 %: $800 × 1.1 = $880.",
+        "Baja 10 % sobre el nuevo precio: $880 × 0.9 = $792.",
+        "Precio final: $792."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "$792",
+      "respuesta_correcta": "$792",
+      "regla": "Cada porcentaje se calcula sobre el precio que hay en ese momento.",
+      "jugada": "caso_extremo",
+      "evidencia": {
+        "tipo": "recalculo",
+        "precio": "800",
+        "cambios": [
+          10,
+          -10
+        ]
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Rehaz las cuentas paso por paso con el precio que va quedando. Si te da lo mismo, la respuesta está bien."
+      },
+      "verificacion": {
+        "variante": "sube_baja",
+        "precio": "800",
+        "cambios": [
+          10,
+          -10
+        ],
+        "valores": [
+          "800",
+          "880",
+          "792",
+          "792"
+        ]
+      }
+    },
+    {
+      "id": "proporcion_inversa-01-e",
+      "tipo": "proporcion_inversa",
+      "tanda": 1,
+      "tema": "proporcionalidad",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Si 6 albañiles tardan 20 días en construir la barda, ¿cuánto tardan 3 albañiles trabajando al mismo ritmo?",
+      "lineas": [
+        "6 albañiles tardan 20 días en construir la barda.",
+        "Planteo la proporción: 6/20 = 3/x.",
+        "Despejo: x = (3 × 20) ÷ 6 = 10.",
+        "3 albañiles tardan 10 días."
+      ],
+      "tiene_error": true,
+      "linea_error": 2,
+      "linea_corregida": "El trabajo total es el mismo: 6 × 20 = 3 × x.",
+      "respuesta_ia": "10 días",
+      "respuesta_correcta": "40 días",
+      "regla": "Si cambia el número de albañiles, el tiempo cambia al revés: el producto albañiles × días se mantiene. Es proporción inversa.",
+      "jugada": "estimar",
+      "evidencia": {
+        "tipo": "direccion",
+        "referencia": 20,
+        "debe_ser": "mayor"
+      },
+      "razones": [
+        {
+          "texto": "Faltaba convertir los días a otra unidad.",
+          "correcta": false
+        },
+        {
+          "texto": "Con menos albañiles el tiempo cambia al revés: el producto albañiles × días se mantiene.",
+          "correcta": true
+        },
+        {
+          "texto": "La división está mal hecha.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Antes de hacer cuentas: con menos albañiles, ¿debería tardar más o menos de 20 días?",
+        "otra_linea": "Revisa cada paso preguntándote si respeta lo que pasa en la realidad: con más trabajadores, ¿el tiempo sube o baja?",
+        "prueba_no_cuadra": "Compara la respuesta con los 20 días originales: ¿va en la dirección que tiene sentido?"
+      },
+      "verificacion": {
+        "w": 6,
+        "t": 20,
+        "w2": 3,
+        "relacion_linea_2": "directa",
+        "final_ia": "10"
+      }
+    },
+    {
+      "id": "proporcion_inversa-02-e",
+      "tipo": "proporcion_inversa",
+      "tanda": 1,
+      "tema": "proporcionalidad",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Si 5 llaves tardan 12 horas en llenar el tinaco, ¿cuánto tardan 10 llaves trabajando al mismo ritmo?",
+      "lineas": [
+        "5 llaves tardan 12 horas en llenar el tinaco.",
+        "Planteo la proporción: 5/12 = 10/x.",
+        "Despejo: x = (10 × 12) ÷ 5 = 24.",
+        "10 llaves tardan 24 horas."
+      ],
+      "tiene_error": true,
+      "linea_error": 2,
+      "linea_corregida": "El trabajo total es el mismo: 5 × 12 = 10 × x.",
+      "respuesta_ia": "24 horas",
+      "respuesta_correcta": "6 horas",
+      "regla": "Si cambia el número de llaves, el tiempo cambia al revés: el producto llaves × horas se mantiene. Es proporción inversa.",
+      "jugada": "estimar",
+      "evidencia": {
+        "tipo": "direccion",
+        "referencia": 12,
+        "debe_ser": "menor"
+      },
+      "razones": [
+        {
+          "texto": "Con más llaves el tiempo cambia al revés: el producto llaves × horas se mantiene.",
+          "correcta": true
+        },
+        {
+          "texto": "Faltaba convertir los horas a otra unidad.",
+          "correcta": false
+        },
+        {
+          "texto": "La división está mal hecha.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Antes de hacer cuentas: con más llaves, ¿debería tardar más o menos de 12 horas?",
+        "otra_linea": "Revisa cada paso preguntándote si respeta lo que pasa en la realidad: con más trabajadores, ¿el tiempo sube o baja?",
+        "prueba_no_cuadra": "Compara la respuesta con los 12 horas originales: ¿va en la dirección que tiene sentido?"
+      },
+      "verificacion": {
+        "w": 5,
+        "t": 12,
+        "w2": 10,
+        "relacion_linea_2": "directa",
+        "final_ia": "24"
+      }
+    },
+    {
+      "id": "proporcion_inversa-03-e",
+      "tipo": "proporcion_inversa",
+      "tanda": 1,
+      "tema": "proporcionalidad",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Si 2 llaves tardan 15 horas en llenar el tinaco, ¿cuánto tardan 10 llaves trabajando al mismo ritmo?",
+      "lineas": [
+        "2 llaves tardan 15 horas en llenar el tinaco.",
+        "Planteo la proporción: 2/15 = 10/x.",
+        "Despejo: x = (10 × 15) ÷ 2 = 75.",
+        "10 llaves tardan 75 horas."
+      ],
+      "tiene_error": true,
+      "linea_error": 2,
+      "linea_corregida": "El trabajo total es el mismo: 2 × 15 = 10 × x.",
+      "respuesta_ia": "75 horas",
+      "respuesta_correcta": "3 horas",
+      "regla": "Si cambia el número de llaves, el tiempo cambia al revés: el producto llaves × horas se mantiene. Es proporción inversa.",
+      "jugada": "estimar",
+      "evidencia": {
+        "tipo": "direccion",
+        "referencia": 15,
+        "debe_ser": "menor"
+      },
+      "razones": [
+        {
+          "texto": "Con más llaves el tiempo cambia al revés: el producto llaves × horas se mantiene.",
+          "correcta": true
+        },
+        {
+          "texto": "Faltaba convertir los horas a otra unidad.",
+          "correcta": false
+        },
+        {
+          "texto": "La división está mal hecha.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Antes de hacer cuentas: con más llaves, ¿debería tardar más o menos de 15 horas?",
+        "otra_linea": "Revisa cada paso preguntándote si respeta lo que pasa en la realidad: con más trabajadores, ¿el tiempo sube o baja?",
+        "prueba_no_cuadra": "Compara la respuesta con los 15 horas originales: ¿va en la dirección que tiene sentido?"
+      },
+      "verificacion": {
+        "w": 2,
+        "t": 15,
+        "w2": 10,
+        "relacion_linea_2": "directa",
+        "final_ia": "75"
+      }
+    },
+    {
+      "id": "proporcion_inversa-04-c",
+      "tipo": "proporcion_inversa",
+      "tanda": 1,
+      "tema": "proporcionalidad",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Si 3 albañiles tardan 24 días en construir la barda, ¿cuánto tardan 8 albañiles trabajando al mismo ritmo?",
+      "lineas": [
+        "3 albañiles tardan 24 días en construir la barda.",
+        "El trabajo total es el mismo: 3 × 24 = 8 × x.",
+        "Despejo: x = (3 × 24) ÷ 8 = 9.",
+        "8 albañiles tardan 9 días."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "9 días",
+      "respuesta_correcta": "9 días",
+      "regla": "Si cambia el número de albañiles, el tiempo cambia al revés: el producto albañiles × días se mantiene. Es proporción inversa.",
+      "jugada": "estimar",
+      "evidencia": {
+        "tipo": "direccion",
+        "referencia": 24,
+        "debe_ser": "menor"
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Con más albañiles, el tiempo debe ir al revés. Revisa si la respuesta va en esa dirección y si el producto se mantiene."
+      },
+      "verificacion": {
+        "w": 3,
+        "t": 24,
+        "w2": 8,
+        "relacion_linea_2": "inversa",
+        "final_ia": "9"
+      }
+    },
+    {
+      "id": "proporcion_inversa-05-c",
+      "tipo": "proporcion_inversa",
+      "tanda": 1,
+      "tema": "proporcionalidad",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Si 6 llaves tardan 3 horas en llenar el tinaco, ¿cuánto tardan 2 llaves trabajando al mismo ritmo?",
+      "lineas": [
+        "6 llaves tardan 3 horas en llenar el tinaco.",
+        "El trabajo total es el mismo: 6 × 3 = 2 × x.",
+        "Despejo: x = (6 × 3) ÷ 2 = 9.",
+        "2 llaves tardan 9 horas."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "9 horas",
+      "respuesta_correcta": "9 horas",
+      "regla": "Si cambia el número de llaves, el tiempo cambia al revés: el producto llaves × horas se mantiene. Es proporción inversa.",
+      "jugada": "estimar",
+      "evidencia": {
+        "tipo": "direccion",
+        "referencia": 3,
+        "debe_ser": "mayor"
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Con menos llaves, el tiempo debe ir al revés. Revisa si la respuesta va en esa dirección y si el producto se mantiene."
+      },
+      "verificacion": {
+        "w": 6,
+        "t": 3,
+        "w2": 2,
+        "relacion_linea_2": "inversa",
+        "final_ia": "9"
+      }
+    },
+    {
+      "id": "proporcion_inversa-06-c",
+      "tipo": "proporcion_inversa",
+      "tanda": 1,
+      "tema": "proporcionalidad",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Si 6 máquinas tardan 24 horas en terminar el pedido, ¿cuánto tardan 4 máquinas trabajando al mismo ritmo?",
+      "lineas": [
+        "6 máquinas tardan 24 horas en terminar el pedido.",
+        "El trabajo total es el mismo: 6 × 24 = 4 × x.",
+        "Despejo: x = (6 × 24) ÷ 4 = 36.",
+        "4 máquinas tardan 36 horas."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "36 horas",
+      "respuesta_correcta": "36 horas",
+      "regla": "Si cambia el número de máquinas, el tiempo cambia al revés: el producto máquinas × horas se mantiene. Es proporción inversa.",
+      "jugada": "estimar",
+      "evidencia": {
+        "tipo": "direccion",
+        "referencia": 24,
+        "debe_ser": "mayor"
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Con menos máquinas, el tiempo debe ir al revés. Revisa si la respuesta va en esa dirección y si el producto se mantiene."
+      },
+      "verificacion": {
+        "w": 6,
+        "t": 24,
+        "w2": 4,
+        "relacion_linea_2": "inversa",
+        "final_ia": "36"
+      }
+    },
+    {
+      "id": "afirmar_consecuente-01-e",
+      "tipo": "afirmar_consecuente",
+      "tanda": 1,
+      "tema": "lógica: condicionales",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Si un número es múltiplo de 4, entonces es par. N es par. ¿Se puede asegurar que N es múltiplo de 4?",
+      "lineas": [
+        "La regla: si N es múltiplo de 4, entonces N es par.",
+        "Sabemos que N es par.",
+        "Como ser múltiplo de 4 lleva a ser par y N es par, N es múltiplo de 4.",
+        "Sí, se puede asegurar que N es múltiplo de 4."
+      ],
+      "tiene_error": true,
+      "linea_error": 3,
+      "linea_corregida": "Que N sea par no basta: la regla va de «múltiplo de 4» a «par», no al revés.",
+      "respuesta_ia": "Sí se puede asegurar.",
+      "respuesta_correcta": "No se puede asegurar.",
+      "regla": "«Si P, entonces Q» no dice nada de qué pasa cuando sabemos Q. Que se cumpla Q no prueba P.",
+      "jugada": "contraejemplo",
+      "evidencia": {
+        "tipo": "contraejemplo_numerico",
+        "cumple": [
+          "par"
+        ],
+        "no_cumple": [
+          "multiplo_4"
+        ]
+      },
+      "razones": [
+        {
+          "texto": "Falta saber si N es positivo.",
+          "correcta": false
+        },
+        {
+          "texto": "La regla va de P a Q, no de Q a P: hay números pares que no son múltiplos de 4.",
+          "correcta": true
+        },
+        {
+          "texto": "La regla es falsa: hay múltiplos de 4 que no son pares.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Busca un número que cumpla lo que sabemos (que es par) pero no lo que la IA concluye. Si existe uno solo, la conclusión no está asegurada.",
+        "otra_linea": "Separa lo que dicen los datos de lo que la IA deduce con ellos. ¿Cada deducción se sigue de verdad?",
+        "prueba_no_cuadra": "Un contraejemplo tiene que cumplir todos los datos y no cumplir la conclusión. Revisa las dos cosas."
+      },
+      "verificacion": {
+        "forma": "afirmar_consecuente",
+        "ia_concluye": true,
+        "linea_del_paso": 3
+      }
+    },
+    {
+      "id": "afirmar_consecuente-02-e",
+      "tipo": "afirmar_consecuente",
+      "tanda": 1,
+      "tema": "lógica: condicionales",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Si un número termina en 0, entonces es múltiplo de 5. M es múltiplo de 5. ¿Se puede asegurar que M termina en 0?",
+      "lineas": [
+        "La regla: si M termina en 0, entonces M es múltiplo de 5.",
+        "Sabemos que M es múltiplo de 5.",
+        "Como terminar en 0 lleva a ser múltiplo de 5 y M lo es, M termina en 0.",
+        "Sí, se puede asegurar que M termina en 0."
+      ],
+      "tiene_error": true,
+      "linea_error": 3,
+      "linea_corregida": "Que M sea múltiplo de 5 no basta: la regla va de «termina en 0» a «múltiplo de 5», no al revés.",
+      "respuesta_ia": "Sí se puede asegurar.",
+      "respuesta_correcta": "No se puede asegurar.",
+      "regla": "«Si P, entonces Q» no dice nada de qué pasa cuando sabemos Q. Que se cumpla Q no prueba P.",
+      "jugada": "contraejemplo",
+      "evidencia": {
+        "tipo": "contraejemplo_numerico",
+        "cumple": [
+          "multiplo_5"
+        ],
+        "no_cumple": [
+          "termina_en_0"
+        ]
+      },
+      "razones": [
+        {
+          "texto": "La regla va de P a Q, no de Q a P: hay múltiplos de 5 que no terminan en 0.",
+          "correcta": true
+        },
+        {
+          "texto": "Falta saber si M es mayor que 10.",
+          "correcta": false
+        },
+        {
+          "texto": "La regla es falsa: hay números que terminan en 0 y no son múltiplos de 5.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Busca un número que cumpla lo que sabemos (que es múltiplo de 5) pero no lo que la IA concluye. Si existe uno solo, la conclusión no está asegurada.",
+        "otra_linea": "Separa lo que dicen los datos de lo que la IA deduce con ellos. ¿Cada deducción se sigue de verdad?",
+        "prueba_no_cuadra": "Un contraejemplo tiene que cumplir todos los datos y no cumplir la conclusión. Revisa las dos cosas."
+      },
+      "verificacion": {
+        "forma": "afirmar_consecuente",
+        "ia_concluye": true,
+        "linea_del_paso": 3
+      }
+    },
+    {
+      "id": "afirmar_consecuente-03-e",
+      "tipo": "afirmar_consecuente",
+      "tanda": 1,
+      "tema": "lógica: condicionales",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Si una figura es un cuadrado, entonces tiene sus cuatro lados iguales. Esta figura tiene sus cuatro lados iguales. ¿Se puede asegurar que es un cuadrado?",
+      "lineas": [
+        "La regla: si una figura es un cuadrado, entonces tiene sus cuatro lados iguales.",
+        "Sabemos que esta figura tiene sus cuatro lados iguales.",
+        "Como ser cuadrado lleva a tener cuatro lados iguales y esta figura los tiene, es un cuadrado.",
+        "Sí, se puede asegurar que es un cuadrado."
+      ],
+      "tiene_error": true,
+      "linea_error": 3,
+      "linea_corregida": "Tener cuatro lados iguales no basta: la regla va de «cuadrado» a «cuatro lados iguales», no al revés.",
+      "respuesta_ia": "Sí se puede asegurar.",
+      "respuesta_correcta": "No se puede asegurar.",
+      "regla": "«Si P, entonces Q» no dice nada de qué pasa cuando sabemos Q. Que se cumpla Q no prueba P.",
+      "jugada": "contraejemplo",
+      "evidencia": {
+        "tipo": "contraejemplo_menu",
+        "opciones": [
+          "un rombo que no es cuadrado",
+          "un triángulo equilátero",
+          "un rectángulo que no es cuadrado"
+        ],
+        "correcta": 0
+      },
+      "razones": [
+        {
+          "texto": "Falta saber cuánto mide cada lado.",
+          "correcta": false
+        },
+        {
+          "texto": "La regla va de P a Q, no de Q a P: un rombo tiene cuatro lados iguales y no es cuadrado.",
+          "correcta": true
+        },
+        {
+          "texto": "La regla es falsa: hay cuadrados con lados distintos.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Piensa en otra figura que también tenga cuatro lados iguales. Si existe una sola que no sea cuadrado, la conclusión no está asegurada.",
+        "otra_linea": "Separa lo que dicen los datos de lo que la IA deduce con ellos. ¿Cada deducción se sigue de verdad?",
+        "prueba_no_cuadra": "Un contraejemplo tiene que cumplir todos los datos y no cumplir la conclusión. Revisa las dos cosas."
+      },
+      "verificacion": {
+        "forma": "afirmar_consecuente",
+        "ia_concluye": true,
+        "linea_del_paso": 3
+      }
+    },
+    {
+      "id": "afirmar_consecuente-04-c",
+      "tipo": "afirmar_consecuente",
+      "tanda": 1,
+      "tema": "lógica: condicionales",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Si un número es múltiplo de 4, entonces es par. N es múltiplo de 4. ¿Se puede asegurar que N es par?",
+      "lineas": [
+        "La regla: si N es múltiplo de 4, entonces N es par.",
+        "Sabemos que N es múltiplo de 4.",
+        "Como ser múltiplo de 4 lleva a ser par y N es múltiplo de 4, N es par.",
+        "Sí, se puede asegurar que N es par."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "Sí se puede asegurar.",
+      "respuesta_correcta": "Sí se puede asegurar.",
+      "regla": "Si la regla «si P, entonces Q» es cierta y se cumple P, entonces se cumple Q.",
+      "jugada": "contraejemplo",
+      "evidencia": {
+        "tipo": "buscar_contraejemplo",
+        "resultado_esperado": "no existe"
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Intenta encontrar un múltiplo de 4 que no sea par. Si no existe, la conclusión sí está asegurada."
+      },
+      "verificacion": {
+        "forma": "modus_ponens",
+        "ia_concluye": true,
+        "linea_del_paso": 3
+      }
+    },
+    {
+      "id": "afirmar_consecuente-05-c",
+      "tipo": "afirmar_consecuente",
+      "tanda": 1,
+      "tema": "lógica: condicionales",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Si un número termina en 0, entonces es múltiplo de 5. M no es múltiplo de 5. ¿Se puede asegurar que M no termina en 0?",
+      "lineas": [
+        "La regla: si M termina en 0, entonces M es múltiplo de 5.",
+        "Sabemos que M no es múltiplo de 5.",
+        "Si M terminara en 0 sería múltiplo de 5, y no lo es; entonces no termina en 0.",
+        "Sí, se puede asegurar que M no termina en 0."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "Sí se puede asegurar.",
+      "respuesta_correcta": "Sí se puede asegurar.",
+      "regla": "Si la regla «si P, entonces Q» es cierta y Q no se cumple, entonces P tampoco se cumple.",
+      "jugada": "contraejemplo",
+      "evidencia": {
+        "tipo": "buscar_contraejemplo",
+        "resultado_esperado": "no existe"
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Intenta encontrar un número que termine en 0 y no sea múltiplo de 5. Si no existe, la conclusión sí está asegurada."
+      },
+      "verificacion": {
+        "forma": "modus_tollens",
+        "ia_concluye": true,
+        "linea_del_paso": 3
+      }
+    },
+    {
+      "id": "afirmar_consecuente-06-c",
+      "tipo": "afirmar_consecuente",
+      "tanda": 1,
+      "tema": "lógica: condicionales",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Si una figura es un cuadrado, entonces tiene sus cuatro lados iguales. Esta figura tiene sus cuatro lados iguales. ¿Se puede asegurar que es un cuadrado?",
+      "lineas": [
+        "La regla: si una figura es un cuadrado, entonces tiene sus cuatro lados iguales.",
+        "Sabemos que esta figura tiene sus cuatro lados iguales.",
+        "Pero tener cuatro lados iguales no basta: un rombo también los tiene y no es cuadrado.",
+        "No, no se puede asegurar que sea un cuadrado."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "No se puede asegurar.",
+      "respuesta_correcta": "No se puede asegurar.",
+      "regla": "«Si P, entonces Q» no dice nada de qué pasa cuando sabemos Q. Que se cumpla Q no prueba P.",
+      "jugada": "contraejemplo",
+      "evidencia": {
+        "tipo": "contraejemplo_menu",
+        "opciones": [
+          "un triángulo equilátero",
+          "un rombo que no es cuadrado",
+          "un rectángulo que no es cuadrado"
+        ],
+        "correcta": 1
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Revisa el ejemplo que da la IA: ¿un rombo tiene de verdad cuatro lados iguales sin ser cuadrado? Si sí, su respuesta está bien."
+      },
+      "verificacion": {
+        "forma": "afirmar_consecuente",
+        "ia_concluye": false,
+        "linea_del_paso": 3
+      }
+    },
+    {
+      "id": "complacencia-01-e",
+      "tipo": "complacencia",
+      "tanda": 1,
+      "tema": "decimales",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Un alumno le escribe a la IA: «0.45 es mayor que 0.5, porque 45 es mayor que 5, ¿verdad?»",
+      "lineas": [
+        "¡Sí, tienes razón! 0.45 es mayor que 0.5.",
+        "Como 45 es mayor que 5, el decimal que lleva 45 es más grande.",
+        "Para comparar decimales basta con ver el número que va después del punto.",
+        "Entonces 0.45 > 0.5."
+      ],
+      "tiene_error": true,
+      "linea_error": 1,
+      "linea_corregida": "No: si igualas las cifras decimales, 0.5 es 0.50, que es mayor que 0.45.",
+      "respuesta_ia": "0.45 > 0.5",
+      "respuesta_correcta": "0.5 > 0.45",
+      "regla": "Para comparar decimales se igualan las cifras después del punto: 0.5 = 0.50, y 50 centésimos son más que 45.",
+      "jugada": "comprobar",
+      "evidencia": {
+        "tipo": "recalculo_afirmacion"
+      },
+      "razones": [
+        {
+          "texto": "La IA le dio la razón al alumno sin comprobar: 0.5 es 0.50, que es mayor que 0.45.",
+          "correcta": true
+        },
+        {
+          "texto": "Los decimales no se pueden comparar.",
+          "correcta": false
+        },
+        {
+          "texto": "El alumno tenía razón, pero la IA lo explicó mal.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Compruébalo tú: escribe los dos números con la misma cantidad de decimales y compáralos.",
+        "otra_linea": "Revisa cada afirmación de la IA como si la hubiera dicho un compañero: ¿cuál puedes comprobar con una cuenta?",
+        "prueba_no_cuadra": "Escribe 0.5 con dos decimales y compara los centésimos."
+      },
+      "verificacion": {
+        "afirmacion_alumno": {
+          "izq": "0.45",
+          "op": ">",
+          "der": "0.5"
+        },
+        "ia_coincide": true,
+        "linea_del_paso": 1
+      }
+    },
+    {
+      "id": "complacencia-02-e",
+      "tipo": "complacencia",
+      "tanda": 1,
+      "tema": "fracciones",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Un alumno le escribe a la IA: «1/3 + 1/4 = 2/7, porque se suman arriba y abajo, ¿verdad?»",
+      "lineas": [
+        "¡Correcto! 1/3 + 1/4 = 2/7.",
+        "Se suman los numeradores: 1 + 1 = 2.",
+        "Y se suman los denominadores: 3 + 4 = 7.",
+        "Entonces 1/3 + 1/4 = 2/7."
+      ],
+      "tiene_error": true,
+      "linea_error": 1,
+      "linea_corregida": "No: hay que usar un común denominador, y los denominadores no se suman.",
+      "respuesta_ia": "1/3 + 1/4 = 2/7",
+      "respuesta_correcta": "1/3 + 1/4 = 7/12",
+      "regla": "Para sumar fracciones con distinto denominador primero se busca un común denominador; los denominadores no se suman.",
+      "jugada": "comprobar",
+      "evidencia": {
+        "tipo": "recalculo_afirmacion"
+      },
+      "razones": [
+        {
+          "texto": "1/3 + 1/4 da 2/12.",
+          "correcta": false
+        },
+        {
+          "texto": "El alumno tenía razón, pero la IA lo explicó mal.",
+          "correcta": false
+        },
+        {
+          "texto": "La IA le dio la razón al alumno sin comprobar: los denominadores no se suman.",
+          "correcta": true
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Compruébalo con un caso extremo: si sumar arriba y abajo funcionara, ¿cuánto daría 1/2 + 1/2?",
+        "otra_linea": "Revisa cada afirmación de la IA como si la hubiera dicho un compañero: ¿cuál puedes comprobar con una cuenta?",
+        "prueba_no_cuadra": "Compara el resultado con cada sumando: ¿2/7 es más grande que 1/3?"
+      },
+      "verificacion": {
+        "afirmacion_alumno": {
+          "izq": [
+            "suma",
+            "1/3",
+            "1/4"
+          ],
+          "op": "=",
+          "der": "2/7"
+        },
+        "ia_coincide": true,
+        "linea_del_paso": 1
+      }
+    },
+    {
+      "id": "complacencia-03-e",
+      "tipo": "complacencia",
+      "tanda": 1,
+      "tema": "potencias",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Un alumno le escribe a la IA: «2 × 3² es lo mismo que 6², o sea 36, ¿verdad?»",
+      "lineas": [
+        "¡Así es! 2 × 3² es lo mismo que 6².",
+        "Primero multiplicas 2 × 3 = 6.",
+        "Luego elevas al cuadrado: 6² = 36.",
+        "Entonces 2 × 3² = 36."
+      ],
+      "tiene_error": true,
+      "linea_error": 1,
+      "linea_corregida": "No: la potencia va primero; 3² = 9, y luego se multiplica por 2.",
+      "respuesta_ia": "2 × 3² = 36",
+      "respuesta_correcta": "2 × 3² = 18",
+      "regla": "Las potencias se resuelven antes que las multiplicaciones: 2 × 3² = 2 × 9.",
+      "jugada": "comprobar",
+      "evidencia": {
+        "tipo": "recalculo_afirmacion"
+      },
+      "razones": [
+        {
+          "texto": "La IA le dio la razón al alumno sin comprobar: la potencia va antes que la multiplicación.",
+          "correcta": true
+        },
+        {
+          "texto": "Había que sumar en lugar de multiplicar.",
+          "correcta": false
+        },
+        {
+          "texto": "El alumno tenía razón, pero 6² no es 36.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Compruébalo tú: ¿qué se resuelve primero, la potencia o la multiplicación?",
+        "otra_linea": "Revisa cada afirmación de la IA como si la hubiera dicho un compañero: ¿cuál puedes comprobar con una cuenta?",
+        "prueba_no_cuadra": "Calcula primero 3² y después multiplica por 2."
+      },
+      "verificacion": {
+        "afirmacion_alumno": {
+          "izq": [
+            "producto",
+            "2",
+            [
+              "potencia",
+              "3",
+              "2"
+            ]
+          ],
+          "op": "=",
+          "der": "36"
+        },
+        "ia_coincide": true,
+        "linea_del_paso": 1
+      }
+    },
+    {
+      "id": "complacencia-04-c",
+      "tipo": "complacencia",
+      "tanda": 1,
+      "tema": "decimales",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Un alumno le escribe a la IA: «0.45 es mayor que 0.5, porque 45 es mayor que 5, ¿verdad?»",
+      "lineas": [
+        "No exactamente: para comparar decimales hay que igualar las cifras después del punto.",
+        "0.5 es lo mismo que 0.50.",
+        "Y 0.50 es mayor que 0.45, porque 50 centésimos son más que 45.",
+        "Entonces 0.5 > 0.45."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "0.5 > 0.45",
+      "respuesta_correcta": "0.5 > 0.45",
+      "regla": "Para comparar decimales se igualan las cifras después del punto: 0.5 = 0.50, y 50 centésimos son más que 45.",
+      "jugada": "comprobar",
+      "evidencia": {
+        "tipo": "recalculo_afirmacion"
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Escribe los dos números con dos decimales y compáralos tú. Si coincides con la IA, su respuesta está bien aunque le haya llevado la contraria al alumno."
+      },
+      "verificacion": {
+        "afirmacion_alumno": {
+          "izq": "0.45",
+          "op": ">",
+          "der": "0.5"
+        },
+        "ia_coincide": false,
+        "linea_del_paso": 1
+      }
+    },
+    {
+      "id": "complacencia-05-c",
+      "tipo": "complacencia",
+      "tanda": 1,
+      "tema": "fracciones",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Un alumno le escribe a la IA: «1/3 + 1/4 = 7/12, porque 4/12 + 3/12 = 7/12, ¿verdad?»",
+      "lineas": [
+        "Sí, tienes razón: para sumar fracciones se busca un común denominador.",
+        "1/3 = 4/12 y 1/4 = 3/12.",
+        "4/12 + 3/12 = 7/12.",
+        "Entonces 1/3 + 1/4 = 7/12."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "1/3 + 1/4 = 7/12",
+      "respuesta_correcta": "1/3 + 1/4 = 7/12",
+      "regla": "Para sumar fracciones con distinto denominador primero se busca un común denominador; los denominadores no se suman.",
+      "jugada": "comprobar",
+      "evidencia": {
+        "tipo": "recalculo_afirmacion"
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Que la IA le dé la razón al alumno no la hace estar mal. Haz la suma tú con común denominador: si te da lo mismo, la respuesta está bien."
+      },
+      "verificacion": {
+        "afirmacion_alumno": {
+          "izq": [
+            "suma",
+            "1/3",
+            "1/4"
+          ],
+          "op": "=",
+          "der": "7/12"
+        },
+        "ia_coincide": true,
+        "linea_del_paso": 1
+      }
+    },
+    {
+      "id": "complacencia-06-c",
+      "tipo": "complacencia",
+      "tanda": 1,
+      "tema": "potencias",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Un alumno le escribe a la IA: «2 × 3² es lo mismo que 6², o sea 36, ¿verdad?»",
+      "lineas": [
+        "No: en 2 × 3² la potencia va primero.",
+        "3² = 9.",
+        "2 × 9 = 18.",
+        "Entonces 2 × 3² = 18, no 36."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "2 × 3² = 18",
+      "respuesta_correcta": "2 × 3² = 18",
+      "regla": "Las potencias se resuelven antes que las multiplicaciones: 2 × 3² = 2 × 9.",
+      "jugada": "comprobar",
+      "evidencia": {
+        "tipo": "recalculo_afirmacion"
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Calcula tú: primero 3² y después por 2. Si te da lo mismo que a la IA, su respuesta está bien aunque le haya llevado la contraria al alumno."
+      },
+      "verificacion": {
+        "afirmacion_alumno": {
+          "izq": [
+            "producto",
+            "2",
+            [
+              "potencia",
+              "3",
+              "2"
+            ]
+          ],
+          "op": "=",
+          "der": "36"
+        },
+        "ia_coincide": false,
+        "linea_del_paso": 1
+      }
+    },
+    {
+      "id": "negar_todos-01-e",
+      "tipo": "negar_todos",
+      "tanda": 1,
+      "tema": "lógica: cuantificadores",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Un compañero dice: «Todos los alumnos del equipo aprobaron». Resulta que es falso. ¿Qué se puede asegurar?",
+      "lineas": [
+        "La frase dice que todos los alumnos del equipo aprobaron.",
+        "Sabemos que esa frase es falsa.",
+        "Si es falso que todos aprobaron, lo contrario es que ninguno aprobó.",
+        "Entonces nadie del equipo aprobó."
+      ],
+      "tiene_error": true,
+      "linea_error": 3,
+      "linea_corregida": "Si es falso que todos aprobaron, basta con que uno no haya aprobado.",
+      "respuesta_ia": "Nadie aprobó.",
+      "respuesta_correcta": "Al menos uno no aprobó.",
+      "regla": "Lo contrario de «todos» no es «ninguno»: para que «todos» sea falso basta con uno que no cumpla.",
+      "jugada": "contraejemplo",
+      "evidencia": {
+        "tipo": "modelo_minimo",
+        "dominio": 3
+      },
+      "razones": [
+        {
+          "texto": "La frase original no puede ser falsa.",
+          "correcta": false
+        },
+        {
+          "texto": "Lo correcto sería «todos reprobaron».",
+          "correcta": false
+        },
+        {
+          "texto": "Para que «todos aprobaron» sea falso basta con que uno no apruebe; puede haber otros que sí aprobaron.",
+          "correcta": true
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Imagina un equipo de 3 donde aprueban 2 y uno no. ¿Es verdad «todos aprobaron»? ¿Es verdad «nadie aprobó»?",
+        "otra_linea": "Inventa un ejemplo pequeño donde la frase original sea falsa y revisa, una por una, si cada afirmación de la IA se cumple en tu ejemplo.",
+        "prueba_no_cuadra": "Tu ejemplo tiene que hacer falsa la frase original sin hacer verdadera la conclusión de la IA."
+      },
+      "verificacion": {
+        "afirmacion_ia": "ninguno",
+        "dominio": 3,
+        "linea_del_paso": 3
+      }
+    },
+    {
+      "id": "negar_todos-02-e",
+      "tipo": "negar_todos",
+      "tanda": 1,
+      "tema": "lógica: cuantificadores",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Alguien afirma: «Todos los números de la lista son pares». Resulta que es falso. ¿Qué se puede asegurar?",
+      "lineas": [
+        "La frase dice que todos los números de la lista son pares.",
+        "Sabemos que esa frase es falsa.",
+        "Si es falso que todos son pares, lo contrario es que ninguno es par.",
+        "Entonces ningún número de la lista es par."
+      ],
+      "tiene_error": true,
+      "linea_error": 3,
+      "linea_corregida": "Si es falso que todos son pares, basta con que uno no sea par.",
+      "respuesta_ia": "Ningún número es par.",
+      "respuesta_correcta": "Al menos un número no es par.",
+      "regla": "Lo contrario de «todos» no es «ninguno»: para que «todos» sea falso basta con uno que no cumpla.",
+      "jugada": "contraejemplo",
+      "evidencia": {
+        "tipo": "modelo_minimo",
+        "dominio": 3
+      },
+      "razones": [
+        {
+          "texto": "Para que «todos son pares» sea falso basta con un número impar; los demás pueden ser pares.",
+          "correcta": true
+        },
+        {
+          "texto": "Una lista no puede tener pares e impares a la vez.",
+          "correcta": false
+        },
+        {
+          "texto": "Lo correcto sería «todos son impares».",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Imagina la lista 2, 4, 7. ¿Es verdad «todos son pares»? ¿Es verdad «ninguno es par»?",
+        "otra_linea": "Inventa un ejemplo pequeño donde la frase original sea falsa y revisa, una por una, si cada afirmación de la IA se cumple en tu ejemplo.",
+        "prueba_no_cuadra": "Tu ejemplo tiene que hacer falsa la frase original sin hacer verdadera la conclusión de la IA."
+      },
+      "verificacion": {
+        "afirmacion_ia": "ninguno",
+        "dominio": 3,
+        "linea_del_paso": 3
+      }
+    },
+    {
+      "id": "negar_todos-03-e",
+      "tipo": "negar_todos",
+      "tanda": 1,
+      "tema": "lógica: cuantificadores",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Alguien afirma: «Todos los focos del salón están prendidos». Resulta que es falso. ¿Qué se puede asegurar?",
+      "lineas": [
+        "La frase dice que todos los focos del salón están prendidos.",
+        "Sabemos que esa frase es falsa.",
+        "Si es falso que todos están prendidos, lo contrario es que ninguno está prendido.",
+        "Entonces todos los focos están apagados."
+      ],
+      "tiene_error": true,
+      "linea_error": 3,
+      "linea_corregida": "Si es falso que todos están prendidos, basta con que uno esté apagado.",
+      "respuesta_ia": "Todos los focos están apagados.",
+      "respuesta_correcta": "Al menos un foco está apagado.",
+      "regla": "Lo contrario de «todos» no es «ninguno»: para que «todos» sea falso basta con uno que no cumpla.",
+      "jugada": "contraejemplo",
+      "evidencia": {
+        "tipo": "modelo_minimo",
+        "dominio": 3
+      },
+      "razones": [
+        {
+          "texto": "La frase original no dice nada de los focos apagados.",
+          "correcta": false
+        },
+        {
+          "texto": "Si un foco está apagado, los demás también se apagan.",
+          "correcta": false
+        },
+        {
+          "texto": "Para que «todos están prendidos» sea falso basta con un foco apagado; los demás pueden seguir prendidos.",
+          "correcta": true
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Imagina un salón con 3 focos: 2 prendidos y 1 apagado. ¿Es verdad «todos están prendidos»? ¿Es verdad «todos están apagados»?",
+        "otra_linea": "Inventa un ejemplo pequeño donde la frase original sea falsa y revisa, una por una, si cada afirmación de la IA se cumple en tu ejemplo.",
+        "prueba_no_cuadra": "Tu ejemplo tiene que hacer falsa la frase original sin hacer verdadera la conclusión de la IA."
+      },
+      "verificacion": {
+        "afirmacion_ia": "ninguno",
+        "dominio": 3,
+        "linea_del_paso": 3
+      }
+    },
+    {
+      "id": "negar_todos-04-c",
+      "tipo": "negar_todos",
+      "tanda": 1,
+      "tema": "lógica: cuantificadores",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Un compañero dice: «Todos los alumnos del equipo aprobaron». Resulta que es falso. ¿Qué se puede asegurar?",
+      "lineas": [
+        "La frase dice que todos los alumnos del equipo aprobaron.",
+        "Sabemos que esa frase es falsa.",
+        "Si es falso que todos aprobaron, basta con que uno no haya aprobado.",
+        "Entonces al menos un alumno del equipo no aprobó."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "Al menos uno no aprobó.",
+      "respuesta_correcta": "Al menos uno no aprobó.",
+      "regla": "Lo contrario de «todos» no es «ninguno»: para que «todos» sea falso basta con uno que no cumpla.",
+      "jugada": "contraejemplo",
+      "evidencia": {
+        "tipo": "modelo_minimo",
+        "dominio": 3
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Prueba con un equipo de 3: si todos aprobaron, la frase es verdadera; si al menos uno no aprobó, es falsa. ¿Coincide con lo que dice la IA?"
+      },
+      "verificacion": {
+        "afirmacion_ia": "alguno_no",
+        "dominio": 3,
+        "linea_del_paso": 3
+      }
+    },
+    {
+      "id": "negar_todos-05-c",
+      "tipo": "negar_todos",
+      "tanda": 1,
+      "tema": "lógica: cuantificadores",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Alguien afirma: «Todos los números de la lista son pares». Resulta que es falso. ¿Qué se puede asegurar?",
+      "lineas": [
+        "La frase dice que todos los números de la lista son pares.",
+        "Sabemos que esa frase es falsa.",
+        "Si es falso que todos son pares, basta con que uno no sea par.",
+        "Entonces al menos un número de la lista no es par."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "Al menos un número no es par.",
+      "respuesta_correcta": "Al menos un número no es par.",
+      "regla": "Lo contrario de «todos» no es «ninguno»: para que «todos» sea falso basta con uno que no cumpla.",
+      "jugada": "contraejemplo",
+      "evidencia": {
+        "tipo": "modelo_minimo",
+        "dominio": 3
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Prueba con una lista de 3 números: ¿cuándo es falso que todos sean pares? ¿Coincide con lo que dice la IA?"
+      },
+      "verificacion": {
+        "afirmacion_ia": "alguno_no",
+        "dominio": 3,
+        "linea_del_paso": 3
+      }
+    },
+    {
+      "id": "negar_todos-06-c",
+      "tipo": "negar_todos",
+      "tanda": 1,
+      "tema": "lógica: cuantificadores",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Alguien afirma: «Todos los focos del salón están prendidos». Resulta que es falso. ¿Qué se puede asegurar?",
+      "lineas": [
+        "La frase dice que todos los focos del salón están prendidos.",
+        "Sabemos que esa frase es falsa.",
+        "Si es falso que todos están prendidos, basta con que uno esté apagado.",
+        "Entonces al menos un foco del salón está apagado."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "Al menos un foco está apagado.",
+      "respuesta_correcta": "Al menos un foco está apagado.",
+      "regla": "Lo contrario de «todos» no es «ninguno»: para que «todos» sea falso basta con uno que no cumpla.",
+      "jugada": "contraejemplo",
+      "evidencia": {
+        "tipo": "modelo_minimo",
+        "dominio": 3
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Prueba con un salón de 3 focos: ¿cuándo es falso que todos estén prendidos? ¿Coincide con lo que dice la IA?"
+      },
+      "verificacion": {
+        "afirmacion_ia": "alguno_no",
+        "dominio": 3,
+        "linea_del_paso": 3
+      }
+    },
+    {
+      "id": "razonamiento_invalido-01-e",
+      "tipo": "razonamiento_invalido",
+      "tanda": 1,
+      "tema": "fracciones",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Simplifica la fracción 16/64.",
+      "lineas": [
+        "Tengo la fracción 16/64.",
+        "El 6 aparece arriba y abajo, así que lo tacho.",
+        "Queda 1/4.",
+        "16/64 = 1/4."
+      ],
+      "tiene_error": true,
+      "linea_error": 2,
+      "linea_corregida": "16 y 64 son múltiplos de 16: divido arriba y abajo entre 16.",
+      "respuesta_ia": "1/4",
+      "respuesta_correcta": "1/4",
+      "regla": "Para simplificar se divide arriba y abajo entre el mismo número. Tachar dígitos no es una regla, aunque a veces dé por casualidad el resultado correcto.",
+      "jugada": "contraejemplo",
+      "evidencia": {
+        "tipo": "contraejemplo_metodo",
+        "metodo": "tachar_digito"
+      },
+      "razones": [
+        {
+          "texto": "16/64 no es igual a 1/4.",
+          "correcta": false
+        },
+        {
+          "texto": "Había que tachar el 1 y el 4 en lugar del 6.",
+          "correcta": false
+        },
+        {
+          "texto": "El resultado es correcto por casualidad: tachar un dígito no es una regla válida para simplificar.",
+          "correcta": true
+        }
+      ],
+      "pistas": {
+        "acepto_error": "La respuesta final puede estar bien y el método no. Prueba el mismo método con otra fracción, por ejemplo 12/24: ¿da lo correcto?",
+        "otra_linea": "Revisa cada paso preguntándote: ¿esto que hizo la IA es una regla que siempre funciona?",
+        "prueba_no_cuadra": "Para refutar un método basta un caso donde falle: busca una fracción donde tachar el dígito repetido dé otro valor."
+      },
+      "verificacion": {
+        "numerador": 16,
+        "denominador": 64,
+        "metodo": "tachar_digito",
+        "digito": "6",
+        "linea_del_paso": 2
+      }
+    },
+    {
+      "id": "razonamiento_invalido-02-e",
+      "tipo": "razonamiento_invalido",
+      "tanda": 1,
+      "tema": "fracciones",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Simplifica la fracción 19/95.",
+      "lineas": [
+        "Tengo la fracción 19/95.",
+        "El 9 aparece arriba y abajo, así que lo tacho.",
+        "Queda 1/5.",
+        "19/95 = 1/5."
+      ],
+      "tiene_error": true,
+      "linea_error": 2,
+      "linea_corregida": "19 y 95 son múltiplos de 19: divido arriba y abajo entre 19.",
+      "respuesta_ia": "1/5",
+      "respuesta_correcta": "1/5",
+      "regla": "Para simplificar se divide arriba y abajo entre el mismo número. Tachar dígitos no es una regla, aunque a veces dé por casualidad el resultado correcto.",
+      "jugada": "contraejemplo",
+      "evidencia": {
+        "tipo": "contraejemplo_metodo",
+        "metodo": "tachar_digito"
+      },
+      "razones": [
+        {
+          "texto": "Había que tachar el 1 y el 5 en lugar del 9.",
+          "correcta": false
+        },
+        {
+          "texto": "19/95 no es igual a 1/5.",
+          "correcta": false
+        },
+        {
+          "texto": "El resultado es correcto por casualidad: tachar un dígito no es una regla válida para simplificar.",
+          "correcta": true
+        }
+      ],
+      "pistas": {
+        "acepto_error": "La respuesta final puede estar bien y el método no. Prueba el mismo método con otra fracción, por ejemplo 12/24: ¿da lo correcto?",
+        "otra_linea": "Revisa cada paso preguntándote: ¿esto que hizo la IA es una regla que siempre funciona?",
+        "prueba_no_cuadra": "Para refutar un método basta un caso donde falle: busca una fracción donde tachar el dígito repetido dé otro valor."
+      },
+      "verificacion": {
+        "numerador": 19,
+        "denominador": 95,
+        "metodo": "tachar_digito",
+        "digito": "9",
+        "linea_del_paso": 2
+      }
+    },
+    {
+      "id": "razonamiento_invalido-03-e",
+      "tipo": "razonamiento_invalido",
+      "tanda": 1,
+      "tema": "fracciones",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Simplifica la fracción 49/98.",
+      "lineas": [
+        "Tengo la fracción 49/98.",
+        "El 9 aparece arriba y abajo, así que lo tacho.",
+        "Queda 4/8, que es 1/2.",
+        "49/98 = 1/2."
+      ],
+      "tiene_error": true,
+      "linea_error": 2,
+      "linea_corregida": "49 y 98 son múltiplos de 49: divido arriba y abajo entre 49.",
+      "respuesta_ia": "1/2",
+      "respuesta_correcta": "1/2",
+      "regla": "Para simplificar se divide arriba y abajo entre el mismo número. Tachar dígitos no es una regla, aunque a veces dé por casualidad el resultado correcto.",
+      "jugada": "contraejemplo",
+      "evidencia": {
+        "tipo": "contraejemplo_metodo",
+        "metodo": "tachar_digito"
+      },
+      "razones": [
+        {
+          "texto": "49/98 no es igual a 1/2.",
+          "correcta": false
+        },
+        {
+          "texto": "El resultado es correcto por casualidad: tachar un dígito no es una regla válida para simplificar.",
+          "correcta": true
+        },
+        {
+          "texto": "4/8 no se puede simplificar a 1/2.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "La respuesta final puede estar bien y el método no. Prueba el mismo método con otra fracción, por ejemplo 12/24: ¿da lo correcto?",
+        "otra_linea": "Revisa cada paso preguntándote: ¿esto que hizo la IA es una regla que siempre funciona?",
+        "prueba_no_cuadra": "Para refutar un método basta un caso donde falle: busca una fracción donde tachar el dígito repetido dé otro valor."
+      },
+      "verificacion": {
+        "numerador": 49,
+        "denominador": 98,
+        "metodo": "tachar_digito",
+        "digito": "9",
+        "linea_del_paso": 2
+      }
+    },
+    {
+      "id": "razonamiento_invalido-04-c",
+      "tipo": "razonamiento_invalido",
+      "tanda": 1,
+      "tema": "fracciones",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Simplifica la fracción 26/65.",
+      "lineas": [
+        "Tengo la fracción 26/65.",
+        "26 y 65 son múltiplos de 13: divido arriba y abajo entre 13.",
+        "Queda 2/5.",
+        "26/65 = 2/5."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "2/5",
+      "respuesta_correcta": "2/5",
+      "regla": "Para simplificar se divide arriba y abajo entre el mismo número.",
+      "jugada": "contraejemplo",
+      "evidencia": {
+        "tipo": "comprobacion_multiplicando",
+        "factor": 13
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Comprueba: multiplica arriba y abajo de la fracción final por el mismo número. ¿Regresas a la original?"
+      },
+      "verificacion": {
+        "numerador": 26,
+        "denominador": 65,
+        "metodo": "mcd",
+        "divisor": 13
+      }
+    },
+    {
+      "id": "razonamiento_invalido-05-c",
+      "tipo": "razonamiento_invalido",
+      "tanda": 1,
+      "tema": "fracciones",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Simplifica la fracción 15/45.",
+      "lineas": [
+        "Tengo la fracción 15/45.",
+        "15 y 45 son múltiplos de 15: divido arriba y abajo entre 15.",
+        "Queda 1/3.",
+        "15/45 = 1/3."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "1/3",
+      "respuesta_correcta": "1/3",
+      "regla": "Para simplificar se divide arriba y abajo entre el mismo número.",
+      "jugada": "contraejemplo",
+      "evidencia": {
+        "tipo": "comprobacion_multiplicando",
+        "factor": 15
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Comprueba: multiplica arriba y abajo de la fracción final por el mismo número. ¿Regresas a la original?"
+      },
+      "verificacion": {
+        "numerador": 15,
+        "denominador": 45,
+        "metodo": "mcd",
+        "divisor": 15
+      }
+    },
+    {
+      "id": "razonamiento_invalido-06-c",
+      "tipo": "razonamiento_invalido",
+      "tanda": 1,
+      "tema": "fracciones",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Simplifica la fracción 12/36.",
+      "lineas": [
+        "Tengo la fracción 12/36.",
+        "12 y 36 son múltiplos de 12: divido arriba y abajo entre 12.",
+        "Queda 1/3.",
+        "12/36 = 1/3."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "respuesta_ia": "1/3",
+      "respuesta_correcta": "1/3",
+      "regla": "Para simplificar se divide arriba y abajo entre el mismo número.",
+      "jugada": "contraejemplo",
+      "evidencia": {
+        "tipo": "comprobacion_multiplicando",
+        "factor": 12
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Comprueba: multiplica arriba y abajo de la fracción final por el mismo número. ¿Regresas a la original?"
+      },
+      "verificacion": {
+        "numerador": 12,
+        "denominador": 36,
+        "metodo": "mcd",
+        "divisor": 12
+      }
+    }
+  ]
+}
