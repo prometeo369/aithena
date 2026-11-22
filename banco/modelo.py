@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 
-# Jugadas de verificación que el alumno aprende (ver README).
+# Jugadas de verificación que el alumno aprende (ver README y JUGADAS_CATALOGO en exportar.py).
 JUGADAS = (
     "sustituir",       # meter el resultado en el enunciado original
     "estimar",         # orden de magnitud y dirección del cambio
@@ -11,13 +11,26 @@ JUGADAS = (
     "contraejemplo",   # un caso que cumple las premisas y no la conclusión
     "releer",          # ¿respondió lo que se preguntó?
     "unidades",        # minutos contra horas, m contra m²
-    "comprobar",       # comprobar por cuenta propia lo que alguien afirma
+    "recalcular",      # rehacer la cuenta por cuenta propia
 )
 
 # Tipos cuya respuesta final es correcta aunque el razonamiento no lo sea.
 TIPOS_RESPUESTA_CORRECTA = {"razonamiento_invalido"}
 
 FORMAS_DE_FALLAR = ("otra_linea", "acepto_error", "prueba_no_cuadra", "falsa_alarma")
+
+# Un esquema de evidencia por tipo, igual en casos con error y en controles, para que el
+# formulario no delate cuál es cuál. Claves obligatorias de cada esquema.
+ESQUEMAS_EVIDENCIA = {
+    "sustitucion": {"ecuacion", "x_ia"},
+    "valor_de_prueba": {"desigualdad", "respuesta_ia"},
+    "recalculo_o_extremo": {"precio", "cambios", "precio_final_correcto", "extremo"},
+    "direccion": {"referencia", "debe_ser"},
+    "simplificacion": {"fraccion", "metodo_ia"},
+    "condicional": {"dominio", "dato", "conclusion_ia"},
+    "modelo_minimo": {"universo", "conclusion_ia"},
+    "recalculo": {"afirmacion", "valor_correcto"},
+}
 
 
 @dataclass
@@ -30,12 +43,13 @@ class Caso:
     enunciado: str
     lineas: list[str]                 # exactamente cuatro
     tiene_error: bool
-    linea_error: int | None           # 1 a 4; None en los controles
+    linea_error: int | None           # 1 a 4: la PRIMERA línea que falla; None en los controles
     linea_corregida: str | None       # texto correcto de la línea con error
+    solucion_correcta: list[str] | None   # las cuatro líneas de la solución correcta (casos con error)
     respuesta_ia: str
     respuesta_correcta: str
     regla: str                        # el concepto, en palabras simples
-    jugada: str                       # la jugada que lo detecta
+    jugada: str                       # la jugada que lo detecta (o que confirma un control)
     evidencia: dict                   # lo que el formulario del alumno puede comprobar con código
     razones: list[dict] = field(default_factory=list)   # menú del nivel 1: [{"texto", "correcta"}]
     pistas: dict = field(default_factory=dict)          # por forma de fallar; nunca delatan la línea
