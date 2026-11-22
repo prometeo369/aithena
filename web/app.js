@@ -115,6 +115,9 @@ function entrarAlCaso() {
 function revisarPrueba() {
   const { caso, nivel } = E.paso;
   const c = E.c;
+  for (const campo of M.formulario(caso, c.veredicto).campos) {
+    if (campo.tipo === "modelo" && !c.respuestas[campo.id]) c.respuestas[campo.id] = Array(campo.n).fill(true);
+  }
   const ev = M.evaluarIntento(caso, { veredicto: c.veredicto, linea: c.linea, prueba: c.respuestas });
   if (!ev.completo) {
     c.faltan = ev.faltan;
@@ -596,7 +599,6 @@ raiz.addEventListener("click", (evento) => {
       break;
     case "inicio":
       E.paso = null;
-      if (location.search) history.replaceState(null, "", location.pathname);
       ir("inicio");
       break;
     default: break;
@@ -646,7 +648,11 @@ raiz.addEventListener("keydown", (evento) => {
 function colaDelEnlace() {
   const q = new URLSearchParams(location.search);
   const ids = (q.get("caso") || "").split(",").map((x) => x.trim()).filter(Boolean);
-  return ids.length ? { cola: ids, nivelCola: Number(q.get("nivel")) || 2 } : null;
+  if (!ids.length) return null;
+  // Los ids terminan en -e o -c: se borran de la barra de direcciones para no delatar la verdad
+  // si el caso se proyecta.
+  history.replaceState(null, "", location.pathname);
+  return { cola: ids, nivelCola: Number(q.get("nivel")) || 2 };
 }
 
 async function cargar() {

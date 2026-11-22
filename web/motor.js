@@ -885,7 +885,7 @@ function elegirTipo(sesion) {
   if (ultimo && !ultimo.acierto) return { tipo: ultimo.tipo, motivo: "otra_vez" };
   const repaso = perfil.repasos.find((r) => sesion.ahora - r.desde >= AJUSTES.HORAS_PARA_REPASO * 3600e3
     && !registros.some((x) => x.repaso && x.tipo === r.tipo));
-  if (repaso) return { tipo: repaso.tipo, motivo: "repaso" };
+  if (repaso) return { tipo: repaso.tipo, motivo: "repaso", conError: repaso.con_error !== false };
   const tiposDelBanco = CURRICULO.filter((t) => banco.casos.some((c) => c.tipo === t));
   const iniciados = tiposDelBanco.filter((t) => perfil.tipos[t]);
   const aprendiendo = iniciados.filter((t) => nivelDe(perfil, t) === 1);
@@ -922,7 +922,11 @@ export function siguienteCaso(sesion) {
     const tipo = eleccion.tipo;
     motivo = eleccion.motivo;
     nivel = nivelDe(perfil, tipo);
-    verdadSorteada = nivel === 1 || motivo === "repaso" ? true : rng() < AJUSTES.PREVALENCIA;
+    // El repaso vuelve con la misma verdad del caso fallado: una falsa alarma vuelve como control,
+    // para no premiar marcar error. En el nivel 1 no hay controles.
+    if (nivel === 1) verdadSorteada = true;
+    else if (motivo === "repaso") verdadSorteada = eleccion.conError;
+    else verdadSorteada = rng() < AJUSTES.PREVALENCIA;
     // Si se acabaron los casos de esa verdad en ese tipo, se repite dentro del tipo. Cambiar de tipo
     // cargaría a otro tipo con esa verdad y la proporción por tema se volvería una pista.
     let lista = disponibles(banco, perfil, tipo, verdadSorteada, nivel).filter((c) => !perfil.vistos[c.id]);
@@ -1022,7 +1026,7 @@ export function cerrarCaso(sesion, { confianza, intentos, pistaPedida = false, r
     }
     if (!acierto && confianza === 3 && primero.forma !== "prueba_no_cuadra") {
       sesion.perfil.repasos = sesion.perfil.repasos.filter((r) => r.tipo !== caso.tipo);
-      sesion.perfil.repasos.push({ tipo: caso.tipo, desde: sesion.ahora });
+      sesion.perfil.repasos.push({ tipo: caso.tipo, con_error: caso.tiene_error, desde: sesion.ahora });
     }
   }
   sesion.registros.push(registro);

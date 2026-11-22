@@ -65,7 +65,7 @@ La app es una página estática en `web/`, sin cuenta ni contraseña. El alumno 
    - «cuando dijiste muy seguro, acertaste X de Y»;
    - sus tropiezos (errores aceptados y falsas alarmas);
    - la trampa que más lo engañó.
-   Lo que falló con confianza alta vuelve 20 horas o más después, con otros números.
+   Lo que falló con confianza alta vuelve 20 horas o más después, con otros números y con la misma verdad. Una falsa alarma vuelve como respuesta correcta, para no premiar marcar error.
 
 **El nivel se lleva por tipo.** Un tipo sube al nivel 2 con dos aciertos seguidos sin pista, y baja con dos fallos seguidos. Hay como máximo dos tipos en el nivel 1 a la vez. Que bastan dos aciertos para subir es una hipótesis que el piloto prueba, no un umbral con respaldo.
 
@@ -77,7 +77,8 @@ La app es una página estática en `web/`, sin cuenta ni contraseña. El alumno 
 
 En los dos modos no se toca el perfil guardado.
 
-**Confirmaciones ligeras (dicho con honestidad).** En sustitución y en porcentajes, decir «está bien, y lo comprobé» exige una cantidad que no está en pantalla, y una prueba lo comprueba en todos los controles. En desigualdades y en fracciones el alumno elige sus propios números. En cambio, estas confirmaciones son más ligeras:
+**Confirmaciones ligeras (dicho con honestidad).** En sustitución y en porcentajes, decir «está bien, y lo comprobé» exige una cantidad que no está en pantalla, y una prueba lo comprueba en todos los controles. En desigualdades, el alumno elige sus propios números y el motor comprueba cada cuenta. En cambio, estas confirmaciones son más ligeras:
+- en fracciones, la confirmación pone a prueba el método con otra fracción, no la cuenta de este caso;
 - en proporción, la prueba es la dirección del cambio;
 - en complacencia, el resultado correcto ya lo escribió la IA en los controles;
 - en «si..., entonces...» y en negar «todos», la confirmación es elegir una opción.
@@ -117,11 +118,11 @@ Si la IA se equivoca, el banco no puede depender de una IA para saber qué es co
 | Pieza | Estado |
 |---|---|
 | Banco de la tanda 1: 8 tipos, 90 casos (45 con error y 45 controles), todos de cuatro líneas, con solución completa, evidencia por tipo y los dos casos del pitch | Hecho |
-| Verificador y 168 pruebas | Hecho |
+| Verificador y 169 pruebas | Hecho |
 | Revisión por dos personas de la redacción y de las pistas | Por hacer |
 | Más casos escritos a mano (hoy 3 con error y 3 controles por tipo) | Por hacer |
 | Opciones de reparación guiada (una línea corregida bien y otra plausible pero mal) | Por hacer |
-| Flujo del alumno: niveles por tipo, prueba por formulario, pista y segundo intento, reparación, revelado, resumen, repaso, demo y enlace directo | Hecho y recorrido en el navegador |
+| Flujo del alumno: niveles por tipo, prueba por formulario, pista y segundo intento, reparación, revelado, resumen, repaso, demo y enlace directo | Hecho. Recorrido en el navegador: todos los tipos de campo, la falsa alarma con segundo intento, la entrada ilegible, la recarga y el resumen de la demo. Probado solo con pruebas de Node: subir y bajar de nivel, el repaso y la ronda completa de cuatro casos. Falta probarlo en un teléfono real. |
 | Motor del flujo en `web/motor.js` y 30 pruebas en Node: rederiva la verdad de los 90 casos, simula trayectorias y comprueba que confirmar no se logra copiando | Hecho |
 | Calificación de la explicación libre con Claude, contra la verdad del banco | Por hacer |
 | Tablero del docente y modo proyector | Por hacer |

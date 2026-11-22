@@ -450,6 +450,27 @@ test("un error aceptado con confianza alta vuelve días después, con otros núm
   assert.notEqual(r.caso.id, visto);
 });
 
+test("una falsa alarma con confianza alta vuelve como control, no como caso con error", () => {
+  const perfil = perfilNuevo();
+  for (const t of CURRICULO) perfil.tipos[t] = { nivel: 2, racha_aciertos: 0, racha_fallos: 0 };
+  const lunes = Date.UTC(2026, 10, 23, 9);
+  const s1 = crearSesion(BANCO, perfil, { semilla: 21, ahora: lunes });
+  let paso = siguienteCaso(s1);
+  while (paso.caso.tiene_error) {
+    cerrarCaso(s1, { confianza: 2, intentos: [evaluarIntento(paso.caso, intentoCorrecto(paso.caso))] });
+    paso = siguienteCaso(s1);
+  }
+  const tipo = paso.caso.tipo;
+  const fallo = evaluarIntento(paso.caso, { veredicto: "error", linea: 2, prueba: pruebaDeLibro(paso.caso, "error") });
+  assert.equal(fallo.forma, "falsa_alarma");
+  cerrarCaso(s1, { confianza: 3, intentos: [fallo] });
+  const despues = crearSesion(BANCO, s1.perfil, { semilla: 22, ahora: lunes + 2 * 24 * 3600e3 });
+  const r = siguienteCaso(despues);
+  assert.equal(r.repaso, true);
+  assert.equal(r.caso.tipo, tipo);
+  assert.equal(r.caso.tiene_error, false);
+});
+
 test("el modo demo muestra los dos casos del pitch, en orden y en nivel 2", () => {
   const s = crearSesion(BANCO, perfilNuevo(), { demo: true });
   const vistos = [];
