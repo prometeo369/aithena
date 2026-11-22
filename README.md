@@ -101,4 +101,4 @@ Cada caso de `data/banco.json` tiene esta forma (ver `banco/modelo.py`):
 
 ## Licencia
 
-Por definir.
+[MIT](LICENSE): cualquiera puede usar, modificar y redistribuir el código y el banco de ejercicios, también con fines comerciales, siempre que conserve el aviso de copyright y la licencia.
