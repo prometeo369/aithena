@@ -7,7 +7,7 @@ from collections import Counter
 
 import pytest
 
-from banco.exportar import SALIDA, SEMILLA, a_json, construir
+from banco.exportar import SALIDA, SALIDA_WEB, SEMILLA, a_json, construir
 from banco.verificar import verificar_banco, verificar_caso
 
 BANCO = construir()
@@ -28,6 +28,10 @@ def test_el_banco_completo_pasa_el_verificador():
 def test_el_archivo_publicado_es_el_que_genera_el_codigo():
     publicado = json.loads(SALIDA.read_text(encoding="utf-8"))
     assert publicado == json.loads(json.dumps(a_json(BANCO, SEMILLA), ensure_ascii=False))
+
+
+def test_la_pagina_carga_el_mismo_banco():
+    assert SALIDA_WEB.read_bytes() == SALIDA.read_bytes()
 
 
 def test_mitad_de_controles_por_tipo():

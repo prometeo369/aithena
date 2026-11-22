@@ -26,9 +26,9 @@ Un AIthena que solo enseñara a desconfiar fallaría: en un ensayo con bachiller
 
 | Lo que pide el reto | Cómo lo hace AIthena | Estado |
 |---|---|---|
-| Diagnosticar el nivel real | Los errores que el alumno deja pasar dicen qué concepto no domina, y su confianza dice si lo sabe. El docente ve el mapa del grupo. | El banco ya trae tipo, nivel y evidencia por caso; el tablero está por hacer. |
-| Dar una pista, no la respuesta | Cada caso trae una pista por forma de fallar. Son jugadas de verificación y nunca mencionan la línea ni la respuesta. | Hecho en el banco; el código lo comprueba. |
-| Pedir el razonamiento | Para aceptar o rechazar, el alumno da una prueba que el código comprueba con la evidencia del caso. Claude califica la explicación libre contra la verdad del banco. | El contrato está hecho; el flujo y la calificación con Claude están por hacer. |
+| Diagnosticar el nivel real | Los errores que el alumno deja pasar dicen qué concepto no domina, y su confianza dice si lo sabe. El docente ve el mapa del grupo. | El flujo ya registra, por caso, el veredicto, la prueba, la confianza y la forma de fallar; el tablero está por hacer. |
+| Dar una pista, no la respuesta | Cada caso trae una pista por forma de fallar. Son jugadas de verificación y nunca mencionan la línea ni la respuesta. | Hecho: el flujo da la pista que corresponde y un segundo intento. |
+| Pedir el razonamiento | Para aceptar o rechazar, el alumno da una prueba que el código comprueba con la evidencia del caso. Claude califica la explicación libre contra la verdad del banco. | La prueba por formulario está hecha y probada; la calificación con Claude está por hacer. |
 
 ## Las jugadas de verificación
 
@@ -43,6 +43,50 @@ Un AIthena que solo enseñara a desconfiar fallaría: en un ensayo con bachiller
 | Rehacer la cuenta | Hacer tú la operación y comparar |
 
 `data/banco.json` trae cada jugada con un ejemplo resuelto, para modelarla antes de pedirla por primera vez.
+
+## El flujo del alumno
+
+La app es una página estática en `web/`, sin cuenta ni contraseña. El alumno escribe su código de grupo y su número de lista, y su avance se guarda en su teléfono.
+
+1. **Antes de cada tipo nuevo**, un ejemplo resuelto correcto («así se hace»). **Antes de la primera vez que se pide una jugada**, su ejemplo.
+2. **En algunos casos**, el alumno estima el resultado antes de ver la respuesta de la IA.
+3. **El veredicto:**
+   - En el nivel 1 el error viene avisado y el alumno toca la línea donde empieza.
+   - Desde el nivel 2 la respuesta puede estar bien o mal. Se le dice que más o menos la mitad están bien.
+   - En todos los niveles apuesta su confianza. Desde el nivel 2 cuenta con la tabla de puntos por certeza: +1 o 0, +2 o −2, +3 o −6.
+4. **La prueba:** un formulario según el tipo, que el motor comprueba con aritmética exacta. Su forma depende solo del tipo y del veredicto del alumno, nunca de si la respuesta tiene error.
+   - En el nivel 1, además, elige por qué falla la IA en un menú.
+   - Desde el nivel 2 puede explicarlo en una línea.
+   - Una entrada que no se puede leer no gasta el intento.
+5. **Si falla:** recibe la pista que corresponde a cómo falló y un segundo intento. Los puntos salen solo del primero.
+6. **Si había error:** repara la línea y escribe el resultado correcto. Luego ve la respuesta de la IA tachada junto a la solución correcta, la regla, la comprobación hecha y, si apostó «muy seguro» y falló, un aviso de calibración.
+7. **Al final:**
+   - aciertos y puntos;
+   - «cuando dijiste muy seguro, acertaste X de Y»;
+   - sus tropiezos (errores aceptados y falsas alarmas);
+   - la trampa que más lo engañó.
+   Lo que falló con confianza alta vuelve 20 horas o más después, con otros números.
+
+**El nivel se lleva por tipo.** Un tipo sube al nivel 2 con dos aciertos seguidos sin pista, y baja con dos fallos seguidos. Hay como máximo dos tipos en el nivel 1 a la vez. Que bastan dos aciertos para subir es una hipótesis que el piloto prueba, no un umbral con respaldo.
+
+**La verdad se sortea antes de elegir el caso.** Si en un tipo se acabaron los casos de esa verdad, se repite el visto hace más tiempo, y nunca se cambia la verdad ni el tipo. Así la proporción de errores por tema no se vuelve una pista. Una simulación con 60 alumnos y 12 sesiones lo comprueba en las pruebas.
+
+**Modo demo y enlace directo:**
+- «Ver la demo» juega los dos casos del pitch.
+- `?caso=ID[,ID]&nivel=1|2|3` abre esos casos, por ejemplo para proyectar uno en clase.
+
+En los dos modos no se toca el perfil guardado.
+
+**Confirmaciones ligeras (dicho con honestidad).** En sustitución y en porcentajes, decir «está bien, y lo comprobé» exige una cantidad que no está en pantalla, y una prueba lo comprueba en todos los controles. En desigualdades y en fracciones el alumno elige sus propios números. En cambio, estas confirmaciones son más ligeras:
+- en proporción, la prueba es la dirección del cambio;
+- en complacencia, el resultado correcto ya lo escribió la IA en los controles;
+- en «si..., entonces...» y en negar «todos», la confirmación es elegir una opción.
+
+**Pistas superficiales conocidas del banco actual:**
+- los contextos de proporción directa siempre son controles;
+- la única respuesta de la IA «No se puede asegurar» es un control.
+
+Se corrigen con más casos escritos a mano.
 
 ## La verdad la decide el código
 
@@ -77,7 +121,8 @@ Si la IA se equivoca, el banco no puede depender de una IA para saber qué es co
 | Revisión por dos personas de la redacción y de las pistas | Por hacer |
 | Más casos escritos a mano (hoy 3 con error y 3 controles por tipo) | Por hacer |
 | Opciones de reparación guiada (una línea corregida bien y otra plausible pero mal) | Por hacer |
-| Flujo del alumno (veredicto, confianza, prueba, pista, reparación, resumen) | Por hacer |
+| Flujo del alumno: niveles por tipo, prueba por formulario, pista y segundo intento, reparación, revelado, resumen, repaso, demo y enlace directo | Hecho y recorrido en el navegador |
+| Motor del flujo en `web/motor.js` y 30 pruebas en Node: rederiva la verdad de los 90 casos, simula trayectorias y comprueba que confirmar no se logra copiando | Hecho |
 | Calificación de la explicación libre con Claude, contra la verdad del banco | Por hacer |
 | Tablero del docente y modo proyector | Por hacer |
 | Tandas 2 y 3 del banco | Por hacer |
@@ -105,7 +150,14 @@ python -m pip install -r requirements.txt
 python -m pytest                # pruebas
 ```
 
-Si un caso no pasa el verificador, `banco.exportar` no escribe nada y termina con código 1. Una prueba comprueba que `data/banco.json` es exactamente lo que genera el código.
+Si un caso no pasa el verificador, `banco.exportar` no escribe nada y termina con código 1. Una prueba comprueba que `data/banco.json` es exactamente lo que genera el código, y otra que `web/banco.json` es idéntico.
+
+La app necesita Node 20 o posterior solo para las pruebas; en el navegador no usa dependencias ni compilación.
+
+```bash
+npm test                                         # pruebas del motor (node --test)
+python -m http.server 8171 --directory web       # abrir http://localhost:8171
+```
 
 ## Contrato
 

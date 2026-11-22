@@ -1,0 +1,520 @@
+// Pruebas del motor del alumno contra el banco real. Correr con: npm test (o node --test web/motor.test.js)
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  AJUSTES, CURRICULO, Q, cerrarCaso, comprobacion, comprobarPrueba, comprobarReparacion, crearSesion,
+  derivarError, evaluar, evaluarIntento, formaLogica, formulario, generador, leerNumero, num, perfilNuevo,
+  primerContraejemplo, puntos, reparacion, resumen, siguienteCaso, tacharDigito, valorFinalCorrecto,
+} from "./motor.js";
+
+const BANCO = JSON.parse(readFileSync(new URL("../data/banco.json", import.meta.url), "utf-8"));
+const CASOS = BANCO.casos;
+const CON_ERROR = CASOS.filter((c) => c.tiene_error);
+const CONTROLES = CASOS.filter((c) => !c.tiene_error);
+
+// --- Pruebas «de libro»: lo que escribiría un alumno que hace bien la jugada -------------
+
+function contraejemploTachar(digito) {
+  for (let n = 10; n < 100; n++) {
+    for (let d = n + 1; d < 100; d++) {
+      const r = tacharDigito(n, d, digito);
+      if (r && !new Q(r[0], r[1]).igual(new Q(n, d))) return { otra: [n, d], queda: r };
+    }
+  }
+  throw new Error("sin contraejemplo");
+}
+
+function pruebaDeLibro(caso, veredicto) {
+  const ev = caso.evidencia;
+  switch (ev.tipo) {
+    case "sustitucion": {
+      const { a, b, e } = ev.ecuacion;
+      const par = Q.de(ev.x_ia).mas(e);
+      return { parentesis: num(par), producto: num(par.por(b)), izquierda: num(new Q(a).menos(par.por(b))) };
+    }
+    case "valor_de_prueba": {
+      const d = ev.desigualdad;
+      const r = ev.respuesta_ia;
+      const paso = r.op === ">" ? 1 : -1;
+      const dentro = Q.de(r.limite).mas(paso);
+      const fuera = Q.de(r.limite).menos(paso);
+      const izq = (x) => num(x.por(d.coef).mas(d.b));
+      const p = { x1: num(dentro), izq1: izq(dentro) };
+      if (veredicto === "bien") Object.assign(p, { x2: num(fuera), izq2: izq(fuera) });
+      return p;
+    }
+    case "recalculo_o_extremo":
+      return { con_100: num(ev.cambios.reduce((f, c) => f.por(new Q(100 + c, 100)), new Q(100))) };
+    case "direccion":
+      return { sentido: ev.debe_ser, referencia: String(ev.referencia) };
+    case "simplificacion": {
+      if (ev.metodo_ia === "tachar_digito") {
+        if (veredicto === "error") {
+          const c = contraejemploTachar(ev.digito);
+          return { otra: c.otra.map(String), queda: c.queda.map(String) };
+        }
+        return { otra: ["26", "65"], queda: ["2", "5"] };   // tachar el 6 da bien por casualidad
+      }
+      return { otra: ["6", "8"], queda: ["3", "4"] };
+    }
+    case "condicional": {
+      const sostieneSi = (veredicto === "bien") === caso.verificacion.ia_concluye;
+      if (sostieneSi) return { forma: formaLogica(ev) };
+      const c = primerContraejemplo(ev);
+      return { objeto: c === null ? (ev.dominio === "numeros" ? "1" : "cuadrado") : String(c) };
+    }
+    case "modelo_minimo":
+      return veredicto === "error" ? { modelo: [true, true, false] } : { negacion: "alguno_no" };
+    case "recalculo": {
+      const af = ev.afirmacion;
+      if (af.op === "=") return { valor: num(evaluar(af.izq)) };
+      return { mayor: evaluar(af.izq).cmp(evaluar(af.der)) > 0 ? "izq" : "der" };
+    }
+    default:
+      throw new Error(ev.tipo);
+  }
+}
+
+function intentoCorrecto(caso) {
+  const veredicto = caso.tiene_error ? "error" : "bien";
+  return { veredicto, linea: caso.tiene_error ? caso.linea_error : null, prueba: pruebaDeLibro(caso, veredicto) };
+}
+
+// --- La verdad -------------------------------------------------------------------------------
+
+test("el motor vuelve a derivar si cada caso tiene error, con aritmética exacta", () => {
+  for (const c of CASOS) assert.equal(derivarError(c), c.tiene_error, c.id);
+});
+
+test("el banco trae los 90 casos de la tanda 1, mitad y mitad", () => {
+  assert.equal(CASOS.length, 90);
+  assert.equal(CON_ERROR.length, 45);
+});
+
+// --- Las pruebas del alumno ----------------------------------------------------------------
+
+test("cada caso se resuelve con su formulario: veredicto correcto más prueba de libro", () => {
+  for (const c of CASOS) {
+    const r = evaluarIntento(c, intentoCorrecto(c));
+    assert.ok(r.completo, c.id);
+    assert.ok(r.acierto, `${c.id}: ${JSON.stringify(r)}`);
+  }
+});
+
+test("aceptar un caso con error es «acepto_error», aunque la prueba sea aritmética correcta", () => {
+  for (const c of CON_ERROR) {
+    const r = evaluarIntento(c, { veredicto: "bien", prueba: pruebaDeLibro(c, "bien") });
+    assert.ok(r.completo, c.id);
+    assert.equal(r.acierto, false, c.id);
+    assert.equal(r.forma, "acepto_error", c.id);
+    assert.ok(r.pista, c.id);
+  }
+});
+
+test("marcar otra línea en un caso con error es «otra_linea»", () => {
+  for (const c of CON_ERROR) {
+    for (const linea of [1, 2, 3, 4].filter((l) => l !== c.linea_error)) {
+      const r = evaluarIntento(c, { veredicto: "error", linea, prueba: pruebaDeLibro(c, "error") });
+      assert.equal(r.forma, "otra_linea", `${c.id} línea ${linea}`);
+    }
+  }
+});
+
+test("marcar error en un control es falsa alarma, en cualquier línea", () => {
+  for (const c of CONTROLES) {
+    for (const linea of [1, 2, 3, 4]) {
+      const r = evaluarIntento(c, { veredicto: "error", linea, prueba: pruebaDeLibro(c, "error") });
+      assert.ok(r.completo, c.id);
+      assert.equal(r.forma, "falsa_alarma", c.id);
+      assert.ok(r.pista, c.id);
+    }
+  }
+});
+
+test("una cuenta con un error de uno no pasa como prueba", () => {
+  const numericos = ["sustitucion", "valor_de_prueba", "recalculo_o_extremo", "recalculo"];
+  for (const c of CASOS.filter((x) => numericos.includes(x.evidencia.tipo))) {
+    const bien = intentoCorrecto(c);
+    for (const [campo, valor] of Object.entries(bien.prueba)) {
+      const q = leerNumero(valor);
+      if (!q) continue;
+      const roto = { ...bien, prueba: { ...bien.prueba, [campo]: num(q.mas(1)) } };
+      const r = evaluarIntento(c, roto);
+      if (c.evidencia.tipo === "valor_de_prueba" && campo.startsWith("x")) continue;   // otro x es otra prueba
+      assert.equal(r.pruebaValida, false, `${c.id} campo ${campo}`);
+    }
+  }
+});
+
+test("una prueba incompleta o ilegible no cuenta como intento", () => {
+  for (const c of CASOS) {
+    for (const veredicto of ["bien", "error"]) {
+      assert.equal(evaluarIntento(c, { veredicto, linea: 1, prueba: {} }).completo, false, c.id);
+      const forma = formulario(c, veredicto);
+      const basura = Object.fromEntries(forma.campos.map((f) => [f.id, f.tipo === "fraccion" ? ["a", "b"] : "abc"]));
+      assert.equal(evaluarIntento(c, { veredicto, linea: 1, prueba: basura }).completo, false, c.id);
+    }
+  }
+});
+
+test("el formulario no delata la verdad: misma forma en errores y controles de un tipo", () => {
+  const firmas = new Map();
+  for (const c of CASOS) {
+    for (const veredicto of ["bien", "error"]) {
+      const f = formulario(c, veredicto);
+      // Lo único que puede cambiar la forma, además del tipo y el veredicto, es algo que ya está en
+      // pantalla: lo que concluyó la IA y el dominio en «si..., entonces...», y si en complacencia
+      // se compara o se calcula. Los dos subtipos traen errores y controles.
+      let extra = "";
+      if (c.evidencia.tipo === "condicional") {
+        extra = `|${(veredicto === "bien") === c.verificacion.ia_concluye}|${c.evidencia.dominio}`;
+      }
+      if (c.evidencia.tipo === "recalculo") extra = `|${c.evidencia.afirmacion.op === "="}`;
+      const clave = `${c.tipo}|${veredicto}${extra}`;
+      const firma = f.campos.map((x) => `${x.id}:${x.tipo}:${x.requerido !== false}`).join(",");
+      if (!firmas.has(clave)) firmas.set(clave, new Map());
+      firmas.get(clave).set(firma, [...(firmas.get(clave).get(firma) ?? []), c.tiene_error]);
+    }
+  }
+  for (const [clave, porFirma] of firmas) {
+    assert.equal(porFirma.size, 1, `${clave}: ${[...porFirma.keys()]}`);
+    const verdades = new Set([...porFirma.values()][0]);
+    if (!clave.startsWith("afirmar_consecuente")) assert.equal(verdades.size, 2, `${clave} no mezcla errores y controles`);
+  }
+});
+
+test("antes de revelar, ningún mensaje trae valores calculados", () => {
+  for (const c of CASOS) {
+    for (const veredicto of ["bien", "error"]) {
+      const r = evaluarIntento(c, { veredicto, linea: c.linea_error ?? 2, prueba: pruebaDeLibro(c, veredicto) });
+      assert.doesNotMatch(r.mensaje, /\d/, c.id);
+    }
+  }
+});
+
+// --- Confirmar no se logra copiando números de la pantalla ------------------------------------
+
+function numerosVisibles(c) {
+  const texto = [c.enunciado, ...c.lineas].join(" ").replace(/[−–]/g, "-");
+  const crudos = texto.match(/-?\$?\d[\d,]*(?:\.\d+)?(?:\/\d+)?/g) ?? [];
+  const lista = new Map();
+  for (const s of crudos) {
+    const q = leerNumero(s.replace(/,$/, ""));
+    if (!q) continue;
+    lista.set(`${q.n}/${q.d}`, num(q));   // tal como aparece, con su signo
+  }
+  return [...lista.values()];
+}
+
+function* combinaciones(listas) {
+  if (!listas.length) { yield []; return; }
+  const [primera, ...resto] = listas;
+  for (const x of primera) for (const r of combinaciones(resto)) yield [x, ...r];
+}
+
+// Esquemas cuya prueba de confirmación tiene un valor fijo por caso: ahí se puede intentar copiar.
+// En «valor de prueba» el alumno elige sus números y el motor comprueba la cuenta de cada uno, así
+// que no hay valor fijo que copiar (probar con x = 0 es elegir un número fácil, no copiar).
+const CONFIRMACIONES_FUERTES = ["sustitucion", "recalculo_o_extremo"];
+
+// En un control, la respuesta correcta ya está en pantalla. Confirmarla no debe lograrse copiando:
+// la prueba pide al menos una cantidad que no aparece. (En los casos con error, el alumno elige sus
+// propios números o calcula algo que la IA no escribió.)
+test("en los esquemas fuertes, confirmar un control con números de la pantalla no pasa", () => {
+  for (const c of CONTROLES.filter((x) => CONFIRMACIONES_FUERTES.includes(x.evidencia.tipo))) {
+    const veredicto = "bien";
+    const campos = formulario(c, veredicto).campos.filter((f) => f.requerido !== false);
+    const visibles = numerosVisibles(c);
+    for (const combo of combinaciones(campos.map(() => visibles))) {
+      const prueba = Object.fromEntries(campos.map((f, i) => [f.id, combo[i]]));
+      const r = evaluarIntento(c, { veredicto, linea: c.linea_error, prueba });
+      assert.equal(r.acierto, false, `${c.id} se confirma copiando: ${JSON.stringify(prueba)}`);
+    }
+  }
+});
+
+// --- Puntos ----------------------------------------------------------------------------------
+
+test("en el nivel 1 los puntos no dependen de la confianza", () => {
+  for (const conf of [1, 2, 3]) {
+    assert.equal(puntos(1, conf, true), 1);
+    assert.equal(puntos(1, conf, false), 0);
+  }
+});
+
+test("desde el nivel 2 la tabla de certeza premia decir la confianza real", () => {
+  const mejor = (p) => [1, 2, 3].reduce((b, c) => {
+    const e = p * puntos(2, c, true) + (1 - p) * puntos(2, c, false);
+    return e > b.e ? { c, e } : b;
+  }, { c: 0, e: -Infinity }).c;
+  assert.equal(mejor(0.5), 1);
+  assert.equal(mejor(0.6), 1);
+  assert.equal(mejor(0.75), 2);
+  assert.equal(mejor(0.9), 3);
+});
+
+// --- Reparación y revelado ------------------------------------------------------------------
+
+test("cada caso con error trae su reparación y el resultado correcto se reconoce", () => {
+  for (const c of CON_ERROR) {
+    const rep = reparacion(c, generador(1));
+    assert.equal(rep.opciones.filter((o) => o.correcta).length, 1, c.id);
+    assert.ok(rep.opciones.some((o) => o.texto === c.linea_corregida), c.id);
+    const correcto = valorFinalCorrecto(c);
+    let final = null;
+    if (rep.final?.tipo === "numero") final = num(correcto);
+    if (rep.final?.tipo === "desigualdad") final = { op: correcto.op, limite: num(correcto.limite) };
+    const r = comprobarReparacion(c, c.linea_corregida, final);
+    assert.ok(r.completa && r.lineaOk, c.id);
+    if (rep.final) {
+      assert.equal(r.finalOk, true, c.id);
+      const malo = rep.final.tipo === "numero" ? num(correcto.mas(1)) : { op: correcto.op, limite: num(correcto.limite.mas(1)) };
+      assert.equal(comprobarReparacion(c, c.linea_corregida, malo).finalOk, false, c.id);
+    }
+  }
+});
+
+test("el resultado final de la reparación coincide con la respuesta correcta del banco", () => {
+  for (const c of CON_ERROR.filter((x) => ["sustitucion", "recalculo_o_extremo", "direccion"].includes(x.evidencia.tipo))) {
+    const valor = leerNumero(c.respuesta_correcta.replace(/^x = /, "").split(" ")[0]);
+    assert.ok(valor && valor.igual(valorFinalCorrecto(c)), c.id);
+  }
+});
+
+test("cada caso tiene una comprobación escrita para el revelado", () => {
+  for (const c of CASOS) {
+    const t = comprobacion(c);
+    assert.ok(t.length > 20, c.id);
+    assert.doesNotMatch(t, /undefined|NaN|null/, c.id);
+  }
+});
+
+// --- Selector y sesiones ----------------------------------------------------------------------
+
+function jugarSesion(perfil, { semilla, ahora, habilidad, rng }) {
+  const sesion = crearSesion(BANCO, perfil, { semilla, ahora });
+  const vistos = [];
+  for (let paso = siguienteCaso(sesion); paso; paso = siguienteCaso(sesion)) {
+    const c = paso.caso;
+    const acierta = rng() < habilidad;
+    let intento;
+    if (acierta) intento = intentoCorrecto(c);
+    else if (c.tiene_error && paso.nivel >= 2 && rng() < 0.5) intento = { veredicto: "bien", prueba: pruebaDeLibro(c, "bien") };
+    else if (c.tiene_error) intento = { veredicto: "error", linea: (c.linea_error % 4) + 1, prueba: pruebaDeLibro(c, "error") };
+    else intento = { veredicto: "error", linea: 2, prueba: pruebaDeLibro(c, "error") };
+    const evaluado = evaluarIntento(c, intento);
+    const registro = cerrarCaso(sesion, { confianza: 1 + Math.floor(rng() * 3), intentos: [evaluado] });
+    vistos.push({ paso, registro });
+  }
+  return { perfil: sesion.perfil, vistos, sesion };
+}
+
+function simular(alumnos, sesiones) {
+  const todo = [];
+  for (let a = 0; a < alumnos; a++) {
+    const rng = generador(1000 + a);
+    let perfil = perfilNuevo();
+    let ahora = Date.UTC(2026, 10, 25);
+    const habilidad = 0.3 + 0.6 * rng();
+    for (let s = 0; s < sesiones; s++) {
+      const r = jugarSesion(perfil, { semilla: a * 100 + s, ahora, habilidad, rng });
+      perfil = r.perfil;
+      todo.push(...r.vistos.map((v) => ({ ...v, alumno: a, sesion: s })));
+      ahora += 24 * 3600e3;
+    }
+  }
+  return todo;
+}
+
+const SIMULACION = simular(60, 12);
+
+test("el nivel 1 solo muestra casos con error, y cada tipo nuevo empieza con un ejemplo correcto", () => {
+  for (const { paso } of SIMULACION) {
+    if (paso.nivel === 1) assert.equal(paso.caso.tiene_error, true, paso.caso.id);
+    for (const p of paso.previos.filter((x) => x.clase === "ejemplo_resuelto")) assert.equal(p.caso.tiene_error, false);
+  }
+});
+
+test("la verdad sorteada nunca se voltea porque se acaben los casos", () => {
+  for (const { paso } of SIMULACION) assert.equal(paso.caso.tiene_error, paso.verdadSorteada, paso.caso.id);
+});
+
+test("desde el nivel 2, más o menos la mitad de los casos traen error, en cada tipo", () => {
+  const porTipo = {};
+  for (const { paso } of SIMULACION.filter((x) => x.paso.nivel >= 2 && !x.paso.repaso)) {
+    porTipo[paso.caso.tipo] ??= { n: 0, error: 0 };
+    porTipo[paso.caso.tipo].n += 1;
+    porTipo[paso.caso.tipo].error += paso.caso.tiene_error ? 1 : 0;
+  }
+  const total = Object.values(porTipo).reduce((s, x) => s + x.n, 0);
+  assert.ok(total > 500, `pocos casos de nivel 2: ${total}`);
+  for (const [tipo, x] of Object.entries(porTipo)) {
+    if (x.n < 60) continue;
+    const p = x.error / x.n;
+    assert.ok(Math.abs(p - AJUSTES.PREVALENCIA) < 0.12, `${tipo}: ${x.error}/${x.n}`);
+  }
+});
+
+test("después de un fallo, el caso siguiente es del mismo tipo", () => {
+  for (let i = 1; i < SIMULACION.length; i++) {
+    const antes = SIMULACION[i - 1];
+    const ahora = SIMULACION[i];
+    if (antes.alumno !== ahora.alumno || antes.sesion !== ahora.sesion || antes.registro.acierto) continue;
+    assert.equal(ahora.paso.caso.tipo, antes.paso.caso.tipo);
+  }
+});
+
+test("un caso no se repite mientras queden casos sin ver del mismo tipo, verdad y nivel", () => {
+  const porAlumno = new Map();
+  for (const { alumno, paso } of SIMULACION) {
+    const vistos = porAlumno.get(alumno) ?? new Set();
+    if (paso.repetido) {
+      const quedan = CASOS.filter((c) => c.tipo === paso.caso.tipo && c.tiene_error === paso.caso.tiene_error
+        && c.niveles.includes(paso.nivel) && !c.id.includes("-demo-") && !vistos.has(c.id));
+      assert.equal(quedan.length, 0, `${paso.caso.id} repetido con ${quedan.length} sin ver`);
+    } else {
+      assert.ok(!vistos.has(paso.caso.id), `${paso.caso.id} se repitió sin marcarse`);
+    }
+    vistos.add(paso.caso.id);
+    for (const p of paso.previos.filter((x) => x.clase === "ejemplo_resuelto")) vistos.add(p.caso.id);
+    porAlumno.set(alumno, vistos);
+  }
+});
+
+test("dos aciertos seguidos sin pista suben de nivel el tipo; con pista no", () => {
+  const sesion = crearSesion(BANCO, perfilNuevo(), { semilla: 3 });
+  sesion.total = 10;
+  const resolver = (pistaPedida = false) => {
+    const paso = siguienteCaso(sesion);
+    const reg = cerrarCaso(sesion, { confianza: 2, pistaPedida, intentos: [evaluarIntento(paso.caso, intentoCorrecto(paso.caso))] });
+    return { paso, reg };
+  };
+  const a = resolver();
+  assert.equal(a.paso.caso.tipo, CURRICULO[0]);
+  assert.equal(a.paso.nivel, 1);
+  const b = resolver();
+  assert.equal(b.paso.caso.tipo, CURRICULO[1]);            // dos tipos en aprendizaje a la vez
+  const c = resolver();
+  assert.equal(c.paso.caso.tipo, CURRICULO[0]);
+  assert.equal(c.reg.cambio_nivel, 1);
+  assert.equal(sesion.perfil.tipos[CURRICULO[0]].nivel, 2);
+  assert.equal(sesion.perfil.tipos[CURRICULO[1]].nivel, 1);
+  const d = resolver(true);                                  // acierto con pista: no cuenta para subir
+  assert.equal(d.paso.caso.tipo, CURRICULO[2]);
+  const e = resolver();
+  assert.equal(e.paso.caso.tipo, CURRICULO[1]);
+  assert.equal(sesion.perfil.tipos[CURRICULO[1]].nivel, 2);
+});
+
+test("dos fallos seguidos en un tipo bajan su nivel", () => {
+  const perfil = perfilNuevo();
+  for (const t of CURRICULO) perfil.tipos[t] = { nivel: 2, racha_aciertos: 0, racha_fallos: 0 };
+  const s = crearSesion(BANCO, perfil, { semilla: 4 });
+  const fallo = (caso) => evaluarIntento(caso, caso.tiene_error
+    ? { veredicto: "bien", prueba: pruebaDeLibro(caso, "bien") }
+    : { veredicto: "error", linea: 1, prueba: pruebaDeLibro(caso, "error") });
+  const p1 = siguienteCaso(s);
+  assert.equal(cerrarCaso(s, { confianza: 1, intentos: [fallo(p1.caso)] }).cambio_nivel, 0);
+  const p2 = siguienteCaso(s);
+  assert.equal(p2.caso.tipo, p1.caso.tipo);
+  assert.equal(cerrarCaso(s, { confianza: 1, intentos: [fallo(p2.caso)] }).cambio_nivel, -1);
+  assert.equal(s.perfil.tipos[p1.caso.tipo].nivel, 1);
+  const p3 = siguienteCaso(s);
+  assert.equal(p3.caso.tipo, p1.caso.tipo);
+  assert.equal(p3.nivel, 1);
+  assert.equal(p3.caso.tiene_error, true);
+});
+
+test("un error aceptado con confianza alta vuelve días después, con otros números", () => {
+  const perfil = perfilNuevo();
+  for (const t of CURRICULO) perfil.tipos[t] = { nivel: 2, racha_aciertos: 0, racha_fallos: 0 };
+  const lunes = Date.UTC(2026, 10, 23, 9);
+  const s1 = crearSesion(BANCO, perfil, { semilla: 11, ahora: lunes });
+  let paso = siguienteCaso(s1);
+  while (!paso.caso.tiene_error) {
+    cerrarCaso(s1, { confianza: 2, intentos: [evaluarIntento(paso.caso, intentoCorrecto(paso.caso))] });
+    paso = siguienteCaso(s1);
+  }
+  const tipo = paso.caso.tipo;
+  const visto = paso.caso.id;
+  cerrarCaso(s1, { confianza: 3, intentos: [evaluarIntento(paso.caso, { veredicto: "bien", prueba: pruebaDeLibro(paso.caso, "bien") })] });
+  assert.ok(s1.perfil.repasos.some((r) => r.tipo === tipo));
+  const pronto = crearSesion(BANCO, s1.perfil, { semilla: 12, ahora: lunes + 2 * 3600e3 });
+  assert.equal(siguienteCaso(pronto).repaso, false);
+  const despues = crearSesion(BANCO, s1.perfil, { semilla: 12, ahora: lunes + 2 * 24 * 3600e3 });
+  const r = siguienteCaso(despues);
+  assert.equal(r.repaso, true);
+  assert.equal(r.caso.tipo, tipo);
+  assert.equal(r.caso.tiene_error, true);
+  assert.notEqual(r.caso.id, visto);
+});
+
+test("el modo demo muestra los dos casos del pitch, en orden y en nivel 2", () => {
+  const s = crearSesion(BANCO, perfilNuevo(), { demo: true });
+  const vistos = [];
+  for (let p = siguienteCaso(s); p; p = siguienteCaso(s)) {
+    assert.equal(p.nivel, 2);
+    vistos.push(p.caso.id);
+    cerrarCaso(s, { confianza: 2, intentos: [evaluarIntento(p.caso, intentoCorrecto(p.caso))] });
+  }
+  assert.deepEqual(vistos, BANCO.demo);
+});
+
+test("una cola fija juega esos casos en orden, sin tocar el perfil; un control nunca va en el nivel 1", () => {
+  const perfil = perfilNuevo();
+  const ids = [CON_ERROR[0].id, CONTROLES[0].id, "no-existe"];
+  const s = crearSesion(BANCO, perfil, { cola: ids, nivelCola: 1 });
+  assert.equal(s.total, 2);
+  const p1 = siguienteCaso(s);
+  assert.equal(p1.caso.id, ids[0]);
+  assert.equal(p1.nivel, 1);
+  cerrarCaso(s, { confianza: 2, intentos: [evaluarIntento(p1.caso, intentoCorrecto(p1.caso))] });
+  const p2 = siguienteCaso(s);
+  assert.equal(p2.caso.id, ids[1]);
+  assert.equal(p2.nivel, 2);
+  cerrarCaso(s, { confianza: 2, intentos: [evaluarIntento(p2.caso, intentoCorrecto(p2.caso))] });
+  assert.equal(siguienteCaso(s), null);
+  assert.deepEqual(s.perfil.tipos, {});
+  assert.equal(s.perfil.sesiones, 0);
+});
+
+test("ningún caso del pitch aparece fuera del modo demo", () => {
+  assert.ok(!SIMULACION.some(({ paso }) => paso.caso.id.includes("-demo-")));
+});
+
+test("el resumen cuenta aciertos, falsas alarmas, errores aceptados y la confianza", () => {
+  const regs = [
+    { tipo: "porcentajes_sucesivos", id: CON_ERROR.find((c) => c.tipo === "porcentajes_sucesivos").id, tiene_error: true, acierto: false, forma: "acepto_error", confianza: 3, puntos: -6, cambio_nivel: 0 },
+    { tipo: "signo_distribuir", id: "x", tiene_error: false, acierto: true, forma: null, confianza: 3, puntos: 3, cambio_nivel: 0 },
+    { tipo: "signo_distribuir", id: "y", tiene_error: false, acierto: false, forma: "falsa_alarma", confianza: 1, puntos: 0, cambio_nivel: 0 },
+  ];
+  const r = resumen(regs, BANCO);
+  assert.equal(r.aciertos, 1);
+  assert.equal(r.errores_aceptados, 1);
+  assert.equal(r.falsas_alarmas, 1);
+  assert.equal(r.controles_confirmados, 1);
+  assert.equal(r.puntos, -3);
+  assert.deepEqual(r.por_confianza[3], { dijo: 2, acerto: 1 });
+  assert.equal(r.trampa.tipo, "porcentajes_sucesivos");
+  assert.equal(r.trampa.jugada, "caso_extremo");
+  assert.match(r.frases_confianza[0], /muy seguro.*1 de 2/);
+});
+
+// --- Lectura de números -------------------------------------------------------------------------
+
+test("lee los números como los escribe un alumno", () => {
+  const casos = [["−3", "-3/1"], ["-3", "-3/1"], ["3/4", "3/4"], ["0.45", "9/20"], ["$1,980", "1980/1"],
+    ["1,5", "3/2"], ["12.", "12/1"], [" 7 ", "7/1"], ["$960", "960/1"], ["-0.5", "-1/2"]];
+  for (const [entrada, esperado] of casos) {
+    const q = leerNumero(entrada);
+    assert.equal(`${q.n}/${q.d}`, esperado, entrada);
+  }
+  for (const malo of ["", "abc", "1/0", "--3", "1.2.3", "x = 4"]) assert.equal(leerNumero(malo), null, malo);
+});
+
+test("comprobarPrueba devuelve qué campos faltan", () => {
+  const c = CON_ERROR.find((x) => x.evidencia.tipo === "sustitucion");
+  const r = comprobarPrueba(c, "error", { parentesis: "16" });
+  assert.deepEqual(r.faltan, ["producto", "izquierda"]);
+});

@@ -1,0 +1,14 @@
+{
+  "name": "aithena",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Entrena a alumnos de secundaria y bachillerato a revisar respuestas de IA en matemáticas y lógica.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test web/motor.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -20,6 +20,7 @@ from .verificar import verificar_banco
 RAIZ = Path(__file__).resolve().parent.parent
 A_MANO = Path(__file__).resolve().parent / "a_mano"
 SALIDA = RAIZ / "data" / "banco.json"
+SALIDA_WEB = RAIZ / "web" / "banco.json"   # copia idéntica que carga la página publicada
 SEMILLA = 2026
 POR_TIPO = 8          # casos con error por tipo generado; los controles son los mismos
 INTENTOS = 200        # para no repetir un enunciado dentro de un tipo
@@ -133,12 +134,13 @@ def main(argv: list[str]) -> int:
         for p in problemas:
             print(" -", p)
         return 1
-    SALIDA.parent.mkdir(parents=True, exist_ok=True)
     texto = json.dumps(a_json(casos, semilla), ensure_ascii=False, indent=2) + "\n"
-    SALIDA.write_bytes(texto.encode("utf-8"))
+    for salida in (SALIDA, SALIDA_WEB):
+        salida.parent.mkdir(parents=True, exist_ok=True)
+        salida.write_bytes(texto.encode("utf-8"))
     errores = sum(c.tiene_error for c in casos)
     print(f"Banco verificado: {len(casos)} casos ({errores} con error, {len(casos) - errores} controles)"
-          f" -> {SALIDA.relative_to(RAIZ)}")
+          f" -> {SALIDA.relative_to(RAIZ)} y {SALIDA_WEB.relative_to(RAIZ)}")
     return 0
 
 
