@@ -72,6 +72,8 @@ body {
 }
 
 .marca { font-weight: 700; letter-spacing: 0.01em; }
+/* En las sans del sistema la I mayuscula y la l son el mismo palo y «AIthena» se lee «Althena». */
+.marca-i { font-family: Georgia, "Times New Roman", serif; }
 .barra-estado { color: var(--tinta-suave); font-size: 14px; text-align: right; }
 
 main {
