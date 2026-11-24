@@ -277,6 +277,9 @@ const PANTALLAS = {
     return `
       <h1>Revisa a la IA antes de creerle</h1>
       <p>Las IA responden con mucha seguridad, también cuando se equivocan. Aquí entrenas a decidir cuándo creerle, a encontrar dónde falla y a comprobarlo tú.</p>
+      <div class="acciones">
+        <button type="button" class="boton" data-accion="demo">Ver la demo (2 casos)</button>
+      </div>
       <div class="tarjeta">
         <ul class="lista-plana">
           <li>Verás respuestas de una IA a problemas de matemáticas y lógica. Unas están bien y otras tienen un error en una línea.</li>
@@ -291,7 +294,6 @@ const PANTALLAS = {
           <input id="lista" type="text" inputmode="numeric" autocomplete="off"></div>
         <div class="acciones">
           <button type="button" class="boton principal" data-accion="empezar">Empezar</button>
-          <button type="button" class="boton" data-accion="demo">Ver la demo (2 casos)</button>
           <button type="button" class="boton texto" data-accion="ver-patrones">Ver mis patrones</button>
         </div>
         <p class="sub">Sin cuenta ni contraseña. Tu avance se guarda solo en este dispositivo.</p>
