@@ -91,7 +91,7 @@ Por qué así:
 - Las lecciones, las advertencias y las autoevaluaciones no los redujeron.
 - Darse cuenta de un sesgo propio no predice cometerlo menos.
 
-Por eso nada sale de cuestionarios. Con menos datos que el mínimo, la app dice que todavía no hay datos, y nunca nombra un patrón por uno o dos tropiezos. La demo y el enlace directo no cuentan.
+Por eso nada sale de cuestionarios. Con menos datos que el mínimo, la app dice que todavía no hay datos, y nunca nombra un patrón por un solo tropiezo: cada uno pide al menos dos, y casi todos más (la tabla de arriba). La demo y el enlace directo no cuentan.
 
 Los mínimos son una propuesta de diseño, no un umbral probado. Una función pura los calcula (`patrones` en `web/motor.js`), con 8 pruebas en Node.
 
