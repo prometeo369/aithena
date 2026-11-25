@@ -4,7 +4,7 @@
 
 AIthena muestra a alumnos de secundaria y bachillerato respuestas de una IA a problemas de matemáticas, de lógica y a preguntas sobre textos cortos. Unas son correctas y otras traen un error plantado en una línea. El alumno decide si le cree, apuesta qué tan seguro está, señala dónde empieza el error, lo prueba con una jugada de verificación y lo repara por escrito. El docente ve en qué confía de más su grupo.
 
-- **App:** https://aithena-mx.netlify.app (sin cuenta; «Ver la demo» juega tres casos en dos minutos).
+- **App:** https://aithena-mx.netlify.app (sin cuenta; «Ver la demo» juega tres casos: dos de matemáticas y uno de lectura).
 - **Tablero del docente:** en la app, «Soy docente: ver el tablero del grupo».
 - **Proyectar un caso en clase:** el tablero da el enlace de cada trampa, con letra grande.
 
@@ -29,7 +29,7 @@ Con casi 1,000 bachilleres, los que practicaron con GPT-4 sin guía sacaron 17 %
 | Frente | Cómo lo hace AIthena | En el código |
 |---|---|---|
 | **A. Diagnóstico real**, para un docente con 45 alumnos | Lo que el alumno deja pasar dice qué no domina, y su confianza dice si lo sabe. El tablero ubica a cada alumno en uno de cuatro grupos y muestra las tres trampas que más pasaron, cada una con un enlace para proyectarla. | `diagnosticar` y `diagnosticarGrupo` en `web/motor.js` |
-| **B. IA que enseña a pensar:** pistas en vez de respuestas, y evaluación del razonamiento | Si el alumno falla, recibe una jugada de verificación, nunca la línea ni la respuesta. Ningún veredicto cuenta sin una prueba que el código comprueba. Claude lee la explicación libre y la califica de 0 a 2 contra la verdad que calculó el código. | `siguientePaso` y `pedirRazonamiento` en `web/motor.js`; `servidor/calificar.mjs` |
+| **B. IA que enseña a pensar:** pistas en vez de respuestas, y evaluación del razonamiento | Si el alumno falla, recibe una jugada de verificación, nunca la línea ni la respuesta. Ningún veredicto cuenta sin una prueba que el código comprueba. Con la clave puesta en el servidor, Claude lee la explicación libre y la califica de 0 a 2 contra la verdad que calculó el código; hoy el código está listo y la clave no. | `siguientePaso` y `pedirRazonamiento` en `web/motor.js`; `servidor/calificar.mjs` |
 | **C. Lectura profunda** | Módulo de lectura. La IA responde sobre un texto corto y a veces estira lo que dice («algunos» se vuelve «todos») o le cambia el dueño a una idea (la propuesta de unos vecinos se vuelve la postura de la autora). El alumno lee antes de ver a la IA, toca la oración que lo decide y repara la línea por escrito. | Tipos `alcance_cuantificador` y `atribucion_postura` |
 
 ## Qué entrena: discernir, no sospechar
@@ -77,7 +77,7 @@ La app es una página estática en `web/`, sin cuenta ni contraseña. El alumno 
 5. **Si falla:** recibe una pista y un segundo intento. Desde el nivel 2, quien marcó error y falló recibe la misma pista neutral, sea que el error estuviera en otra línea o que no hubiera error. Los puntos salen solo del primer intento.
 6. **Si había error, lo repara:**
    - en matemáticas, elige la línea corregida y escribe el resultado;
-   - en lectura, arma la línea corregida con dos piezas de tres opciones cada una (una viene del texto, otra repite el error y otra se pasa al extremo contrario).
+   - en lectura, arma la línea corregida con dos piezas de tres opciones cada una. Las tres opciones de cada hueco tienen largo parecido, todas las combinaciones son gramaticales, y ninguna combinación rearma la línea marcada en rojo. El verificador comprueba las tres cosas.
 7. **El revelado:**
    - la respuesta de la IA tachada junto a la solución correcta;
    - en lectura, el texto con las oraciones que lo deciden marcadas;
@@ -91,9 +91,11 @@ La app es una página estática en `web/`, sin cuenta ni contraseña. El alumno 
    - los tropiezos y la trampa que más lo engañó;
    - «tus argumentos de hoy», con un botón para copiarlos y entregarlos;
    - «tus patrones».
-   Lo que falló con confianza alta vuelve 20 horas o más después, con otros números y con la misma verdad.
+   Lo que falló con confianza alta vuelve en una sesión de 20 horas o más después, con otro caso del mismo tipo y la misma verdad. Hay dos excepciones:
+   - un fallo porque la prueba no cuadró no se repasa;
+   - una falsa alarma cuyo tipo bajó al nivel 1 espera a que vuelva a subir, porque el nivel 1 no tiene respuestas correctas.
 
-**El nivel se lleva por tipo.** Un tipo sube con dos aciertos seguidos sin pista y baja con dos fallos seguidos. Hay como máximo dos tipos en el nivel 1 a la vez, y después de un caso del nivel 1 toca uno de un tipo que ya está en el nivel 2. Por eso, quien acierta todo ve una respuesta correcta ya en su primera ronda. Que dos aciertos basten para subir es una hipótesis que un piloto debe probar.
+**El nivel se lleva por tipo.** Un tipo sube con dos aciertos seguidos sin pista y baja con dos fallos seguidos. Hay como máximo dos tipos en el nivel 1 a la vez, y después de un caso del nivel 1 toca uno de un tipo que ya está en el nivel 2. Por eso, quien acierta todo llega al nivel 2 en el cuarto caso de su primera ronda, donde ya pueden aparecer respuestas correctas (más o menos la mitad). Que dos aciertos basten para subir es una hipótesis que un piloto debe probar.
 
 **La verdad se sortea antes de elegir el caso** y nunca se voltea porque se acabaron los casos. Una simulación con 180 alumnos y 12 sesiones lo comprueba en las pruebas.
 
@@ -123,7 +125,7 @@ Los mínimos son una propuesta de diseño, no un umbral probado. Una recarga a m
   Nadie se clasifica con menos de 4 casos. «Desconfiado» pide 6 respuestas correctas repartidas en 3 sesiones.
 - **Las tres trampas que más pasaron** en el grupo, cada una con el caso que más se falló y un botón para proyectarlo.
 - **Alumno por alumno**, primero los que más necesitan atención: casos resueltos con prueba, calibración, detección y puntos ciegos.
-- **Modo proyector:** `?caso=CÓDIGO&nivel=2&proyector=1` abre ese caso con letra grande. El código es opaco: no delata si la respuesta tiene error, y el enlace se puede recargar.
+- **Modo proyector:** `?caso=CÓDIGO&nivel=2&proyector=1` abre ese caso directo, sin la pantalla de la jugada que diría qué trampa viene, y con letra grande. El código es opaco: no delata si la respuesta tiene error, y el enlace se puede recargar. Al volver al inicio, la app regresa a la letra normal.
 - **Hoja para imprimir**, para un salón sin teléfonos: tres casos para resolver en el cuaderno, con casillas para el veredicto y la confianza y renglones para la prueba. La clave va en otra página, con la sugerencia de cerrar con un caso parecido resuelto en el cuaderno, cada quien por su cuenta.
 
 **Lo que es simulado, dicho tal cual:** sin un servidor compartido, cada teléfono guarda sus propios datos. Por eso el tablero muestra un grupo de ejemplo de 44 alumnos simulados con el selector real de la app, más los alumnos guardados en ese dispositivo.
@@ -155,7 +157,8 @@ Ese comentario nunca cambia puntos, nivel ni diagnóstico, que salen del formula
   - que en los controles todas las líneas son verdaderas;
   - que el texto que lee el alumno dice lo calculado;
   - que la línea corregida es exactamente la de la solución correcta;
-  - que en lectura las piezas correctas arman la línea corregida;
+  - que en lectura las piezas correctas arman la línea corregida, que sus largos no las delatan y que ninguna combinación copia la línea marcada;
+  - en lectura, de las cuatro líneas de la IA, se comprueba la verdad de las que afirman algo (el alcance o de quién es la idea); de las líneas de contexto solo se comprueba que citen el texto, y su resumen lo revisará una persona;
   - que ninguna pista menciona un número de línea, una oración, la respuesta correcta o su valor.
 - **Las pruebas estropean casos a propósito**, y el verificador tiene que atraparlos:
   - línea de error mal declarada;
@@ -166,7 +169,13 @@ Ese comentario nunca cambia puntos, nivel ni diagnóstico, que salen del formula
   - postura del autor volteada;
   - piezas que no arman la línea;
   - pista que delata.
-- **Sin pistas de superficie en lectura:** cada combinación de afirmación y polaridad («sí, todos», «no, la mayoría», «sí, es un hecho»…) aparece con error y sin error. Una prueba lo fija.
+- **Pistas de superficie en lectura, cuidadas:**
+  - cada combinación de afirmación y polaridad («sí, todos», «no, la mayoría», «sí, es un hecho»…) aparece con error y sin error, y una prueba lo fija;
+  - el error empieza en la línea 2, 3 o 4 según el caso;
+  - «Sin embargo» aparece también en controles;
+  - cada tipo tiene un ejemplo resuelto propio, así que el primer control no se gasta como ejemplo.
+
+  Lo que queda está en «Estado».
 
 ## La escritura: qué comprueba el código y qué no
 
@@ -179,16 +188,18 @@ Ese comentario nunca cambia puntos, nivel ni diagnóstico, que salen del formula
 
 | Pieza | Estado |
 |---|---|
-| Banco: 10 tipos, 112 casos (56 con error y 56 controles), de ellos 18 de lectura (8 de alcance y 10 de voces, dos de ellos para la demo) | Hecho; pasa el verificador |
-| Pruebas: 221 de Python (banco y verificador) y 66 de Node (motor, flujo simulado, calificación con Claude simulada) | En verde |
+| Banco: 10 tipos, 114 casos (56 con error, 56 controles y 2 ejemplos resueltos), de ellos 20 de lectura (9 de alcance y 11 de voces, contando los dos de la demo y los dos ejemplos) | Hecho; pasa el verificador |
+| Pruebas: 223 de Python (banco y verificador) y 72 de Node (motor, flujo simulado, calificación con Claude simulada) | En verde |
 | Flujo del alumno con lectura, argumento escrito, reparación por piezas y patrones | Hecho. Recorrido en un navegador real a 390 px con un guion que pulsa los botones de la página (ver «Cómo se probó»). Falta probarlo en un teléfono real y con alumnos. |
 | Tablero del docente con grupo simulado y modo proyector | Hecho; el grupo es simulado y se dice |
-| Calificación de la explicación con Claude | Código y pruebas con respuesta simulada hechos. **No probado contra la API:** falta instalar el paquete y poner la clave en el servidor. |
+| Calificación de la explicación con Claude | Código y pruebas con respuesta simulada hechos, incluido un intento de cerrar la etiqueta que delimita el texto del alumno. **No está activa ni probada contra la API:** falta desplegar la función con su paquete y poner la clave en el servidor. |
 | Prueba con alumnos reales | **Por hacer.** Ningún nivel de AIthena está probado con alumnos de 15 años. |
 | Revisión por dos personas de la redacción, las pistas y los textos de lectura | Por hacer |
 | Datos compartidos entre teléfonos (un servidor para el tablero) | Por hacer |
 | Hoja imprimible para clases sin teléfonos | Hecho: desde el tablero, tres casos (el error de la trampa principal, uno de lectura y una respuesta correcta) y la clave en otra página |
 | Tandas 2 y 3: releer la pregunta, unidades, causa y coincidencia, condiciones de un reglamento | Por hacer |
+
+**En lectura todavía:** en 5 de los 6 casos sobre la postura de quien escribe, el texto nombra a «la autora» o «el autor» con el mismo verbo de la opción («cuestiona», «apoya», «coincide»). Eso vuelve explícito lo que en un texto real va implícito, y la versión siguiente lo reescribe como notas escolares de verdad. Además, son 20 casos: en pocas rondas se repiten.
 
 **Pistas de superficie que todavía quedan en matemáticas y lógica** (las encontró una auditoría externa con Gemini el 24-nov; se corrigen con más casos):
 - En 7 de los 8 tipos de matemáticas y lógica, el error está siempre en la misma línea del tipo.
@@ -213,14 +224,27 @@ Las cuatro se endurecen pidiendo un paso intermedio que no esté en pantalla.
 
 ## Cómo se probó
 
-- **Pruebas automáticas:** `python -m pytest` (221) y `npm test` (66), en verde el 24-nov-2026.
-- **Navegador real (Chromium), a 390 px de ancho**, con un guion que pulsa los botones de la página tal como lo haría un alumno. Con la versión final, el 24-nov:
-  - 40 casos en 10 rondas, 31 de matemáticas y lógica y 9 de lectura, intercalados. Fueron 21 en el nivel 1, 17 en el nivel 2 y 2 en el nivel 3, con 8 controles. Seis rondas fueron sin fallar y cuatro aceptando errores y marcando falsas alarmas. Sin errores en la consola, y 10 sesiones contadas, ni una de más.
-  - Antes, en la misma noche: 20 casos de lectura en 5 rondas, hasta el nivel 3. También el argumento vacío, copiado, corto y propio; la falsa alarma con su segundo intento; la demo de tres casos; el tablero; el enlace de proyector (con recarga y con un código que no existe); y una recarga a media ronda, que retomó la misma sesión.
+- **Pruebas automáticas:** `python -m pytest` (223) y `npm test` (72), en verde el 24-nov-2026.
+- **Navegador real (Chromium), a 375 px de ancho**, con un guion que pulsa los botones de la página tal como lo haría un alumno. Con la versión final, el 24-nov:
+  - **40 casos en 10 rondas:** 31 de matemáticas y lógica y 9 de lectura, intercalados.
+    - Por nivel: 21 en el nivel 1, 17 en el nivel 2 y 2 en el nivel 3, con 9 controles.
+    - Seis rondas sin fallar y cuatro aceptando errores y marcando falsas alarmas.
+    - Explicación escrita en 11 casos, 6 de ellos de matemáticas.
+    - Sin errores en la consola.
+    - 10 sesiones contadas, ni una de más.
+  - **La demo de tres casos:** el revelado de matemáticas dice «La comprobación» y el de lectura «Lo que dice el texto».
+  - **Ninguna pantalla se desborda a lo ancho:** inicio, ejemplo, leer, estimación, caso, prueba, pistas, reparación, revelado, resumen, demo, tablero, hoja y patrones. Se midió el ancho de la página; no hay capturas, porque el panel del navegador estaba oculto.
+  - **Antes, en la misma noche, con versiones anteriores:**
+    - 20 casos de lectura en 5 rondas, hasta el nivel 3;
+    - el argumento vacío, copiado, corto y propio;
+    - la falsa alarma con su segundo intento;
+    - el enlace de proyector, con recarga y con un código que no existe;
+    - una recarga a media ronda, que retomó la misma sesión.
 - **No probado todavía:**
   - un teléfono real;
   - alumnos reales;
-  - la calificación con Claude contra la API.
+  - la calificación con Claude contra la API;
+  - la hoja impresa en papel.
 
 ## Cómo correrlo
 
@@ -239,7 +263,12 @@ npm test                                         # pruebas del motor y de la cal
 python -m http.server 8171 --directory web       # abrir http://localhost:8171
 ```
 
-Para la calificación con Claude: desplegar con Netlify (`netlify.toml` publica `web/` y empaqueta `netlify/functions/`) y poner `ANTHROPIC_API_KEY` en las variables de entorno del sitio. Sin eso, la app funciona igual y lo dice en el revelado.
+Para la calificación con Claude:
+1. Instalar el paquete con `npm install`.
+2. Desplegar con Netlify: `netlify.toml` publica `web/` y empaqueta `netlify/functions/`.
+3. Poner `ANTHROPIC_API_KEY` en las variables de entorno del sitio.
+
+Sin eso, la app funciona igual y lo dice en el revelado.
 
 ## Contrato
 
