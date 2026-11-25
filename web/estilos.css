@@ -293,6 +293,30 @@ textarea { min-height: 72px; resize: vertical; }
 .ejemplo { font-family: var(--letra); background: var(--ia); border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; }
 .ejemplo p { margin: 0 0 4px; }
 
+/* Tablero del docente */
+.cuadrantes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.cuadrante { background: var(--superficie); border: 1px solid var(--borde); border-top: 4px solid var(--borde); border-radius: var(--radio); padding: 12px; }
+.cuadrante b { display: block; font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cuadrante-nombre { display: block; font-weight: 700; margin-bottom: 4px; }
+.cuadrante .sub { font-size: 14px; margin-bottom: 6px; }
+.cuadrante-lista { font-size: 13px; color: var(--tinta-suave); margin: 0; }
+.cuadrante-enganado { border-top-color: var(--error); }
+.cuadrante-duda { border-top-color: var(--aviso); }
+.cuadrante-desconfiado { border-top-color: var(--acento); }
+.cuadrante-auditor { border-top-color: var(--bien); }
+h2 { margin-top: 18px; }
+.trampa .boton { display: inline-flex; align-items: center; text-decoration: none; }
+.alumno { background: var(--superficie); border: 1px solid var(--borde); border-radius: 10px; padding: 0 12px; margin: 0 0 8px; }
+.alumno summary { display: flex; justify-content: space-between; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; }
+.alumno ul { margin-top: 4px; }
+
+/* Modo proyector: letra grande para el salón */
+body.proyector { font-size: 24px; }
+body.proyector main { max-width: 1100px; }
+body.proyector .enunciado { font-size: 30px; }
+body.proyector .linea { font-size: 28px; padding: 12px 8px; grid-template-columns: 40px 1fr; }
+body.proyector .texto-lectura { font-size: 26px; }
+
 @media (max-width: 380px) {
   body { font-size: 16px; }
   .opciones.tres .opcion { font-size: 15px; }

@@ -599,8 +599,36 @@ export function evaluarIntento(caso, intento) {
   const contradice = p.calculoOk && p.apoya !== null && p.apoya !== intento.veredicto;
   let mensaje = acierto ? MENSAJES[caso.tiene_error ? "acierto_error" : "acierto_bien"] : MENSAJES[forma];
   if (!acierto && contradice) mensaje = MENSAJES.contradice;
-  const pista = forma ? (caso.pistas[forma] ?? caso.pistas.falsa_alarma ?? null) : null;
+  const pista = siguientePaso(caso, forma);
   return { completo: true, veredictoCorrecto, pruebaValida, acierto, forma, mensaje, pista };
+}
+
+/**
+ * «Da una pista, no la respuesta»: el paso siguiente para un alumno que falló, según cómo falló
+ * (aceptó un error, marcó otra línea, su prueba no cuadró o dio una falsa alarma). Devuelve una
+ * jugada de verificación del banco; el verificador de Python rechaza cualquier pista que traiga
+ * un número de línea, la respuesta correcta o su valor.
+ */
+export function siguientePaso(caso, forma) {
+  if (!forma) return null;
+  return caso.pistas[forma] ?? caso.pistas.falsa_alarma ?? null;
+}
+
+/**
+ * «Pide el razonamiento»: lo que se le pide al alumno para sostener su veredicto. Ningún veredicto
+ * cuenta sin una prueba que el código comprueba (`comprobarPrueba`). En el nivel 1 el alumno elige,
+ * además, por qué falla la IA en un menú; desde el nivel 2 lo explica en una línea, que es
+ * retroalimentación y nunca cambia los puntos ni el nivel.
+ */
+export function pedirRazonamiento(caso, veredicto, nivel) {
+  const forma = formulario(caso, veredicto);
+  return {
+    ...forma,
+    razones: nivel === 1 && veredicto === "error" ? caso.razones : [],
+    explicacionLibre: nivel >= 2,
+    preguntaLibre: veredicto === "bien" ? "¿qué comprobaste?" : "¿por qué falla la IA?",
+    maxExplicacion: AJUSTES.MAX_EXPLICACION,
+  };
 }
 
 /** Pista que se puede pedir antes de intentar: la jugada del tipo, igual para errores y controles. */
@@ -827,6 +855,34 @@ export const CURRICULO = [
   "negar_todos",
 ];
 
+/** Área de cada tipo, para que un docente de una materia practique solo lo suyo. */
+export const AREAS = {
+  mate: { nombre: "Matemáticas y lógica" },
+  lectura: { nombre: "Lectura" },
+};
+
+export function areaDe(tipo) {
+  return CURRICULO_LECTURA.includes(tipo) ? "lectura" : "mate";
+}
+
+/** Tipos de lectura (español), en el orden en que se presentan. Se juntan con CURRICULO. */
+export const CURRICULO_LECTURA = [];
+
+/**
+ * Orden de los tipos para las áreas elegidas. Con las dos, se intercalan (uno de matemáticas, uno
+ * de lectura) para que la primera ronda ya toque las dos materias.
+ */
+export function curriculo(areas = ["mate", "lectura"]) {
+  const mate = areas.includes("mate") ? CURRICULO : [];
+  const lectura = areas.includes("lectura") ? CURRICULO_LECTURA : [];
+  const orden = [];
+  for (let i = 0; i < Math.max(mate.length, lectura.length); i++) {
+    if (i < mate.length) orden.push(mate[i]);
+    if (i < lectura.length) orden.push(lectura[i]);
+  }
+  return orden;
+}
+
 /** Generador pseudoaleatorio con semilla (mulberry32). */
 export function generador(semilla) {
   let s = semilla >>> 0;
@@ -849,16 +905,18 @@ export function perfilNuevo() {
  * cambia. `nivelCola` es el nivel de los casos de la cola; un control nunca va en el nivel 1, porque
  * ahí el error viene avisado.
  */
-export function crearSesion(banco, perfil, { semilla = Date.now(), ahora = Date.now(), demo = false, cola = null, nivelCola = 2 } = {}) {
+export function crearSesion(banco, perfil, { semilla = Date.now(), ahora = Date.now(), demo = false, cola = null, nivelCola = 2, areas = null } = {}) {
   const p = structuredClone(perfil ?? perfilNuevo());
   const fija = demo ? [...banco.demo] : (cola ? cola.filter((id) => banco.casos.some((c) => c.id === id)) : null);
   if (!fija) p.sesiones += 1;
+  const elegidas = (areas ?? Object.keys(AREAS)).filter((a) => AREAS[a]);
   return {
     banco,
     perfil: p,
     rng: generador(semilla),
     ahora,
     demo,
+    areas: elegidas.length ? elegidas : Object.keys(AREAS),
     fija: Boolean(fija),
     cola_fija: fija,
     nivel_cola: [1, 2, 3].includes(nivelCola) ? nivelCola : 2,
@@ -887,19 +945,23 @@ function elegirTipo(sesion) {
   const usados = new Set(registros.map((r) => r.tipo));
   const ultimo = registros.at(-1);
   if (ultimo && !ultimo.acierto) return { tipo: ultimo.tipo, motivo: "otra_vez" };
+  const tiposDelBanco = curriculo(sesion.areas ?? Object.keys(AREAS)).filter((t) => banco.casos.some((c) => c.tipo === t));
   const repaso = perfil.repasos.find((r) => sesion.ahora - r.desde >= AJUSTES.HORAS_PARA_REPASO * 3600e3
-    && !registros.some((x) => x.repaso && x.tipo === r.tipo));
+    && tiposDelBanco.includes(r.tipo) && !registros.some((x) => x.repaso && x.tipo === r.tipo));
   if (repaso) return { tipo: repaso.tipo, motivo: "repaso", conError: repaso.con_error !== false };
-  const tiposDelBanco = CURRICULO.filter((t) => banco.casos.some((c) => c.tipo === t));
   const iniciados = tiposDelBanco.filter((t) => perfil.tipos[t]);
   const aprendiendo = iniciados.filter((t) => nivelDe(perfil, t) === 1);
+  const ultimaVez = (t) => Math.max(0, ...banco.casos.filter((c) => c.tipo === t).map((c) => perfil.vistos[c.id] ?? 0));
+  const rotar = (lista) => [...lista].sort((a, b) => (usados.has(a) - usados.has(b))
+    || (nivelDe(perfil, a) - nivelDe(perfil, b)) || (ultimaVez(a) - ultimaVez(b)))[0];
+  // Después de un caso del nivel 1 resuelto, si ya hay un tipo en el nivel 2 o más, toca uno de esos:
+  // sin esto, quien acierta todo pasaba sus primeras tres rondas solo con errores avisados y no veía
+  // una respuesta correcta hasta la cuarta (medido el 24-nov en el navegador).
+  const dominados = iniciados.filter((t) => nivelDe(perfil, t) >= 2);
+  if (ultimo && ultimo.nivel === 1 && dominados.length) return { tipo: rotar(dominados), motivo: "alternar" };
   const nuevo = tiposDelBanco.find((t) => !perfil.tipos[t]);
   if (nuevo && aprendiendo.length < AJUSTES.TIPOS_EN_APRENDIZAJE) return { tipo: nuevo, motivo: "nuevo" };
-  const ultimaVez = (t) => Math.max(0, ...banco.casos.filter((c) => c.tipo === t).map((c) => perfil.vistos[c.id] ?? 0));
-  const candidatos = iniciados.length ? iniciados : tiposDelBanco;
-  const orden = [...candidatos].sort((a, b) => (usados.has(a) - usados.has(b))
-    || (nivelDe(perfil, a) - nivelDe(perfil, b)) || (ultimaVez(a) - ultimaVez(b)));
-  return { tipo: orden[0], motivo: "rotacion" };
+  return { tipo: rotar(iniciados.length ? iniciados : tiposDelBanco), motivo: "rotacion" };
 }
 
 /**
@@ -1195,4 +1257,162 @@ export function patrones(historial, banco) {
       jugada: p.jugadaFija ?? jugadaMasFallada(casos, banco),
     };
   });
+}
+
+// ---------------------------------------------------------------------------
+// Diagnóstico: el nivel real de cada alumno y el mapa del grupo, para el docente
+// ---------------------------------------------------------------------------
+//
+// Todo sale de conductas registradas (veredicto, prueba, confianza), nunca de autorreportes. Un
+// alumno no se clasifica con menos de MIN_CASOS_DIAGNOSTICO casos, y «desconfiado» pide lo mismo que
+// el patrón de «tus patrones»: 6 respuestas correctas repartidas en 3 sesiones (Neon, 21-nov).
+
+export const MIN_CASOS_DIAGNOSTICO = 4;
+
+export const CUADRANTES = {
+  enganado: { nombre: "Engañados con seguridad", que: "Aceptan o no prueban errores, y dicen estar seguros. Prioridad." },
+  duda: { nombre: "Con duda consciente", que: "Fallan y lo saben. Listos para una explicación directa." },
+  desconfiado: { nombre: "Desconfiados", que: "Marcan error en respuestas correctas. Necesitan aprender a sostener lo correcto." },
+  auditor: { nombre: "Auditores", que: "Detectan, prueban y corrigen. Pueden apoyar a compañeros." },
+  datos_insuficientes: { nombre: "Todavía sin datos", que: `Menos de ${MIN_CASOS_DIAGNOSTICO} casos resueltos.` },
+};
+
+/**
+ * «Diagnostica el nivel real»: lo que el historial de un alumno dice de él. Devuelve su cuadrante,
+ * su nivel por tipo, los puntos ciegos (tipos donde dejó pasar o no pudo probar el error dos veces
+ * o más), su detección (aciertos en errores menos falsas alarmas, solo con datos del nivel 2), su
+ * calibración y la brecha entre ubicar el error y probarlo.
+ */
+export function diagnosticar(historial, banco, perfil = null) {
+  const regs = (historial ?? []).filter((r) => r && r.tipo && r.sesion !== null);
+  const aciertos = regs.filter((r) => r.acierto).length;
+  const tasa = regs.length ? aciertos / regs.length : null;
+  const confianzaMedia = regs.length ? regs.reduce((s, r) => s + (r.confianza ?? 2), 0) / regs.length : null;
+  const n2 = regs.filter((r) => r.nivel >= 2);
+  const errores2 = n2.filter((r) => r.tiene_error);
+  const controles2 = n2.filter((r) => !r.tiene_error);
+  const aceptados = errores2.filter((r) => r.forma === "acepto_error").length;
+  const falsas = controles2.filter((r) => r.forma === "falsa_alarma").length;
+  const deteccion = errores2.length >= 2 && controles2.length >= 2
+    ? 1 - aceptados / errores2.length - falsas / controles2.length : null;
+  const muy = regs.filter((r) => r.confianza === 3);
+  const ubico = regs.filter((r) => r.tiene_error && r.linea_correcta);
+  const conf = (lista) => (lista.length ? lista.reduce((s, r) => s + r.confianza, 0) / lista.length : null);
+  const enAciertos = conf(regs.filter((r) => r.acierto));
+  const enFallos = conf(regs.filter((r) => !r.acierto));
+  const porTipo = {};
+  for (const r of regs) {
+    const t = (porTipo[r.tipo] ??= { tipo: r.tipo, area: areaDe(r.tipo), casos: 0, aciertos: 0, fallos_en_error: 0, falsas_alarmas: 0 });
+    t.casos += 1;
+    if (r.acierto) t.aciertos += 1;
+    else if (r.tiene_error) t.fallos_en_error += 1;
+    else if (r.forma === "falsa_alarma") t.falsas_alarmas += 1;
+  }
+  for (const t of Object.values(porTipo)) t.nivel = perfil?.tipos?.[t.tipo]?.nivel ?? null;
+  const puntosCiegos = Object.values(porTipo).filter((t) => t.fallos_en_error >= 2)
+    .sort((a, b) => b.fallos_en_error - a.fallos_en_error)
+    .map((t) => ({ tipo: t.tipo, veces: t.fallos_en_error, tema: banco.casos.find((c) => c.tipo === t.tipo)?.tema ?? t.tipo }));
+  const desconfianza = patrones(regs, banco).find((p) => p.id === "desconfianza");
+  let cuadrante;
+  if (regs.length < MIN_CASOS_DIAGNOSTICO) cuadrante = "datos_insuficientes";
+  else if (desconfianza?.estado === "aparece") cuadrante = "desconfiado";
+  else if (tasa >= 0.7) cuadrante = "auditor";
+  else if (confianzaMedia >= 2.3) cuadrante = "enganado";
+  else cuadrante = "duda";
+  return {
+    casos: regs.length,
+    aciertos,
+    tasa,
+    cuadrante,
+    deteccion,
+    errores_aceptados: aceptados,
+    falsas_alarmas: falsas,
+    controles_nivel2: controles2.length,
+    sobreconfianza: muy.length ? muy.filter((r) => !r.acierto).length / muy.length : null,
+    discriminacion: enAciertos !== null && enFallos !== null ? enAciertos - enFallos : null,
+    ubica_sin_probar: ubico.length ? ubico.filter((r) => !r.prueba_valida).length / ubico.length : null,
+    confianza_media: confianzaMedia,
+    por_tipo: porTipo,
+    puntos_ciegos: puntosCiegos,
+  };
+}
+
+/**
+ * El mapa del grupo: cuántos alumnos hay en cada cuadrante y las trampas que más pasaron, cada una
+ * con el caso que más se falló, para proyectarlo al día siguiente. `alumnos` es una lista de
+ * { nombre, historial, perfil }.
+ */
+export function diagnosticarGrupo(alumnos, banco) {
+  const fichas = alumnos.map((a) => ({ ...a, diagnostico: diagnosticar(a.historial, banco, a.perfil) }));
+  const cuadrantes = Object.fromEntries(Object.keys(CUADRANTES).map((k) => [k, []]));
+  for (const f of fichas) cuadrantes[f.diagnostico.cuadrante].push(f.nombre);
+  const porTipo = {};
+  for (const f of fichas) {
+    const regs = (f.historial ?? []).filter((r) => r && r.tipo && r.sesion !== null);
+    for (const r of regs.filter((x) => x.tiene_error)) {
+      const t = (porTipo[r.tipo] ??= { tipo: r.tipo, alumnos_vieron: new Set(), alumnos_fallaron: new Set(), fallos_por_caso: {} });
+      t.alumnos_vieron.add(f.nombre);
+      if (!r.acierto) {
+        t.alumnos_fallaron.add(f.nombre);
+        t.fallos_por_caso[r.id] = (t.fallos_por_caso[r.id] ?? 0) + 1;
+      }
+    }
+  }
+  const trampas = Object.values(porTipo)
+    .filter((t) => t.alumnos_fallaron.size)
+    .map((t) => {
+      const [casoId] = Object.entries(t.fallos_por_caso).sort((a, b) => b[1] - a[1])[0];
+      const caso = banco.casos.find((c) => c.id === casoId);
+      return {
+        tipo: t.tipo,
+        tema: caso?.tema ?? t.tipo,
+        area: areaDe(t.tipo),
+        regla: caso?.regla ?? "",
+        fallaron: t.alumnos_fallaron.size,
+        vieron: t.alumnos_vieron.size,
+        caso: casoId,
+      };
+    })
+    .sort((a, b) => b.fallaron / b.vieron - a.fallaron / a.vieron || b.fallaron - a.fallaron);
+  return { alumnos: fichas.length, fichas, cuadrantes, trampas };
+}
+
+/**
+ * Historiales sintéticos para mostrar el tablero sin datos reales, y se dice así en pantalla.
+ * Cada alumno juega sesiones con el selector real; su conducta sale de tres rasgos sorteados
+ * (habilidad, credulidad, desconfianza). No hay pruebas escritas: el intento ya viene evaluado.
+ */
+export function grupoSimulado(banco, { alumnos = 44, sesiones = 10, semilla = 2026, ahora = Date.UTC(2026, 10, 25) } = {}) {
+  const lista = [];
+  for (let a = 0; a < alumnos; a++) {
+    const rng = generador(semilla * 1000 + a);
+    const habilidad = 0.35 + 0.55 * rng();
+    const credulidad = rng();
+    const desconfianza = rng() < 0.2 ? 0.5 : 0.05;   // uno de cada cinco marca error por sistema
+    const seguridad = rng();
+    let perfil = perfilNuevo();
+    const historial = [];
+    let t = ahora - sesiones * 24 * 3600e3;
+    for (let s = 0; s < sesiones; s++) {
+      const sesion = crearSesion(banco, perfil, { semilla: semilla + a * 97 + s, ahora: t });
+      for (let paso = siguienteCaso(sesion); paso; paso = siguienteCaso(sesion)) {
+        const c = paso.caso;
+        let forma = null;
+        if (!c.tiene_error && rng() < desconfianza) forma = "falsa_alarma";
+        else if (rng() >= habilidad) {
+          if (!c.tiene_error) forma = "prueba_no_cuadra";
+          else if (paso.nivel >= 2 && rng() < credulidad) forma = "acepto_error";
+          else forma = rng() < 0.5 ? "otra_linea" : "prueba_no_cuadra";
+        }
+        const acierto = forma === null;
+        const confianza = rng() < seguridad ? 3 : rng() < 0.5 ? 2 : 1;
+        const intento = { completo: true, acierto, forma, veredictoCorrecto: acierto || forma === "prueba_no_cuadra", pruebaValida: acierto };
+        historial.push(cerrarCaso(sesion, { confianza, intentos: [intento] }));
+      }
+      perfil = sesion.perfil;
+      t += 24 * 3600e3;
+    }
+    lista.push({ nombre: `Lista ${a + 1}`, historial, perfil, simulado: true });
+  }
+  return lista;
 }

@@ -3,9 +3,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  AJUSTES, CURRICULO, Q, cerrarCaso, comprobacion, comprobarPrueba, comprobarReparacion, crearSesion,
-  derivarError, evaluar, evaluarIntento, formaLogica, formulario, generador, leerNumero, num, perfilNuevo,
-  patrones, primerContraejemplo, puntos, reparacion, resumen, siguienteCaso, tacharDigito, valorFinalCorrecto,
+  AJUSTES, CURRICULO, CUADRANTES, MIN_CASOS_DIAGNOSTICO, Q, cerrarCaso, comprobacion, comprobarPrueba,
+  comprobarReparacion, crearSesion, derivarError, diagnosticar, diagnosticarGrupo, evaluar, evaluarIntento,
+  formaLogica, formulario, generador, grupoSimulado, leerNumero, num, pedirRazonamiento, perfilNuevo,
+  patrones, primerContraejemplo, puntos, reparacion, resumen, siguienteCaso, siguientePaso, tacharDigito,
+  valorFinalCorrecto,
 } from "./motor.js";
 
 const BANCO = JSON.parse(readFileSync(new URL("../data/banco.json", import.meta.url), "utf-8"));
@@ -329,7 +331,9 @@ function simular(alumnos, sesiones) {
   return todo;
 }
 
-const SIMULACION = simular(60, 12);
+// 180 alumnos: con 60, un tipo con pocos casos de nivel 2 (n ≈ 80) cae fuera de ±0.12 por puro
+// azar en alguna semilla (medido el 24-nov: complacencia 0.64, 0.46, 0.47, 0.49 y 0.45 en cinco).
+const SIMULACION = simular(180, 12);
 
 test("el nivel 1 solo muestra casos con error, y cada tipo nuevo empieza con un ejemplo correcto", () => {
   for (const { paso } of SIMULACION) {
@@ -402,11 +406,35 @@ test("dos aciertos seguidos sin pista suben de nivel el tipo; con pista no", () 
   assert.equal(c.reg.cambio_nivel, 1);
   assert.equal(sesion.perfil.tipos[CURRICULO[0]].nivel, 2);
   assert.equal(sesion.perfil.tipos[CURRICULO[1]].nivel, 1);
+  // Después de un caso del nivel 1, si ya hay un tipo en el nivel 2, se alterna con ese tipo.
   const d = resolver(true);                                  // acierto con pista: no cuenta para subir
-  assert.equal(d.paso.caso.tipo, CURRICULO[2]);
+  assert.equal(d.paso.caso.tipo, CURRICULO[0]);
+  assert.equal(d.paso.nivel, 2);
+  assert.equal(d.reg.cambio_nivel, 0);
   const e = resolver();
-  assert.equal(e.paso.caso.tipo, CURRICULO[1]);
+  assert.equal(e.paso.caso.tipo, CURRICULO[2]);              // un tipo nuevo: solo C1 sigue en el nivel 1
+  assert.equal(e.paso.nivel, 1);
+  const f = resolver();
+  assert.equal(f.paso.caso.tipo, CURRICULO[0]);              // otra vez alterna con el tipo del nivel 2
+  assert.equal(f.paso.nivel, 2);
+  const g = resolver();
+  assert.equal(g.paso.caso.tipo, CURRICULO[1]);              // segundo acierto seguido sin pista en C1
+  assert.equal(g.reg.cambio_nivel, 1);
   assert.equal(sesion.perfil.tipos[CURRICULO[1]].nivel, 2);
+  const h = resolver();
+  assert.equal(h.paso.nivel, 2);
+  const i = resolver();
+  assert.equal(i.paso.caso.tipo, CURRICULO[3]);              // vuelve a entrar un tipo nuevo
+});
+
+test("quien acierta todo ve un caso del nivel 2 ya en su primera ronda", () => {
+  const sesion = crearSesion(BANCO, perfilNuevo(), { semilla: 11 });
+  const niveles = [];
+  for (let paso = siguienteCaso(sesion); paso; paso = siguienteCaso(sesion)) {
+    niveles.push(paso.nivel);
+    cerrarCaso(sesion, { confianza: 2, intentos: [evaluarIntento(paso.caso, intentoCorrecto(paso.caso))] });
+  }
+  assert.deepEqual(niveles, [1, 1, 1, 2]);
 });
 
 test("dos fallos seguidos en un tipo bajan su nivel", () => {
@@ -628,4 +656,80 @@ test("los patrones del historial simulado salen bien formados", () => {
     }
   }
   assert.ok(aparecen > 0);
+});
+
+// --- Las tres marcas del juez: diagnosticar, siguientePaso, pedirRazonamiento -----------------
+
+test("siguientePaso da la pista de la forma de fallar y nunca trae la línea del error", () => {
+  for (const c of CON_ERROR) {
+    for (const forma of ["acepto_error", "otra_linea", "prueba_no_cuadra"]) {
+      const p = siguientePaso(c, forma);
+      assert.ok(p, `${c.id} sin pista para ${forma}`);
+      assert.doesNotMatch(p, /l[ií]nea\s*\d/i, c.id);
+    }
+  }
+  for (const c of CONTROLES) assert.ok(siguientePaso(c, "falsa_alarma"), c.id);
+  assert.equal(siguientePaso(CASOS[0], null), null);
+});
+
+test("pedirRazonamiento pide menú en el nivel 1 y explicación libre desde el nivel 2", () => {
+  for (const c of CON_ERROR.filter((x) => x.niveles.includes(1))) {
+    const r1 = pedirRazonamiento(c, "error", 1);
+    assert.ok(r1.razones.length >= 2 && !r1.explicacionLibre, c.id);
+    assert.deepEqual(r1.campos, formulario(c, "error").campos, c.id);
+    const r2 = pedirRazonamiento(c, "error", 2);
+    assert.equal(r2.razones.length, 0, c.id);
+    assert.ok(r2.explicacionLibre, c.id);
+  }
+});
+
+function registro(extra) {
+  return { id: "x", tipo: "signo_distribuir", nivel: 2, tiene_error: true, confianza: 2, acierto: true, forma: null,
+    linea_correcta: true, prueba_valida: true, sesion: 1, ...extra };
+}
+
+test("diagnosticar no clasifica a nadie con menos del mínimo de casos", () => {
+  const pocos = Array.from({ length: MIN_CASOS_DIAGNOSTICO - 1 }, () => registro({}));
+  assert.equal(diagnosticar(pocos, BANCO).cuadrante, "datos_insuficientes");
+  assert.equal(diagnosticar([], BANCO).cuadrante, "datos_insuficientes");
+});
+
+test("diagnosticar separa auditores, engañados con seguridad y duda consciente", () => {
+  const auditor = Array.from({ length: 8 }, () => registro({}));
+  assert.equal(diagnosticar(auditor, BANCO).cuadrante, "auditor");
+  const enganado = Array.from({ length: 8 }, (_, i) => registro({ acierto: i < 2, forma: i < 2 ? null : "acepto_error", confianza: 3 }));
+  assert.equal(diagnosticar(enganado, BANCO).cuadrante, "enganado");
+  const duda = Array.from({ length: 8 }, (_, i) => registro({ acierto: i < 2, forma: i < 2 ? null : "otra_linea", confianza: 1 }));
+  assert.equal(diagnosticar(duda, BANCO).cuadrante, "duda");
+});
+
+test("diagnosticar marca desconfiado solo con el mínimo de controles y sesiones del patrón", () => {
+  const controles = (sesiones) => Array.from({ length: 6 }, (_, i) => registro({ tiene_error: false, acierto: i < 2,
+    forma: i < 2 ? null : "falsa_alarma", sesion: (i % sesiones) + 1, linea_correcta: null }));
+  assert.equal(diagnosticar(controles(3), BANCO).cuadrante, "desconfiado");
+  assert.notEqual(diagnosticar(controles(2), BANCO).cuadrante, "desconfiado");
+});
+
+test("diagnosticar nombra un punto ciego con dos errores fallados del mismo tipo, no con uno", () => {
+  const uno = [registro({ acierto: false, forma: "acepto_error" }), ...Array.from({ length: 4 }, () => registro({}))];
+  assert.equal(diagnosticar(uno, BANCO).puntos_ciegos.length, 0);
+  const dos = [registro({ acierto: false, forma: "acepto_error" }), ...uno];
+  assert.deepEqual(diagnosticar(dos, BANCO).puntos_ciegos.map((p) => p.tipo), ["signo_distribuir"]);
+});
+
+test("el grupo simulado es determinista, usa el banco real y llena los cuatro cuadrantes", () => {
+  const a = grupoSimulado(BANCO, { alumnos: 44 });
+  const b = grupoSimulado(BANCO, { alumnos: 44 });
+  assert.deepEqual(a.map((x) => x.historial.length), b.map((x) => x.historial.length));
+  for (const al of a) for (const r of al.historial) assert.ok(CASOS.some((c) => c.id === r.id), r.id);
+  const g = diagnosticarGrupo(a, BANCO);
+  assert.equal(g.alumnos, 44);
+  for (const k of ["enganado", "duda", "desconfiado", "auditor"]) assert.ok(g.cuadrantes[k].length > 0, `${k} vacío`);
+  assert.ok(Object.keys(CUADRANTES).every((k) => Array.isArray(g.cuadrantes[k])));
+  assert.ok(g.trampas.length >= 3);
+  for (const t of g.trampas) {
+    const caso = CASOS.find((c) => c.id === t.caso);
+    assert.ok(caso && caso.tiene_error && caso.tipo === t.tipo, t.caso);
+    assert.ok(t.fallaron <= t.vieron);
+  }
 });

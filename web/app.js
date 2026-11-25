@@ -15,6 +15,10 @@ const E = {
   previo: 0,
   c: null,
   aviso: null,
+  area: "todo",
+  grupo: "",
+  lista: "",
+  grupoSimulado: null,
 };
 
 const NOMBRE_NIVEL = { 1: "guiado", 2: "auditor", 3: "auditor solo" };
@@ -82,14 +86,33 @@ function ir(pantalla) {
 // ---------------------------------------------------------------------------
 
 function claveDelFormulario() {
-  const grupo = (document.getElementById("grupo")?.value || "").trim().toUpperCase() || "SIN-GRUPO";
-  const lista = (document.getElementById("lista")?.value || "").trim() || "0";
+  const grupo = (E.grupo || "").trim().toUpperCase().replace(/:/g, "-") || "SIN-GRUPO";
+  const lista = (E.lista || "").trim().replace(/:/g, "-") || "0";
   return `aithena:perfil:${grupo}:${lista}`;
 }
 
 function historial() {
   if (E.clave) return almacen.leer(`${E.clave}:registros`) ?? [];
   return E.sesion?.registros ?? [];
+}
+
+/** Alumnos guardados en este dispositivo más el grupo simulado, para el tablero del docente. */
+function grupoDelTablero() {
+  const locales = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      const m = k && k.match(/^aithena:perfil:(.+):([^:]+)$/);
+      if (!m || m[2] === "registros") continue;
+      const hist = almacen.leer(`${k}:registros`) ?? [];
+      if (!hist.length) continue;
+      locales.push({ nombre: `${m[1] === "SIN-GRUPO" ? "" : `${m[1]} · `}lista ${m[2]}`, historial: hist, perfil: almacen.leer(k), local: true });
+    }
+  } catch {
+    // Sin almacenamiento: solo el grupo simulado.
+  }
+  E.grupoSimulado ??= M.grupoSimulado(E.banco, { alumnos: 44 });
+  return { alumnos: [...locales, ...E.grupoSimulado], simulados: E.grupoSimulado.length, locales: locales.length };
 }
 
 function empezar(demo) {
@@ -100,7 +123,7 @@ function empezar(demo) {
     E.clave = claveDelFormulario();
     E.perfil = almacen.leer(E.clave) ?? M.perfilNuevo();
   }
-  E.sesion = M.crearSesion(E.banco, E.perfil, { demo, semilla: Date.now() >>> 0, ahora: Date.now() });
+  E.sesion = M.crearSesion(E.banco, E.perfil, { demo, semilla: Date.now() >>> 0, ahora: Date.now(), areas: areasElegidas() });
   avanzar();
 }
 
@@ -245,6 +268,19 @@ function campoDeFormulario(campo, valor, invalido) {
   return "";
 }
 
+/** «¿Qué quieres practicar?»: solo aparece si el banco trae casos de más de un área. */
+function selectorAreas() {
+  const conCasos = Object.keys(M.AREAS).filter((a) => E.banco.casos.some((c) => M.areaDe(c.tipo) === a));
+  if (conCasos.length < 2) return "";
+  const opciones = [["todo", "Todo"], ...conCasos.map((a) => [a, M.AREAS[a].nombre])];
+  return `<fieldset class="grupo"><legend>¿Qué quieres practicar?</legend><div class="opciones tres">
+    ${opciones.map(([id, texto]) => botonOpcion("area", id, texto, E.area === id)).join("")}</div></fieldset>`;
+}
+
+function areasElegidas() {
+  return E.area === "todo" ? null : [E.area];
+}
+
 function bloquePatrones(lista, { conTitulo = true } = {}) {
   const aparecen = lista.filter((p) => p.estado === "aparece");
   const noAparecen = lista.filter((p) => p.estado === "no_aparece");
@@ -289,14 +325,18 @@ const PANTALLAS = {
       </div>
       <div class="tarjeta">
         <div class="campo"><label for="grupo">Código de grupo (si tu docente te dio uno)</label>
-          <input id="grupo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+          <input id="grupo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" data-inicio="grupo" value="${esc(E.grupo)}"></div>
         <div class="campo"><label for="lista">Número de lista</label>
-          <input id="lista" type="text" inputmode="numeric" autocomplete="off"></div>
+          <input id="lista" type="text" inputmode="numeric" autocomplete="off" data-inicio="lista" value="${esc(E.lista)}"></div>
+        ${selectorAreas()}
         <div class="acciones">
           <button type="button" class="boton principal" data-accion="empezar">Empezar</button>
           <button type="button" class="boton texto" data-accion="ver-patrones">Ver mis patrones</button>
         </div>
         <p class="sub">Sin cuenta ni contraseña. Tu avance se guarda solo en este dispositivo.</p>
+      </div>
+      <div class="acciones">
+        <button type="button" class="boton texto" data-accion="docente">Soy docente: ver el tablero del grupo</button>
       </div>`;
   },
 
@@ -390,15 +430,15 @@ const PANTALLAS = {
   prueba() {
     const { caso, nivel } = E.paso;
     const c = E.c;
-    const forma = M.formulario(caso, c.veredicto);
+    const forma = M.pedirRazonamiento(caso, c.veredicto, nivel);
     const campos = forma.campos.map((f) => campoDeFormulario(f, c.respuestas[f.id], c.faltan.includes(f.id))).join("");
-    const razones = nivel === 1 && c.veredicto === "error" && caso.razones.length
+    const razones = forma.razones.length
       ? `<fieldset class="grupo ${c.faltan.includes("razon") ? "campo invalido" : ""}"><legend>¿Por qué falla la IA?</legend><div class="opciones">
-          ${caso.razones.map((r, i) => botonOpcion("razon", i, r.texto, c.razon === i)).join("")}</div></fieldset>` : "";
-    const explicacion = nivel >= 2 ? `
-      <div class="campo"><label for="explicacion">En una línea: ${c.veredicto === "bien" ? "¿qué comprobaste?" : "¿por qué falla la IA?"} <span class="sub">(opcional)</span></label>
-        <textarea id="explicacion" maxlength="${M.AJUSTES.MAX_EXPLICACION}" data-campo-texto="explicacion">${esc(c.explicacion)}</textarea>
-        <span class="contador" id="contador">${c.explicacion.length}/${M.AJUSTES.MAX_EXPLICACION}</span></div>` : "";
+          ${forma.razones.map((r, i) => botonOpcion("razon", i, r.texto, c.razon === i)).join("")}</div></fieldset>` : "";
+    const explicacion = forma.explicacionLibre ? `
+      <div class="campo"><label for="explicacion">En una línea: ${esc(forma.preguntaLibre)} <span class="sub">(opcional)</span></label>
+        <textarea id="explicacion" maxlength="${forma.maxExplicacion}" data-campo-texto="explicacion">${esc(c.explicacion)}</textarea>
+        <span class="contador" id="contador">${c.explicacion.length}/${forma.maxExplicacion}</span></div>` : "";
     const faltan = c.faltan.length
       ? `<div class="aviso error" role="alert"><strong>Falta completar algo</strong>Revisa los campos marcados. Si un número no se pudo leer, escríbelo así: −3, 12, 0.5 o 3/4. Esto no cuenta como intento.</div>` : "";
     return `
@@ -518,6 +558,60 @@ const PANTALLAS = {
       <button type="button" class="boton principal ancho" data-accion="siguiente">${ultimo ? "Ver mi resumen" : "Siguiente caso"}</button>`;
   },
 
+  docente() {
+    const g = grupoDelTablero();
+    const d = M.diagnosticarGrupo(g.alumnos, E.banco);
+    const orden = ["enganado", "duda", "desconfiado", "auditor"];
+    const nombres = (lista) => (lista.length > 10 ? `${lista.slice(0, 10).join(", ")} y ${lista.length - 10} más` : lista.join(", "));
+    const tarjetas = orden.map((k) => `
+      <div class="cuadrante cuadrante-${k}">
+        <b>${d.cuadrantes[k].length}</b>
+        <span class="cuadrante-nombre">${esc(M.CUADRANTES[k].nombre)}</span>
+        <p class="sub">${esc(M.CUADRANTES[k].que)}</p>
+        ${d.cuadrantes[k].length ? `<p class="cuadrante-lista">${esc(nombres(d.cuadrantes[k]))}</p>` : ""}
+      </div>`).join("");
+    const sinDatos = d.cuadrantes.datos_insuficientes.length
+      ? `<p class="sub">${d.cuadrantes.datos_insuficientes.length} alumno(s) todavía sin datos suficientes (menos de ${M.MIN_CASOS_DIAGNOSTICO} casos).</p>` : "";
+    const trampas = d.trampas.slice(0, 3).map((t) => `
+      <div class="tarjeta trampa">
+        <p><strong>${t.fallaron} de ${t.vieron}</strong> alumnos dejaron pasar o no pudieron probar un error de <strong>${esc(t.tema)}</strong>.</p>
+        <p class="sub">${esc(t.regla)}</p>
+        <a class="boton" href="?caso=${encodeURIComponent(t.caso)}&nivel=2&proyector=1" target="_blank" rel="noopener">Proyectar el caso que más se falló</a>
+      </div>`).join("") || "<p>Sin datos todavía.</p>";
+    const prioridad = d.fichas
+      .filter((f) => f.diagnostico.cuadrante !== "datos_insuficientes")
+      .sort((a, b) => orden.indexOf(a.diagnostico.cuadrante) - orden.indexOf(b.diagnostico.cuadrante)
+        || (a.diagnostico.tasa ?? 0) - (b.diagnostico.tasa ?? 0));
+    const filas = prioridad.slice(0, 60).map((f) => {
+      const x = f.diagnostico;
+      const muy = f.historial.filter((r) => r.confianza === 3 && r.sesion !== null);
+      const ciegos = x.puntos_ciegos.map((p) => p.tema).join("; ") || "ninguno todavía";
+      return `<details class="alumno"><summary><span>${esc(f.nombre)}${f.local ? " (este dispositivo)" : ""}</span><span class="sub">${esc(M.CUADRANTES[x.cuadrante].nombre)}</span></summary>
+        <ul class="lista-plana">
+          <li>Resolvió con prueba ${x.aciertos} de ${x.casos} casos.</li>
+          <li>Cuando dijo «muy seguro», acertó ${muy.filter((r) => r.acierto).length} de ${muy.length}.</li>
+          ${x.deteccion === null ? "" : `<li>Detección (errores que encontró menos falsas alarmas, en el nivel 2): ${x.deteccion.toFixed(2)}.</li>`}
+          ${x.ubica_sin_probar === null ? "" : `<li>Ubica el error sin poder probarlo en ${Math.round(x.ubica_sin_probar * 100)} % de los casos donde lo ubica.</li>`}
+          <li>Puntos ciegos: ${esc(ciegos)}.</li>
+        </ul></details>`;
+    }).join("");
+    return `
+      <h1>Tablero del docente</h1>
+      <div class="aviso info"><strong>${g.simulados ? "Grupo de ejemplo" : "Tu grupo"}</strong>${g.simulados
+        ? `${g.simulados} alumnos simulados con el selector real de AIthena${g.locales ? `, más ${g.locales} alumno(s) guardado(s) en este dispositivo` : ""}. Con un servidor, cada teléfono alimentaría este mismo tablero.`
+        : ""}</div>
+      <h2>¿Dónde está cada alumno?</h2>
+      <p class="sub">Confianza contra acierto, calculados con lo que hicieron, no con lo que creen de sí. Las etiquetas solo las ve el docente.</p>
+      <div class="cuadrantes">${tarjetas}</div>
+      ${sinDatos}
+      <h2>Las trampas que más pasaron</h2>
+      ${trampas}
+      <h2>Alumno por alumno</h2>
+      <p class="sub">Primero los que más necesitan atención.</p>
+      ${filas}
+      <div class="acciones"><button type="button" class="boton" data-accion="inicio">Inicio</button></div>`;
+  },
+
   patrones() {
     return `
       <h1>Tus patrones</h1>
@@ -573,7 +667,7 @@ const PANTALLAS = {
 
 function render(cambioDePantalla) {
   raiz.innerHTML = PANTALLAS[E.pantalla]();
-  if (E.paso && !["inicio", "resumen", "patrones"].includes(E.pantalla)) {
+  if (E.paso && !["inicio", "resumen", "patrones", "docente"].includes(E.pantalla)) {
     const { numero, total, nivel, caso } = E.paso;
     barraEstado.textContent = `Caso ${numero} de ${total} · Nivel ${nivel}, ${NOMBRE_NIVEL[nivel]} · ${caso.tema}`;
   } else {
@@ -601,8 +695,14 @@ raiz.addEventListener("click", (evento) => {
       break;
     case "empezar-desde-patrones":
       E.perfil = almacen.leer(E.clave) ?? M.perfilNuevo();
-      E.sesion = M.crearSesion(E.banco, E.perfil, { semilla: Date.now() >>> 0, ahora: Date.now() });
+      E.sesion = M.crearSesion(E.banco, E.perfil, { semilla: Date.now() >>> 0, ahora: Date.now(), areas: areasElegidas() });
       avanzar();
+      break;
+    case "area": E.area = valor; render(false); break;
+    case "docente":
+      E.paso = null;
+      E.sesion = null;
+      ir("docente");
       break;
     case "seguir-previo":
       if (E.previo < E.paso.previos.length - 1) { E.previo += 1; ir("previo"); } else entrarAlCaso();
@@ -654,7 +754,7 @@ raiz.addEventListener("click", (evento) => {
     case "cerrar": cerrar(); break;
     case "siguiente": avanzar(); break;
     case "otra-ronda":
-      E.sesion = M.crearSesion(E.banco, E.sesion.perfil, { semilla: Date.now() >>> 0, ahora: Date.now() });
+      E.sesion = M.crearSesion(E.banco, E.sesion.perfil, { semilla: Date.now() >>> 0, ahora: Date.now(), areas: E.sesion.areas });
       avanzar();
       break;
     case "inicio":
@@ -667,6 +767,10 @@ raiz.addEventListener("click", (evento) => {
 
 raiz.addEventListener("input", (evento) => {
   const el = evento.target;
+  if (el.dataset.inicio) {
+    E[el.dataset.inicio] = el.value;
+    return;
+  }
   const c = E.c;
   if (!c) return;
   if (el.dataset.campo) {
@@ -709,6 +813,8 @@ function colaDelEnlace() {
   const q = new URLSearchParams(location.search);
   const ids = (q.get("caso") || "").split(",").map((x) => x.trim()).filter(Boolean);
   if (!ids.length) return null;
+  // Modo proyector: letra grande para el salón; el flujo es el mismo.
+  if (q.get("proyector") === "1") document.body.classList.add("proyector");
   // Los ids terminan en -e o -c: se borran de la barra de direcciones para no delatar la verdad
   // si el caso se proyecta.
   history.replaceState(null, "", location.pathname);
