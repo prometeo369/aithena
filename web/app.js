@@ -1,6 +1,7 @@
 // app.js: la interfaz del alumno. Toda la lógica (verdad, pruebas, puntos, selector) vive en motor.js;
 // aquí solo se dibujan las pantallas y se guardan las respuestas.
 import * as M from "./motor.js";
+import { NOMBRE_PUNTAJE, calificarConClaude } from "./claude.js";
 
 const raiz = document.getElementById("app");
 const barraEstado = document.getElementById("estado");
@@ -71,6 +72,7 @@ function casoNuevo() {
     registro: null,
     primeraLectura: null,
     avisoArgumento: null,
+    claude: null,
   };
 }
 
@@ -236,7 +238,34 @@ function cerrar() {
     historial.push({ ...c.registro, cuando: new Date().toISOString(), estimacion: c.estimacion });
     almacen.escribir(`${E.clave}:registros`, historial.slice(-500));
   }
+  // Claude lee la explicación libre después de revelar. Si no hay servidor o red, no pasa nada más.
+  if (c.explicacion.trim()) {
+    c.claude = "pendiente";
+    const clave = E.clave;
+    calificarConClaude({ caso: E.paso.caso, veredicto: c.veredicto, linea: c.linea, explicacion: c.explicacion }).then((r) => {
+      c.claude = r ?? "no";
+      if (r && clave) {
+        const h = almacen.leer(`${clave}:registros`);
+        if (Array.isArray(h) && h.length && h.at(-1).id === c.registro.id) {
+          h.at(-1).claude = r;
+          almacen.escribir(`${clave}:registros`, h);
+        }
+      }
+      const slot = document.getElementById("claude");
+      if (slot && E.c === c) slot.innerHTML = bloqueClaude(c.claude);
+    });
+  }
   ir("revelado");
+}
+
+function bloqueClaude(estado) {
+  if (estado === "pendiente") return '<p class="sub">Claude está leyendo tu explicación…</p>';
+  if (estado && typeof estado === "object") {
+    return `<span class="etiqueta">Lo que dice Claude de tu explicación</span>
+      <p><strong>${esc(NOMBRE_PUNTAJE[estado.puntaje])}.</strong> ${esc(estado.motivo)}</p>
+      <p class="sub">No cambia tus puntos: esos salen de tu prueba, que revisa el código.</p>`;
+  }
+  return '<p class="sub">El comentario de Claude no está disponible ahora. Tu explicación queda guardada para tu docente.</p>';
 }
 
 // ---------------------------------------------------------------------------
@@ -667,6 +696,7 @@ const PANTALLAS = {
       ${bloque}
       <div class="regla"><strong>La regla:</strong> ${esc(caso.regla)}</div>
       ${argumento || `<div class="tarjeta"><span class="etiqueta">La comprobación</span><p>${esc(M.comprobacion(caso))}</p></div>`}
+      ${c.claude ? `<div class="tarjeta" id="claude" aria-live="polite">${bloqueClaude(c.claude)}</div>` : ""}
       ${aviso ? `<div class="aviso info">${esc(aviso)}</div>` : ""}
       <p>Puntos de este caso: <span class="puntos">${conSigno(reg.puntos)}</span>. <span class="sub">${esc(apuesta)}</span></p>
       ${nivelTexto}

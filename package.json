@@ -1,12 +1,15 @@
 {
   "name": "aithena",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Entrena a alumnos de secundaria y bachillerato a revisar respuestas de IA en matemáticas y lógica.",
+  "description": "Entrena a alumnos de secundaria y bachillerato a revisar respuestas de IA en matemáticas, lógica y lectura.",
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node --test web/motor.test.js"
+    "test": "node --test web/motor.test.js servidor/calificar.test.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
   },
   "engines": {
     "node": ">=20"

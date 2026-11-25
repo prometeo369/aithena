@@ -1,0 +1,9 @@
+# Despliegue en Netlify: la página estática está en web/ y la función que llama a Claude en
+# netlify/functions/. La clave va en la variable de entorno ANTHROPIC_API_KEY del sitio, nunca aquí.
+[build]
+  publish = "web"
+  command = "npm install --omit=dev"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
