@@ -4,7 +4,11 @@
     "tipo": "atribucion_postura",
     "tanda": 1,
     "tema": "lectura: voces, hechos y posturas",
-    "niveles": [1, 2, 3],
+    "niveles": [
+      1,
+      2,
+      3
+    ],
     "texto": [
       "En la junta de la secundaria Morelos, un grupo de vecinos propuso cerrar las canchas deportivas a las seis de la tarde por el ruido.",
       "Ese grupo argumentó que los partidos nocturnos molestan a las casas cercanas.",
@@ -20,11 +24,11 @@
     ],
     "tiene_error": true,
     "linea_error": 3,
-    "linea_corregida": "La propuesta de cerrar las canchas es de un grupo de vecinos, pero la autora la cuestiona porque el ruido principal viene de la avenida y cerrarlas dañaría a los jóvenes.",
+    "linea_corregida": "La propuesta es de un grupo de vecinos, y la autora la cuestiona con las mediciones del patio.",
     "solucion_correcta": [
       "El texto menciona la propuesta de cerrar las canchas deportivas a las seis de la tarde por el ruido.",
       "También recoge el argumento de que los partidos molestan a las casas cercanas.",
-      "La propuesta de cerrar las canchas es de un grupo de vecinos, pero la autora la cuestiona porque el ruido principal viene de la avenida y cerrarlas dañaría a los jóvenes.",
+      "La propuesta es de un grupo de vecinos, y la autora la cuestiona con las mediciones del patio.",
       "No, la autora no apoya cerrar las canchas; cuestiona esa propuesta."
     ],
     "respuesta_ia": "Sí, la autora la apoya.",
@@ -34,32 +38,62 @@
     "evidencia": {
       "tipo": "atribucion_texto",
       "objetivo_pregunta": "la postura de la autora sobre cerrar las canchas",
-      "afirmacion_ia": {"tipo_afirmacion": "autor_a_favor", "ia_sostiene": true}
+      "afirmacion_ia": {
+        "tipo_afirmacion": "autor_a_favor",
+        "ia_sostiene": true
+      }
     },
     "reparacion_piezas": {
       "huecos": [
         {
           "etiqueta": "De quién es la propuesta:",
           "opciones": [
-            {"texto": "La propuesta de cerrar las canchas es de un grupo de vecinos,", "correcta": true},
-            {"texto": "La propuesta de cerrar las canchas es de la autora de la nota,", "correcta": false},
-            {"texto": "El texto presenta como hecho comprobado que los partidos causan todo el ruido,", "correcta": false}
+            {
+              "texto": "La propuesta es de un grupo de vecinos,",
+              "correcta": true
+            },
+            {
+              "texto": "La propuesta es de la autora de la nota,",
+              "correcta": false
+            },
+            {
+              "texto": "La propuesta es de los jóvenes que juegan,",
+              "correcta": false
+            }
           ]
         },
         {
-          "etiqueta": "Qué postura toma la autora:",
+          "etiqueta": "Qué hace la autora con ella:",
           "opciones": [
-            {"texto": "pero la autora la cuestiona porque el ruido principal viene de la avenida y cerrarlas dañaría a los jóvenes.", "correcta": true},
-            {"texto": "y la autora coincide con cerrarlas para calmar a las casas cercanas.", "correcta": false},
-            {"texto": "y la autora no dice nada a favor ni en contra de la propuesta.", "correcta": false}
+            {
+              "texto": "y la autora la cuestiona con las mediciones del patio.",
+              "correcta": true
+            },
+            {
+              "texto": "y la autora la apoya para calmar a las casas cercanas.",
+              "correcta": false
+            },
+            {
+              "texto": "y la autora no dice si está a favor o en contra.",
+              "correcta": false
+            }
           ]
         }
       ]
     },
     "razones": [
-      {"texto": "La propuesta es de un grupo de vecinos; la autora la cuestiona señalando que el ruido viene de la avenida.", "correcta": true},
-      {"texto": "La autora apoya cerrarlas solo los fines de semana.", "correcta": false},
-      {"texto": "El texto no menciona de dónde viene el ruido.", "correcta": false}
+      {
+        "texto": "La propuesta es de un grupo de vecinos; la autora la cuestiona señalando que el ruido viene de la avenida.",
+        "correcta": true
+      },
+      {
+        "texto": "La autora apoya cerrarlas solo los fines de semana.",
+        "correcta": false
+      },
+      {
+        "texto": "El texto no menciona de dónde viene el ruido.",
+        "correcta": false
+      }
     ],
     "pistas": {
       "acepto_error": "Separa quién propone la medida y qué opina quien escribe la nota. ¿La autora coincide con esa propuesta o la cuestiona?",
@@ -69,16 +103,47 @@
     "verificacion": {
       "modelo_texto": {
         "afirmaciones_texto": [
-          {"oracion": 1, "fuente": "vecinos", "estatus": "propuesta", "tema": "cerrar_canchas", "cita_literal": "un grupo de vecinos propuso cerrar las canchas"}
+          {
+            "oracion": 1,
+            "fuente": "vecinos",
+            "estatus": "propuesta",
+            "tema": "cerrar_canchas",
+            "cita_literal": "un grupo de vecinos propuso cerrar las canchas"
+          }
         ],
-        "evaluacion_autor": {"oraciones": [3, 4], "relacion": "cuestiona", "cita_literal": "Sin embargo, la autora de la nota señala"}
+        "evaluacion_autor": {
+          "oraciones": [
+            3,
+            4
+          ],
+          "relacion": "cuestiona",
+          "cita_literal": "Sin embargo, la autora de la nota señala"
+        }
       },
       "linea_del_paso": 3,
       "lineas": [
-        {"rol": "contexto", "oracion_ref": 1, "cita_linea": "propuesta de cerrar las canchas deportivas"},
-        {"rol": "contexto", "oracion_ref": 2, "cita_linea": "molestan a las casas cercanas"},
-        {"rol": "paso", "tipo_afirmacion": "autor_a_favor", "ia_sostiene": true, "cita_linea": "la autora apoya cerrar las canchas"},
-        {"rol": "conclusion", "tipo_afirmacion": "autor_a_favor", "ia_sostiene": true, "cita_linea": "Sí, la autora apoya cerrar las canchas"}
+        {
+          "rol": "contexto",
+          "oracion_ref": 1,
+          "cita_linea": "propuesta de cerrar las canchas deportivas"
+        },
+        {
+          "rol": "contexto",
+          "oracion_ref": 2,
+          "cita_linea": "molestan a las casas cercanas"
+        },
+        {
+          "rol": "paso",
+          "tipo_afirmacion": "autor_a_favor",
+          "ia_sostiene": true,
+          "cita_linea": "la autora apoya cerrar las canchas"
+        },
+        {
+          "rol": "conclusion",
+          "tipo_afirmacion": "autor_a_favor",
+          "ia_sostiene": true,
+          "cita_linea": "Sí, la autora apoya cerrar las canchas"
+        }
       ]
     }
   },
@@ -87,7 +152,11 @@
     "tipo": "atribucion_postura",
     "tanda": 1,
     "tema": "lectura: voces, hechos y posturas",
-    "niveles": [1, 2, 3],
+    "niveles": [
+      1,
+      2,
+      3
+    ],
     "texto": [
       "En el taller de ciencias del CBTIS 82, las alumnas de segundo propusieron reutilizar el agua de los lavabos para regar el huerto escolar.",
       "Explicaron que el sistema de filtro cuesta menos que comprar pipas en época de sequía.",
@@ -103,10 +172,10 @@
     ],
     "tiene_error": true,
     "linea_error": 2,
-    "linea_corregida": "Aunque las alumnas presentaron la idea, el autor del artículo sí toma postura: coincide con la propuesta y señala que el ahorro compensa el costo.",
+    "linea_corregida": "La idea es de las alumnas de segundo, y el autor coincide con ella por el ahorro.",
     "solucion_correcta": [
       "Las alumnas de segundo propusieron reutilizar el agua de los lavabos para el huerto escolar.",
-      "Aunque las alumnas presentaron la idea, el autor del artículo sí toma postura: coincide con la propuesta y señala que el ahorro compensa el costo.",
+      "La idea es de las alumnas de segundo, y el autor coincide con ella por el ahorro.",
       "Aunque la dirección todavía analiza la fecha de instalación, la postura del autor queda clara en el texto.",
       "Sí, el autor del artículo apoya la propuesta de reutilizar el agua."
     ],
@@ -117,32 +186,62 @@
     "evidencia": {
       "tipo": "atribucion_texto",
       "objetivo_pregunta": "la postura del autor del artículo sobre reutilizar el agua",
-      "afirmacion_ia": {"tipo_afirmacion": "autor_a_favor", "ia_sostiene": false}
+      "afirmacion_ia": {
+        "tipo_afirmacion": "autor_a_favor",
+        "ia_sostiene": false
+      }
     },
     "reparacion_piezas": {
       "huecos": [
         {
-          "etiqueta": "Aunque la idea nació de otro grupo:",
+          "etiqueta": "De quién es la idea:",
           "opciones": [
-            {"texto": "Aunque las alumnas presentaron la idea,", "correcta": true},
-            {"texto": "Como la dirección todavía no instala el filtro,", "correcta": false},
-            {"texto": "Como nadie habló sobre el costo del sistema,", "correcta": false}
+            {
+              "texto": "La idea es de las alumnas de segundo,",
+              "correcta": true
+            },
+            {
+              "texto": "La idea es del autor del artículo,",
+              "correcta": false
+            },
+            {
+              "texto": "La idea es de la dirección de la escuela,",
+              "correcta": false
+            }
           ]
         },
         {
-          "etiqueta": "Qué postura toma el autor:",
+          "etiqueta": "Qué hace el autor con ella:",
           "opciones": [
-            {"texto": "el autor del artículo sí toma postura: coincide con la propuesta y señala que el ahorro compensa el costo.", "correcta": true},
-            {"texto": "el texto no indica si el autor está a favor o en contra.", "correcta": false},
-            {"texto": "el autor rechaza el sistema por considerarlo demasiado caro.", "correcta": false}
+            {
+              "texto": "y el autor coincide con ella por el ahorro.",
+              "correcta": true
+            },
+            {
+              "texto": "y el autor no dice si está de acuerdo.",
+              "correcta": false
+            },
+            {
+              "texto": "y el autor la rechaza por su costo.",
+              "correcta": false
+            }
           ]
         }
       ]
     },
     "razones": [
-      {"texto": "El texto dice que el autor coincide con la propuesta y destaca el ahorro del sistema.", "correcta": true},
-      {"texto": "La dirección ya aprobó e instaló el sistema de filtro.", "correcta": false},
-      {"texto": "El autor solo puede tener postura si él mismo inventó la propuesta.", "correcta": false}
+      {
+        "texto": "El texto dice que el autor coincide con la propuesta y destaca el ahorro del sistema.",
+        "correcta": true
+      },
+      {
+        "texto": "La dirección ya aprobó e instaló el sistema de filtro.",
+        "correcta": false
+      },
+      {
+        "texto": "El autor solo puede tener postura si él mismo inventó la propuesta.",
+        "correcta": false
+      }
     ],
     "pistas": {
       "acepto_error": "Lee todas las oraciones buscando la voz de quien escribe el artículo. ¿Se mantiene al margen o toma una postura clara?",
@@ -152,16 +251,47 @@
     "verificacion": {
       "modelo_texto": {
         "afirmaciones_texto": [
-          {"oracion": 1, "fuente": "alumnas", "estatus": "propuesta", "tema": "reutilizar_agua", "cita_literal": "las alumnas de segundo propusieron reutilizar el agua"}
+          {
+            "oracion": 1,
+            "fuente": "alumnas",
+            "estatus": "propuesta",
+            "tema": "reutilizar_agua",
+            "cita_literal": "las alumnas de segundo propusieron reutilizar el agua"
+          }
         ],
-        "evaluacion_autor": {"oraciones": [3], "relacion": "respalda", "cita_literal": "El autor del artículo coincide con la propuesta"}
+        "evaluacion_autor": {
+          "oraciones": [
+            3
+          ],
+          "relacion": "respalda",
+          "cita_literal": "El autor del artículo coincide con la propuesta"
+        }
       },
       "linea_del_paso": 2,
       "lineas": [
-        {"rol": "contexto", "oracion_ref": 1, "cita_linea": "propusieron reutilizar el agua de los lavabos"},
-        {"rol": "paso", "tipo_afirmacion": "autor_a_favor", "ia_sostiene": false, "cita_linea": "sin mostrar si el autor del artículo está de acuerdo"},
-        {"rol": "paso", "tipo_afirmacion": "autor_a_favor", "ia_sostiene": false, "cita_linea": "la opinión del autor queda abierta"},
-        {"rol": "conclusion", "tipo_afirmacion": "autor_a_favor", "ia_sostiene": false, "cita_linea": "No, no se puede asegurar si el autor apoya"}
+        {
+          "rol": "contexto",
+          "oracion_ref": 1,
+          "cita_linea": "propusieron reutilizar el agua de los lavabos"
+        },
+        {
+          "rol": "paso",
+          "tipo_afirmacion": "autor_a_favor",
+          "ia_sostiene": false,
+          "cita_linea": "sin mostrar si el autor del artículo está de acuerdo"
+        },
+        {
+          "rol": "paso",
+          "tipo_afirmacion": "autor_a_favor",
+          "ia_sostiene": false,
+          "cita_linea": "la opinión del autor queda abierta"
+        },
+        {
+          "rol": "conclusion",
+          "tipo_afirmacion": "autor_a_favor",
+          "ia_sostiene": false,
+          "cita_linea": "No, no se puede asegurar si el autor apoya"
+        }
       ]
     }
   },
@@ -170,14 +300,17 @@
     "tipo": "atribucion_postura",
     "tanda": 1,
     "tema": "lectura: voces, hechos y posturas",
-    "niveles": [2, 3],
+    "niveles": [
+      2,
+      3
+    ],
     "texto": [
       "El lunes pasado se inauguró una ciclovía de dos kilómetros frente a la preparatoria Hidalgo.",
       "Durante la primera semana, el registro municipal contó 140 bicicletas diarias en el horario de entrada.",
       "Un comerciante de la esquina opinó que la ciclovía reduciría sus ventas en la mañana.",
       "Los vecinos todavía discuten si conviene ampliar el carril hacia el parque central."
     ],
-    "enunciado": "Con base en el texto, ¿el texto da como un hecho que pasaron 140 bicicletas diarias en la primera semana?",
+    "enunciado": "Con base en el texto, ¿el texto da como un hecho que pasaron 140 bicicletas diarias en el horario de entrada de la primera semana?",
     "lineas": [
       "El texto informa que se inauguró una ciclovía frente a la preparatoria Hidalgo.",
       "La preocupación sobre las ventas aparece como la opinión de un comerciante.",
@@ -195,7 +328,10 @@
     "evidencia": {
       "tipo": "atribucion_texto",
       "objetivo_pregunta": "el dato de 140 bicicletas diarias en la primera semana",
-      "afirmacion_ia": {"tipo_afirmacion": "hecho", "ia_sostiene": true}
+      "afirmacion_ia": {
+        "tipo_afirmacion": "hecho",
+        "ia_sostiene": true
+      }
     },
     "reparacion_piezas": null,
     "razones": [],
@@ -206,16 +342,40 @@
     "verificacion": {
       "modelo_texto": {
         "afirmaciones_texto": [
-          {"oracion": 2, "fuente": "hecho_texto", "estatus": "hecho", "tema": "140_bicicletas", "cita_literal": "el registro municipal contó 140 bicicletas diarias"}
+          {
+            "oracion": 2,
+            "fuente": "hecho_texto",
+            "estatus": "hecho",
+            "tema": "140_bicicletas",
+            "cita_literal": "el registro municipal contó 140 bicicletas diarias"
+          }
         ],
         "evaluacion_autor": null
       },
       "linea_del_paso": 3,
       "lineas": [
-        {"rol": "contexto", "oracion_ref": 1, "cita_linea": "se inauguró una ciclovía frente a la preparatoria"},
-        {"rol": "contexto", "oracion_ref": 3, "cita_linea": "opinión de un comerciante"},
-        {"rol": "paso", "tipo_afirmacion": "hecho", "ia_sostiene": true, "cita_linea": "se reportan directamente como dato del registro municipal"},
-        {"rol": "conclusion", "tipo_afirmacion": "hecho", "ia_sostiene": true, "cita_linea": "Sí, el texto da como un hecho"}
+        {
+          "rol": "contexto",
+          "oracion_ref": 1,
+          "cita_linea": "se inauguró una ciclovía frente a la preparatoria"
+        },
+        {
+          "rol": "contexto",
+          "oracion_ref": 3,
+          "cita_linea": "opinión de un comerciante"
+        },
+        {
+          "rol": "paso",
+          "tipo_afirmacion": "hecho",
+          "ia_sostiene": true,
+          "cita_linea": "se reportan directamente como dato del registro municipal"
+        },
+        {
+          "rol": "conclusion",
+          "tipo_afirmacion": "hecho",
+          "ia_sostiene": true,
+          "cita_linea": "Sí, el texto da como un hecho"
+        }
       ]
     }
   },
@@ -224,11 +384,14 @@
     "tipo": "atribucion_postura",
     "tanda": 1,
     "tema": "lectura: voces, hechos y posturas",
-    "niveles": [2, 3],
+    "niveles": [
+      2,
+      3
+    ],
     "texto": [
       "La preparatoria San Miguel cambió este semestre el horario límite de tareas digitales de medianoche a las ocho de la noche.",
       "El coordinador académico opinó que el nuevo horario hará que los alumnos duerman dos horas más.",
-      "Hasta hoy, el plantel todavía no ha medido cuántas horas duermen los estudiantes con el cambio.",
+      "Sin embargo, hasta hoy el plantel todavía no ha medido cuántas horas duermen los estudiantes con el cambio.",
       "La sociedad de alumnos pidió revisar los resultados al terminar el primer parcial."
     ],
     "enunciado": "De acuerdo con el texto, ¿se puede asegurar como un hecho comprobado que el nuevo horario hace dormir dos horas más a los alumnos?",
@@ -249,7 +412,10 @@
     "evidencia": {
       "tipo": "atribucion_texto",
       "objetivo_pregunta": "si el nuevo horario hace dormir dos horas más a los alumnos",
-      "afirmacion_ia": {"tipo_afirmacion": "hecho", "ia_sostiene": false}
+      "afirmacion_ia": {
+        "tipo_afirmacion": "hecho",
+        "ia_sostiene": false
+      }
     },
     "reparacion_piezas": null,
     "razones": [],
@@ -260,17 +426,44 @@
     "verificacion": {
       "modelo_texto": {
         "afirmaciones_texto": [
-          {"oracion": 2, "fuente": "coordinador", "estatus": "opinion", "tema": "duermen_dos_horas_mas", "cita_literal": "El coordinador académico opinó que el nuevo horario hará que los alumnos duerman dos horas más"}
+          {
+            "oracion": 2,
+            "fuente": "coordinador",
+            "estatus": "opinion",
+            "tema": "duermen_dos_horas_mas",
+            "cita_literal": "El coordinador académico opinó que el nuevo horario hará que los alumnos duerman dos horas más"
+          }
         ],
         "evaluacion_autor": null,
-        "soporte": {"oracion": 3, "cita_literal": "todavía no ha medido cuántas horas duermen"}
+        "soporte": {
+          "oracion": 3,
+          "cita_literal": "todavía no ha medido cuántas horas duermen"
+        }
       },
       "linea_del_paso": 3,
       "lineas": [
-        {"rol": "contexto", "oracion_ref": 1, "cita_linea": "horario límite de las tareas digitales"},
-        {"rol": "contexto", "oracion_ref": 2, "cita_linea": "opina que los alumnos dormirán dos horas más"},
-        {"rol": "paso", "tipo_afirmacion": "hecho", "ia_sostiene": false, "cita_linea": "no es un hecho comprobado"},
-        {"rol": "conclusion", "tipo_afirmacion": "hecho", "ia_sostiene": false, "cita_linea": "No, no se puede asegurar como un hecho comprobado"}
+        {
+          "rol": "contexto",
+          "oracion_ref": 1,
+          "cita_linea": "horario límite de las tareas digitales"
+        },
+        {
+          "rol": "contexto",
+          "oracion_ref": 2,
+          "cita_linea": "opina que los alumnos dormirán dos horas más"
+        },
+        {
+          "rol": "paso",
+          "tipo_afirmacion": "hecho",
+          "ia_sostiene": false,
+          "cita_linea": "no es un hecho comprobado"
+        },
+        {
+          "rol": "conclusion",
+          "tipo_afirmacion": "hecho",
+          "ia_sostiene": false,
+          "cita_linea": "No, no se puede asegurar como un hecho comprobado"
+        }
       ]
     }
   },
@@ -279,7 +472,11 @@
     "tipo": "atribucion_postura",
     "tanda": 1,
     "tema": "lectura: voces, hechos y posturas",
-    "niveles": [1, 2, 3],
+    "niveles": [
+      1,
+      2,
+      3
+    ],
     "texto": [
       "La directora de la secundaria Benito Juárez prohibió los celulares en el salón desde agosto.",
       "En la junta con las familias, aseguró que la medida ya subió las calificaciones de todos los grupos.",
@@ -295,11 +492,11 @@
     ],
     "tiene_error": true,
     "linea_error": 3,
-    "linea_corregida": "Eso lo aseguró la directora, y el texto aclara que la escuela todavía no ha comparado las calificaciones, así que no es un hecho comprobado.",
+    "linea_corregida": "Eso lo asegura la directora, pero aún no se ha comparado, así que no es un hecho comprobado.",
     "solucion_correcta": [
       "Desde agosto, la directora prohibió los celulares en el salón.",
       "En la junta con las familias, la directora habló de las calificaciones.",
-      "Eso lo aseguró la directora, y el texto aclara que la escuela todavía no ha comparado las calificaciones, así que no es un hecho comprobado.",
+      "Eso lo asegura la directora, pero aún no se ha comparado, así que no es un hecho comprobado.",
       "No, no se puede asegurar como un hecho comprobado; es lo que asegura la directora."
     ],
     "respuesta_ia": "Sí, es un hecho comprobado.",
@@ -309,32 +506,62 @@
     "evidencia": {
       "tipo": "atribucion_texto",
       "objetivo_pregunta": "si la medida subió las calificaciones",
-      "afirmacion_ia": {"tipo_afirmacion": "hecho", "ia_sostiene": true}
+      "afirmacion_ia": {
+        "tipo_afirmacion": "hecho",
+        "ia_sostiene": true
+      }
     },
     "reparacion_piezas": {
       "huecos": [
         {
           "etiqueta": "De dónde sale la idea:",
           "opciones": [
-            {"texto": "Eso lo aseguró la directora, y el texto aclara que la escuela todavía no ha comparado las calificaciones,", "correcta": true},
-            {"texto": "El texto dice que la medida ya subió las calificaciones de todos los grupos,", "correcta": false},
-            {"texto": "Como algunas familias pidieron ver los resultados,", "correcta": false}
+            {
+              "texto": "Eso lo asegura la directora, pero aún no se ha comparado,",
+              "correcta": true
+            },
+            {
+              "texto": "Eso lo comprobó la escuela al comparar calificaciones,",
+              "correcta": false
+            },
+            {
+              "texto": "Eso lo pidieron algunas familias en la junta escolar,",
+              "correcta": false
+            }
           ]
         },
         {
           "etiqueta": "Qué se concluye:",
           "opciones": [
-            {"texto": "así que no es un hecho comprobado.", "correcta": true},
-            {"texto": "así que es un hecho comprobado.", "correcta": false},
-            {"texto": "así que está comprobado que las calificaciones bajaron.", "correcta": false}
+            {
+              "texto": "así que no es un hecho comprobado.",
+              "correcta": true
+            },
+            {
+              "texto": "así que ya quedó probado por la escuela.",
+              "correcta": false
+            },
+            {
+              "texto": "así que las calificaciones bajaron.",
+              "correcta": false
+            }
           ]
         }
       ]
     },
     "razones": [
-      {"texto": "Lo asegura la directora, y el texto aclara que todavía no se han comparado las calificaciones.", "correcta": true},
-      {"texto": "El texto dice que las calificaciones bajaron.", "correcta": false},
-      {"texto": "La directora no habló de calificaciones en la junta.", "correcta": false}
+      {
+        "texto": "Lo asegura la directora, y el texto aclara que todavía no se han comparado las calificaciones.",
+        "correcta": true
+      },
+      {
+        "texto": "El texto dice que las calificaciones bajaron.",
+        "correcta": false
+      },
+      {
+        "texto": "La directora no habló de calificaciones en la junta.",
+        "correcta": false
+      }
     ],
     "pistas": {
       "acepto_error": "¿Quién dice que las calificaciones subieron? ¿Hay alguna oración que diga si eso ya se midió?",
@@ -344,17 +571,44 @@
     "verificacion": {
       "modelo_texto": {
         "afirmaciones_texto": [
-          {"oracion": 2, "fuente": "directora", "estatus": "opinion", "tema": "subieron_calificaciones", "cita_literal": "aseguró que la medida ya subió las calificaciones"}
+          {
+            "oracion": 2,
+            "fuente": "directora",
+            "estatus": "opinion",
+            "tema": "subieron_calificaciones",
+            "cita_literal": "aseguró que la medida ya subió las calificaciones"
+          }
         ],
         "evaluacion_autor": null,
-        "soporte": {"oracion": 3, "cita_literal": "todavía no ha comparado las calificaciones"}
+        "soporte": {
+          "oracion": 3,
+          "cita_literal": "todavía no ha comparado las calificaciones"
+        }
       },
       "linea_del_paso": 3,
       "lineas": [
-        {"rol": "contexto", "oracion_ref": 1, "cita_linea": "la directora prohibió los celulares"},
-        {"rol": "contexto", "oracion_ref": 2, "cita_linea": "la directora habló de las calificaciones"},
-        {"rol": "paso", "tipo_afirmacion": "hecho", "ia_sostiene": true, "cita_linea": "así que es un hecho comprobado"},
-        {"rol": "conclusion", "tipo_afirmacion": "hecho", "ia_sostiene": true, "cita_linea": "Sí, se puede asegurar como un hecho comprobado"}
+        {
+          "rol": "contexto",
+          "oracion_ref": 1,
+          "cita_linea": "la directora prohibió los celulares"
+        },
+        {
+          "rol": "contexto",
+          "oracion_ref": 2,
+          "cita_linea": "la directora habló de las calificaciones"
+        },
+        {
+          "rol": "paso",
+          "tipo_afirmacion": "hecho",
+          "ia_sostiene": true,
+          "cita_linea": "así que es un hecho comprobado"
+        },
+        {
+          "rol": "conclusion",
+          "tipo_afirmacion": "hecho",
+          "ia_sostiene": true,
+          "cita_linea": "Sí, se puede asegurar como un hecho comprobado"
+        }
       ]
     }
   },
@@ -363,28 +617,32 @@
     "tipo": "atribucion_postura",
     "tanda": 1,
     "tema": "lectura: voces, hechos y posturas",
-    "niveles": [1, 2, 3],
+    "niveles": [
+      1,
+      2,
+      3
+    ],
     "texto": [
       "La feria del libro de la colonia Santa Rosa duró tres días en la plaza principal.",
       "Un vecino opinó en redes que la feria fue un fracaso porque casi nadie compró libros.",
-      "Según el conteo de la taquilla, entraron 2,300 personas en los tres días.",
+      "Según el registro de entrada, llegaron 2,300 personas en los tres días.",
       "Los organizadores planean repetirla en primavera."
     ],
     "enunciado": "Según el texto, ¿se da como un hecho que a la feria entraron 2,300 personas?",
     "lineas": [
       "La feria del libro de la colonia Santa Rosa duró tres días.",
-      "Un vecino opinó que la feria fue un fracaso.",
-      "La cifra de 2,300 personas aparece en un texto donde hay opiniones, así que también es solo una opinión.",
-      "No, no se da como un hecho que entraran 2,300 personas."
+      "La cifra de 2,300 personas aparece junto a la opinión de un vecino, así que también es solo una opinión.",
+      "Por eso el texto no da ningún dato comprobado sobre cuánta gente fue.",
+      "No, no se da como un hecho que llegaran 2,300 personas."
     ],
     "tiene_error": true,
-    "linea_error": 3,
-    "linea_corregida": "La cifra sale del conteo de la taquilla, no de la opinión del vecino, así que el texto sí la da como un hecho.",
+    "linea_error": 2,
+    "linea_corregida": "La cifra sale del registro de entrada, así que el texto sí la da como un hecho.",
     "solucion_correcta": [
       "La feria del libro de la colonia Santa Rosa duró tres días.",
-      "Un vecino opinó que la feria fue un fracaso.",
-      "La cifra sale del conteo de la taquilla, no de la opinión del vecino, así que el texto sí la da como un hecho.",
-      "Sí, el texto da como un hecho que entraron 2,300 personas."
+      "La cifra sale del registro de entrada, así que el texto sí la da como un hecho.",
+      "Lo del fracaso es solo la opinión de un vecino sobre la feria.",
+      "Sí, el texto da como un hecho que llegaron 2,300 personas."
     ],
     "respuesta_ia": "No, no lo da como un hecho.",
     "respuesta_correcta": "Sí, lo da como un hecho.",
@@ -393,32 +651,62 @@
     "evidencia": {
       "tipo": "atribucion_texto",
       "objetivo_pregunta": "el dato de 2,300 personas en la feria",
-      "afirmacion_ia": {"tipo_afirmacion": "hecho", "ia_sostiene": false}
+      "afirmacion_ia": {
+        "tipo_afirmacion": "hecho",
+        "ia_sostiene": false
+      }
     },
     "reparacion_piezas": {
       "huecos": [
         {
           "etiqueta": "De dónde sale la cifra:",
           "opciones": [
-            {"texto": "La cifra sale del conteo de la taquilla, no de la opinión del vecino,", "correcta": true},
-            {"texto": "La cifra aparece en un texto donde hay opiniones,", "correcta": false},
-            {"texto": "Como los organizadores planean repetir la feria,", "correcta": false}
+            {
+              "texto": "La cifra sale del registro de entrada,",
+              "correcta": true
+            },
+            {
+              "texto": "La cifra sale de lo que opinó un vecino,",
+              "correcta": false
+            },
+            {
+              "texto": "La cifra sale de lo que planean los organizadores,",
+              "correcta": false
+            }
           ]
         },
         {
           "etiqueta": "Qué se concluye:",
           "opciones": [
-            {"texto": "así que el texto sí la da como un hecho.", "correcta": true},
-            {"texto": "así que también es solo una opinión.", "correcta": false},
-            {"texto": "así que está comprobado que la feria fue un éxito.", "correcta": false}
+            {
+              "texto": "así que el texto sí la da como un hecho.",
+              "correcta": true
+            },
+            {
+              "texto": "así que el texto la da como una opinión.",
+              "correcta": false
+            },
+            {
+              "texto": "así que el texto la da como un deseo.",
+              "correcta": false
+            }
           ]
         }
       ]
     },
     "razones": [
-      {"texto": "La cifra viene del conteo de la taquilla, que el texto da como dato; la opinión es solo la del vecino.", "correcta": true},
-      {"texto": "El texto dice que casi nadie fue a la feria.", "correcta": false},
-      {"texto": "Una cifra solo es un hecho si la da el gobierno.", "correcta": false}
+      {
+        "texto": "La cifra viene del registro de entrada, que el texto da como dato; la opinión es solo la del vecino.",
+        "correcta": true
+      },
+      {
+        "texto": "El texto dice que casi nadie fue a la feria.",
+        "correcta": false
+      },
+      {
+        "texto": "Una cifra solo es un hecho si la da el gobierno.",
+        "correcta": false
+      }
     ],
     "pistas": {
       "acepto_error": "Separa las voces del texto: ¿de dónde sale el número de personas, de la opinión del vecino o de otra fuente?",
@@ -428,16 +716,41 @@
     "verificacion": {
       "modelo_texto": {
         "afirmaciones_texto": [
-          {"oracion": 3, "fuente": "hecho_texto", "estatus": "hecho", "tema": "asistencia", "cita_literal": "Según el conteo de la taquilla, entraron 2,300 personas"}
+          {
+            "oracion": 3,
+            "fuente": "hecho_texto",
+            "estatus": "hecho",
+            "tema": "asistencia",
+            "cita_literal": "Según el registro de entrada, llegaron 2,300 personas"
+          }
         ],
         "evaluacion_autor": null
       },
-      "linea_del_paso": 3,
+      "linea_del_paso": 2,
       "lineas": [
-        {"rol": "contexto", "oracion_ref": 1, "cita_linea": "duró tres días"},
-        {"rol": "contexto", "oracion_ref": 2, "cita_linea": "Un vecino opinó que la feria fue un fracaso"},
-        {"rol": "paso", "tipo_afirmacion": "hecho", "ia_sostiene": false, "cita_linea": "también es solo una opinión"},
-        {"rol": "conclusion", "tipo_afirmacion": "hecho", "ia_sostiene": false, "cita_linea": "No, no se da como un hecho"}
+        {
+          "rol": "contexto",
+          "oracion_ref": 1,
+          "cita_linea": "duró tres días"
+        },
+        {
+          "rol": "paso",
+          "tipo_afirmacion": "hecho",
+          "ia_sostiene": false,
+          "cita_linea": "también es solo una opinión"
+        },
+        {
+          "rol": "paso",
+          "tipo_afirmacion": "hecho",
+          "ia_sostiene": false,
+          "cita_linea": "no da ningún dato comprobado"
+        },
+        {
+          "rol": "conclusion",
+          "tipo_afirmacion": "hecho",
+          "ia_sostiene": false,
+          "cita_linea": "No, no se da como un hecho"
+        }
       ]
     }
   },
@@ -446,7 +759,10 @@
     "tipo": "atribucion_postura",
     "tanda": 1,
     "tema": "lectura: voces, hechos y posturas",
-    "niveles": [2, 3],
+    "niveles": [
+      2,
+      3
+    ],
     "texto": [
       "Un grupo de alumnas de 3.° C propuso abrir un club de tareas en la biblioteca a la hora de la salida.",
       "Dijeron que muchos compañeros no tienen un lugar tranquilo para estudiar en casa.",
@@ -457,7 +773,7 @@
     "lineas": [
       "Las alumnas de 3.° C propusieron abrir un club de tareas en la biblioteca.",
       "Su razón es que muchos compañeros no tienen dónde estudiar con calma en casa.",
-      "El autor de la nota dice que respalda la idea y recuerda que la biblioteca ya tiene mesas y wifi.",
+      "El autor de la nota respalda la idea y recuerda que la biblioteca ya tiene mesas y wifi.",
       "Sí, el autor de la nota apoya la propuesta del club de tareas."
     ],
     "tiene_error": false,
@@ -471,7 +787,10 @@
     "evidencia": {
       "tipo": "atribucion_texto",
       "objetivo_pregunta": "la postura del autor sobre el club de tareas",
-      "afirmacion_ia": {"tipo_afirmacion": "autor_a_favor", "ia_sostiene": true}
+      "afirmacion_ia": {
+        "tipo_afirmacion": "autor_a_favor",
+        "ia_sostiene": true
+      }
     },
     "reparacion_piezas": null,
     "razones": [],
@@ -482,16 +801,46 @@
     "verificacion": {
       "modelo_texto": {
         "afirmaciones_texto": [
-          {"oracion": 1, "fuente": "alumnas", "estatus": "propuesta", "tema": "club_de_tareas", "cita_literal": "propuso abrir un club de tareas"}
+          {
+            "oracion": 1,
+            "fuente": "alumnas",
+            "estatus": "propuesta",
+            "tema": "club_de_tareas",
+            "cita_literal": "propuso abrir un club de tareas"
+          }
         ],
-        "evaluacion_autor": {"oraciones": [3], "relacion": "respalda", "cita_literal": "El autor de la nota respalda la idea"}
+        "evaluacion_autor": {
+          "oraciones": [
+            3
+          ],
+          "relacion": "respalda",
+          "cita_literal": "El autor de la nota respalda la idea"
+        }
       },
       "linea_del_paso": 3,
       "lineas": [
-        {"rol": "contexto", "oracion_ref": 1, "cita_linea": "propusieron abrir un club de tareas"},
-        {"rol": "contexto", "oracion_ref": 2, "cita_linea": "no tienen dónde estudiar con calma"},
-        {"rol": "paso", "tipo_afirmacion": "autor_a_favor", "ia_sostiene": true, "cita_linea": "dice que respalda la idea"},
-        {"rol": "conclusion", "tipo_afirmacion": "autor_a_favor", "ia_sostiene": true, "cita_linea": "Sí, el autor de la nota apoya la propuesta"}
+        {
+          "rol": "contexto",
+          "oracion_ref": 1,
+          "cita_linea": "propusieron abrir un club de tareas"
+        },
+        {
+          "rol": "contexto",
+          "oracion_ref": 2,
+          "cita_linea": "no tienen dónde estudiar con calma"
+        },
+        {
+          "rol": "paso",
+          "tipo_afirmacion": "autor_a_favor",
+          "ia_sostiene": true,
+          "cita_linea": "respalda la idea"
+        },
+        {
+          "rol": "conclusion",
+          "tipo_afirmacion": "autor_a_favor",
+          "ia_sostiene": true,
+          "cita_linea": "Sí, el autor de la nota apoya la propuesta"
+        }
       ]
     }
   },
@@ -500,7 +849,10 @@
     "tipo": "atribucion_postura",
     "tanda": 1,
     "tema": "lectura: voces, hechos y posturas",
-    "niveles": [2, 3],
+    "niveles": [
+      2,
+      3
+    ],
     "texto": [
       "La sociedad de alumnos del CETis 50 propuso cambiar el uniforme por playera y pants todos los días.",
       "Sus integrantes argumentaron que la ropa deportiva es más cómoda en temporada de calor.",
@@ -525,7 +877,10 @@
     "evidencia": {
       "tipo": "atribucion_texto",
       "objetivo_pregunta": "la postura del periódico sobre el cambio de uniforme",
-      "afirmacion_ia": {"tipo_afirmacion": "autor_a_favor", "ia_sostiene": false}
+      "afirmacion_ia": {
+        "tipo_afirmacion": "autor_a_favor",
+        "ia_sostiene": false
+      }
     },
     "reparacion_piezas": null,
     "razones": [],
@@ -536,16 +891,46 @@
     "verificacion": {
       "modelo_texto": {
         "afirmaciones_texto": [
-          {"oracion": 1, "fuente": "sociedad_de_alumnos", "estatus": "propuesta", "tema": "uniforme", "cita_literal": "propuso cambiar el uniforme"}
+          {
+            "oracion": 1,
+            "fuente": "sociedad_de_alumnos",
+            "estatus": "propuesta",
+            "tema": "uniforme",
+            "cita_literal": "propuso cambiar el uniforme"
+          }
         ],
-        "evaluacion_autor": {"oraciones": [3], "relacion": "reporta_sin_postura", "cita_literal": "El periódico escolar publicó la propuesta"}
+        "evaluacion_autor": {
+          "oraciones": [
+            3
+          ],
+          "relacion": "reporta_sin_postura",
+          "cita_literal": "El periódico escolar publicó la propuesta"
+        }
       },
       "linea_del_paso": 3,
       "lineas": [
-        {"rol": "contexto", "oracion_ref": 1, "cita_linea": "propuso cambiar el uniforme"},
-        {"rol": "contexto", "oracion_ref": 2, "cita_linea": "más cómoda cuando hace calor"},
-        {"rol": "paso", "tipo_afirmacion": "autor_a_favor", "ia_sostiene": false, "cita_linea": "sin decir si está a favor o en contra"},
-        {"rol": "conclusion", "tipo_afirmacion": "autor_a_favor", "ia_sostiene": false, "cita_linea": "No, no se puede asegurar que el periódico apoye"}
+        {
+          "rol": "contexto",
+          "oracion_ref": 1,
+          "cita_linea": "propuso cambiar el uniforme"
+        },
+        {
+          "rol": "contexto",
+          "oracion_ref": 2,
+          "cita_linea": "más cómoda cuando hace calor"
+        },
+        {
+          "rol": "paso",
+          "tipo_afirmacion": "autor_a_favor",
+          "ia_sostiene": false,
+          "cita_linea": "sin decir si está a favor o en contra"
+        },
+        {
+          "rol": "conclusion",
+          "tipo_afirmacion": "autor_a_favor",
+          "ia_sostiene": false,
+          "cita_linea": "No, no se puede asegurar que el periódico apoye"
+        }
       ]
     }
   },
@@ -554,7 +939,11 @@
     "tipo": "atribucion_postura",
     "tanda": 1,
     "tema": "lectura: voces, hechos y posturas",
-    "niveles": [1, 2, 3],
+    "niveles": [
+      1,
+      2,
+      3
+    ],
     "texto": [
       "Una cadena de tiendas propuso vender comida rápida dentro de las escuelas de la ciudad.",
       "Sus representantes dijeron que así los alumnos tendrían comida caliente a buen precio.",
@@ -570,11 +959,11 @@
     ],
     "tiene_error": true,
     "linea_error": 3,
-    "linea_corregida": "La propuesta es de la cadena de tiendas, y la autora la cuestiona porque la cooperativa ya vende comida caliente y más sana.",
+    "linea_corregida": "La propuesta es de una cadena de tiendas, y la autora la cuestiona: la cooperativa ya vende comida.",
     "solucion_correcta": [
       "Una cadena de tiendas propuso vender comida rápida dentro de las escuelas.",
       "Sus representantes dicen que los alumnos tendrían comida caliente a buen precio.",
-      "La propuesta es de la cadena de tiendas, y la autora la cuestiona porque la cooperativa ya vende comida caliente y más sana.",
+      "La propuesta es de una cadena de tiendas, y la autora la cuestiona: la cooperativa ya vende comida.",
       "No, la autora no apoya la propuesta; la cuestiona."
     ],
     "respuesta_ia": "Sí, la autora la apoya.",
@@ -584,32 +973,62 @@
     "evidencia": {
       "tipo": "atribucion_texto",
       "objetivo_pregunta": "la postura de la autora sobre vender comida rápida en las escuelas",
-      "afirmacion_ia": {"tipo_afirmacion": "autor_a_favor", "ia_sostiene": true}
+      "afirmacion_ia": {
+        "tipo_afirmacion": "autor_a_favor",
+        "ia_sostiene": true
+      }
     },
     "reparacion_piezas": {
       "huecos": [
         {
           "etiqueta": "De quién es la propuesta:",
           "opciones": [
-            {"texto": "La propuesta es de la cadena de tiendas,", "correcta": true},
-            {"texto": "La propuesta es de la autora del artículo,", "correcta": false},
-            {"texto": "El texto presenta como hecho que la comida rápida es sana,", "correcta": false}
+            {
+              "texto": "La propuesta es de una cadena de tiendas,",
+              "correcta": true
+            },
+            {
+              "texto": "La propuesta es de la autora del artículo,",
+              "correcta": false
+            },
+            {
+              "texto": "La propuesta es del ayuntamiento de la ciudad,",
+              "correcta": false
+            }
           ]
         },
         {
-          "etiqueta": "Qué postura toma la autora:",
+          "etiqueta": "Qué hace la autora con ella:",
           "opciones": [
-            {"texto": "y la autora la cuestiona porque la cooperativa ya vende comida caliente y más sana.", "correcta": true},
-            {"texto": "y la autora la apoya porque explica la propuesta con detalle.", "correcta": false},
-            {"texto": "y la autora no dice nada a favor ni en contra.", "correcta": false}
+            {
+              "texto": "y la autora la cuestiona: la cooperativa ya vende comida.",
+              "correcta": true
+            },
+            {
+              "texto": "y la autora la apoya: los alumnos comerían barato.",
+              "correcta": false
+            },
+            {
+              "texto": "y la autora no dice si la apoya o la rechaza.",
+              "correcta": false
+            }
           ]
         }
       ]
     },
     "razones": [
-      {"texto": "La propuesta es de la cadena de tiendas; la autora la cuestiona porque la cooperativa ya vende comida más sana.", "correcta": true},
-      {"texto": "El texto no dice quién propuso vender comida rápida.", "correcta": false},
-      {"texto": "La autora apoya la propuesta, pero solo en algunas escuelas.", "correcta": false}
+      {
+        "texto": "La propuesta es de la cadena de tiendas; la autora la cuestiona porque la cooperativa ya vende comida más sana.",
+        "correcta": true
+      },
+      {
+        "texto": "El texto no dice quién propuso vender comida rápida.",
+        "correcta": false
+      },
+      {
+        "texto": "La autora apoya la propuesta, pero solo en algunas escuelas.",
+        "correcta": false
+      }
     ],
     "pistas": {
       "acepto_error": "¿Quién propone vender comida rápida y quién escribe el artículo? Busca la oración donde la autora dice qué piensa.",
@@ -619,16 +1038,46 @@
     "verificacion": {
       "modelo_texto": {
         "afirmaciones_texto": [
-          {"oracion": 1, "fuente": "cadena_de_tiendas", "estatus": "propuesta", "tema": "comida_rapida", "cita_literal": "propuso vender comida rápida"}
+          {
+            "oracion": 1,
+            "fuente": "cadena_de_tiendas",
+            "estatus": "propuesta",
+            "tema": "comida_rapida",
+            "cita_literal": "propuso vender comida rápida"
+          }
         ],
-        "evaluacion_autor": {"oraciones": [3], "relacion": "cuestiona", "cita_literal": "la autora del artículo cuestiona la idea"}
+        "evaluacion_autor": {
+          "oraciones": [
+            3
+          ],
+          "relacion": "cuestiona",
+          "cita_literal": "la autora del artículo cuestiona la idea"
+        }
       },
       "linea_del_paso": 3,
       "lineas": [
-        {"rol": "contexto", "oracion_ref": 1, "cita_linea": "propuso vender comida rápida"},
-        {"rol": "contexto", "oracion_ref": 2, "cita_linea": "comida caliente a buen precio"},
-        {"rol": "paso", "tipo_afirmacion": "autor_a_favor", "ia_sostiene": true, "cita_linea": "la autora está a favor de vender comida rápida"},
-        {"rol": "conclusion", "tipo_afirmacion": "autor_a_favor", "ia_sostiene": true, "cita_linea": "Sí, la autora apoya que se venda comida rápida"}
+        {
+          "rol": "contexto",
+          "oracion_ref": 1,
+          "cita_linea": "propuso vender comida rápida"
+        },
+        {
+          "rol": "contexto",
+          "oracion_ref": 2,
+          "cita_linea": "comida caliente a buen precio"
+        },
+        {
+          "rol": "paso",
+          "tipo_afirmacion": "autor_a_favor",
+          "ia_sostiene": true,
+          "cita_linea": "la autora está a favor de vender comida rápida"
+        },
+        {
+          "rol": "conclusion",
+          "tipo_afirmacion": "autor_a_favor",
+          "ia_sostiene": true,
+          "cita_linea": "Sí, la autora apoya que se venda comida rápida"
+        }
       ]
     }
   },
@@ -637,7 +1086,10 @@
     "tipo": "atribucion_postura",
     "tanda": 1,
     "tema": "lectura: voces, hechos y posturas",
-    "niveles": [2, 3],
+    "niveles": [
+      2,
+      3
+    ],
     "texto": [
       "Un grupo de madres y padres propuso sembrar árboles en el estacionamiento de la secundaria.",
       "Explicaron que la sombra bajaría el calor de los salones de la planta baja.",
@@ -648,7 +1100,7 @@
     "lineas": [
       "Un grupo de madres y padres propuso sembrar árboles en el estacionamiento.",
       "Su razón es que la sombra bajaría el calor de los salones.",
-      "La autora dice que apoya la propuesta y agrega que los árboles también reducirían el polvo.",
+      "La autora apoya la propuesta y agrega que los árboles también reducirían el polvo.",
       "Sí, la autora apoya la propuesta de sembrar árboles."
     ],
     "tiene_error": false,
@@ -662,7 +1114,10 @@
     "evidencia": {
       "tipo": "atribucion_texto",
       "objetivo_pregunta": "la postura de la autora sobre sembrar árboles",
-      "afirmacion_ia": {"tipo_afirmacion": "autor_a_favor", "ia_sostiene": true}
+      "afirmacion_ia": {
+        "tipo_afirmacion": "autor_a_favor",
+        "ia_sostiene": true
+      }
     },
     "reparacion_piezas": null,
     "razones": [],
@@ -673,16 +1128,130 @@
     "verificacion": {
       "modelo_texto": {
         "afirmaciones_texto": [
-          {"oracion": 1, "fuente": "familias", "estatus": "propuesta", "tema": "arboles", "cita_literal": "propuso sembrar árboles"}
+          {
+            "oracion": 1,
+            "fuente": "familias",
+            "estatus": "propuesta",
+            "tema": "arboles",
+            "cita_literal": "propuso sembrar árboles"
+          }
         ],
-        "evaluacion_autor": {"oraciones": [3], "relacion": "respalda", "cita_literal": "La autora del artículo apoya la propuesta"}
+        "evaluacion_autor": {
+          "oraciones": [
+            3
+          ],
+          "relacion": "respalda",
+          "cita_literal": "La autora del artículo apoya la propuesta"
+        }
       },
       "linea_del_paso": 3,
       "lineas": [
-        {"rol": "contexto", "oracion_ref": 1, "cita_linea": "propuso sembrar árboles"},
-        {"rol": "contexto", "oracion_ref": 2, "cita_linea": "bajaría el calor de los salones"},
-        {"rol": "paso", "tipo_afirmacion": "autor_a_favor", "ia_sostiene": true, "cita_linea": "dice que apoya la propuesta"},
-        {"rol": "conclusion", "tipo_afirmacion": "autor_a_favor", "ia_sostiene": true, "cita_linea": "Sí, la autora apoya la propuesta"}
+        {
+          "rol": "contexto",
+          "oracion_ref": 1,
+          "cita_linea": "propuso sembrar árboles"
+        },
+        {
+          "rol": "contexto",
+          "oracion_ref": 2,
+          "cita_linea": "bajaría el calor de los salones"
+        },
+        {
+          "rol": "paso",
+          "tipo_afirmacion": "autor_a_favor",
+          "ia_sostiene": true,
+          "cita_linea": "apoya la propuesta"
+        },
+        {
+          "rol": "conclusion",
+          "tipo_afirmacion": "autor_a_favor",
+          "ia_sostiene": true,
+          "cita_linea": "Sí, la autora apoya la propuesta"
+        }
+      ]
+    }
+  },
+  {
+    "id": "atribucion_postura-ej-c",
+    "tipo": "atribucion_postura",
+    "tanda": 1,
+    "tema": "lectura: voces, hechos y posturas",
+    "niveles": [
+      2,
+      3
+    ],
+    "texto": [
+      "El municipio abrió un comedor comunitario junto a la telesecundaria del pueblo.",
+      "Según el registro del comedor, se sirvieron 320 comidas en la primera semana.",
+      "Una vecina opinó que el menú debería incluir más fruta.",
+      "El comedor abre de lunes a viernes."
+    ],
+    "enunciado": "Según el texto, ¿se da como un hecho que se sirvieron 320 comidas en la primera semana?",
+    "lineas": [
+      "El texto cuenta que el municipio abrió un comedor comunitario.",
+      "Lo de la fruta es la opinión de una vecina.",
+      "Las 320 comidas salen del registro del comedor, que el texto da como dato.",
+      "Sí, el texto da como un hecho que se sirvieron 320 comidas en la primera semana."
+    ],
+    "tiene_error": false,
+    "linea_error": null,
+    "linea_corregida": null,
+    "solucion_correcta": null,
+    "respuesta_ia": "Sí, lo da como un hecho.",
+    "respuesta_correcta": "Sí, lo da como un hecho.",
+    "regla": "Un dato de un registro que el texto reporta es un hecho del texto; una opinión de alguien, no.",
+    "jugada": "separar_voces",
+    "evidencia": {
+      "tipo": "atribucion_texto",
+      "objetivo_pregunta": "el dato de las 320 comidas",
+      "afirmacion_ia": {
+        "tipo_afirmacion": "hecho",
+        "ia_sostiene": true
+      }
+    },
+    "reparacion_piezas": null,
+    "razones": [],
+    "pistas": {
+      "falsa_alarma": "Distingue qué es opinión de alguien y qué es un dato de un registro.",
+      "prueba_no_cuadra": "Toca la oración que trae el dato y elige cómo lo presenta el texto."
+    },
+    "verificacion": {
+      "modelo_texto": {
+        "afirmaciones_texto": [
+          {
+            "oracion": 2,
+            "fuente": "hecho_texto",
+            "estatus": "hecho",
+            "tema": "comidas",
+            "cita_literal": "Según el registro del comedor, se sirvieron 320 comidas"
+          }
+        ],
+        "evaluacion_autor": null
+      },
+      "linea_del_paso": 3,
+      "lineas": [
+        {
+          "rol": "contexto",
+          "oracion_ref": 1,
+          "cita_linea": "abrió un comedor comunitario"
+        },
+        {
+          "rol": "contexto",
+          "oracion_ref": 3,
+          "cita_linea": "la opinión de una vecina"
+        },
+        {
+          "rol": "paso",
+          "tipo_afirmacion": "hecho",
+          "ia_sostiene": true,
+          "cita_linea": "salen del registro del comedor"
+        },
+        {
+          "rol": "conclusion",
+          "tipo_afirmacion": "hecho",
+          "ia_sostiene": true,
+          "cita_linea": "Sí, el texto da como un hecho"
+        }
       ]
     }
   }

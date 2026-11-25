@@ -35,7 +35,7 @@ def test_la_pagina_carga_el_mismo_banco():
 
 
 def test_mitad_de_controles_por_tipo():
-    cuenta = Counter((c.tipo, c.tiene_error) for c in BANCO)
+    cuenta = Counter((c.tipo, c.tiene_error) for c in BANCO if "-ej-" not in c.id)   # el ejemplo resuelto no se juega
     for tipo in {c.tipo for c in BANCO}:
         assert cuenta[(tipo, True)] == cuenta[(tipo, False)] >= 3, tipo
 
@@ -239,7 +239,7 @@ def test_hay_dos_tipos_de_lectura_balanceados():
     assert {c.tipo for c in LECTURA} == {"alcance_cuantificador", "atribucion_postura"}
     for tipo in {"alcance_cuantificador", "atribucion_postura"}:
         e = [c for c in LECTURA if c.tipo == tipo and c.tiene_error]
-        k = [c for c in LECTURA if c.tipo == tipo and not c.tiene_error]
+        k = [c for c in LECTURA if c.tipo == tipo and not c.tiene_error and "-ej-" not in c.id]
         assert len(e) == len(k) >= 4, tipo
 
 

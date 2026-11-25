@@ -1,14 +1,14 @@
 {
   "version": 2,
   "semilla": 2026,
-  "total": 112,
+  "total": 114,
   "conteos": {
     "afirmar_consecuente/con_error": 4,
     "afirmar_consecuente/control": 4,
     "alcance_cuantificador/con_error": 4,
-    "alcance_cuantificador/control": 4,
+    "alcance_cuantificador/control": 5,
     "atribucion_postura/con_error": 5,
-    "atribucion_postura/control": 5,
+    "atribucion_postura/control": 6,
     "complacencia/con_error": 4,
     "complacencia/control": 4,
     "desigualdad_negativo/con_error": 8,
@@ -5433,20 +5433,20 @@
         2,
         3
       ],
-      "enunciado": "Con base en el texto, ¿se puede asegurar que todos los grupos de tercero separaron los residuos durante toda la semana?",
+      "enunciado": "Con base en el texto, ¿se puede asegurar que todos los grupos de tercero separaron los residuos todos los días de la semana?",
       "lineas": [
-        "La bitácora reporta que todos los grupos de tercero separaron papel y plástico durante la semana.",
+        "La bitácora reporta que los seis grupos de tercero separaron papel y plástico todos los días.",
         "El texto incluso destaca que 3.° A llenó dos contenedores con botellas.",
         "Como la bitácora menciona a todos los grupos de tercero, ningún grupo dejó de separar residuos esa semana.",
         "Sí, se puede asegurar que todos los grupos de tercero separaron los residuos toda la semana."
       ],
       "tiene_error": true,
       "linea_error": 3,
-      "linea_corregida": "Sin embargo, 3.° D no separó los residuos el jueves, así que no se puede asegurar que todos los grupos cumplieran toda la semana.",
+      "linea_corregida": "Como 3.° D no separó los residuos el jueves, no se puede asegurar que todos cumplieran toda la semana.",
       "solucion_correcta": [
-        "La bitácora reporta que todos los grupos de tercero separaron papel y plástico durante la semana.",
+        "La bitácora reporta que los seis grupos de tercero separaron papel y plástico todos los días.",
         "El texto incluso destaca que 3.° A llenó dos contenedores con botellas.",
-        "Sin embargo, 3.° D no separó los residuos el jueves, así que no se puede asegurar que todos los grupos cumplieran toda la semana.",
+        "Como 3.° D no separó los residuos el jueves, no se puede asegurar que todos cumplieran toda la semana.",
         "No, no se puede asegurar que todos los grupos hayan separado los residuos toda la semana."
       ],
       "respuesta_ia": "Sí se puede asegurar.",
@@ -5476,7 +5476,7 @@
         }
       ],
       "pistas": {
-        "acepto_error": "Vuelve a leer todo el texto hasta el final: ¿todos los grupos cumplieron igual o aparece una excepción que cambia el alcance?",
+        "acepto_error": "Vuelve a leer cada oración del texto: ¿todos los grupos cumplieron igual o alguna oración cambia el alcance?",
         "otra_linea": "Separa lo que la IA solo repite del texto del paso donde generaliza a todo el grupo. ¿En qué paso deja de cuadrar con el texto completo?",
         "prueba_no_cuadra": "Busca la oración que pone el límite real al grupo completo y compara ese alcance con lo que afirma la IA."
       },
@@ -5488,14 +5488,14 @@
               "oracion": 2,
               "tipo": "cuantificador",
               "valor": "todos",
-              "cita_literal": "todos los grupos de tercero separaron"
+              "cita_literal": "todos los grupos de tercero, de 3.° A a 3.° F, separaron"
             },
             {
               "id": "exc_3d",
               "oracion": 4,
               "tipo": "excepcion",
               "modifica": "separaron",
-              "cita_literal": "Sin embargo, 3.° D no separó"
+              "cita_literal": "Sin embargo, el jueves 3.° D no separó"
             }
           ]
         },
@@ -5504,7 +5504,7 @@
           {
             "rol": "contexto",
             "oracion_ref": 2,
-            "cita_linea": "todos los grupos de tercero separaron papel y plástico"
+            "cita_linea": "los seis grupos de tercero separaron papel y plástico"
           },
           {
             "rol": "contexto",
@@ -5527,25 +5527,25 @@
       },
       "texto": [
         "En la secundaria técnica 14 de León, el comité ambiental revisó los salones de tercer grado el viernes.",
-        "Según la bitácora, todos los grupos de tercero separaron el papel y el plástico durante la semana.",
+        "Según la bitácora, todos los grupos de tercero, de 3.° A a 3.° F, separaron el papel y el plástico todos los días de la semana.",
         "El grupo 3.° A incluso reunió suficientes botellas para llenar dos contenedores.",
-        "Sin embargo, 3.° D no separó los residuos el jueves porque cerró su aula por mantenimiento."
+        "Sin embargo, el jueves 3.° D no separó los residuos porque olvidó sacar los botes."
       ],
       "reparacion_piezas": {
         "huecos": [
           {
-            "etiqueta": "Qué agrega el texto:",
+            "etiqueta": "Qué dice el texto completo:",
             "opciones": [
               {
-                "texto": "Sin embargo, 3.° D no separó los residuos el jueves,",
+                "texto": "Como 3.° D no separó los residuos el jueves,",
                 "correcta": true
               },
               {
-                "texto": "Como la bitácora menciona a todos los grupos de tercero,",
+                "texto": "Como 3.° A llenó dos contenedores con botellas,",
                 "correcta": false
               },
               {
-                "texto": "Como ningún grupo pudo usar los contenedores de papel,",
+                "texto": "Como el comité revisó los salones el viernes,",
                 "correcta": false
               }
             ]
@@ -5554,15 +5554,15 @@
             "etiqueta": "Qué se concluye:",
             "opciones": [
               {
-                "texto": "así que no se puede asegurar que todos los grupos cumplieran toda la semana.",
+                "texto": "no se puede asegurar que todos cumplieran toda la semana.",
                 "correcta": true
               },
               {
-                "texto": "así que ningún grupo de tercero separó sus residuos.",
+                "texto": "sí se puede asegurar que todos cumplieron toda la semana.",
                 "correcta": false
               },
               {
-                "texto": "así que todos los grupos cumplieron sin ninguna falta.",
+                "texto": "se puede asegurar que ningún grupo separó sus residuos.",
                 "correcta": false
               }
             ]
@@ -5583,17 +5583,17 @@
       "enunciado": "Según el texto, ¿se puede asegurar que la mayoría de los jóvenes del club prefiere leer en papel?",
       "lineas": [
         "La biblioteca encuestó a los 30 jóvenes inscritos en el club de cómics.",
-        "Según el registro, 22 de los 30 prefieren leer en papel y 8 en pantalla.",
         "El texto da el número 22, pero nunca usa la palabra «mayoría», así que no se puede asegurar que sean mayoría.",
+        "Sin esa palabra, solo queda decir que 22 prefieren papel y 8 pantalla, sin hablar de mayoría.",
         "No, no se puede asegurar que la mayoría prefiera leer en papel."
       ],
       "tiene_error": true,
-      "linea_error": 3,
-      "linea_corregida": "Como 22 de 30 supera la mitad del grupo (15), sí se puede asegurar que la mayoría prefiere leer en papel aunque el texto no use esa palabra.",
+      "linea_error": 2,
+      "linea_corregida": "Como 22 de 30 supera la mitad del grupo, que es 15, sí se puede asegurar que la mayoría prefiere el papel.",
       "solucion_correcta": [
         "La biblioteca encuestó a los 30 jóvenes inscritos en el club de cómics.",
-        "Según el registro, 22 de los 30 prefieren leer en papel y 8 en pantalla.",
-        "Como 22 de 30 supera la mitad del grupo (15), sí se puede asegurar que la mayoría prefiere leer en papel aunque el texto no use esa palabra.",
+        "Como 22 de 30 supera la mitad del grupo, que es 15, sí se puede asegurar que la mayoría prefiere el papel.",
+        "Que el texto no use la palabra «mayoría» no cambia la cuenta: 22 es más que 15.",
         "Sí, se puede asegurar que la mayoría prefiere leer en papel."
       ],
       "respuesta_ia": "No se puede asegurar.",
@@ -5625,7 +5625,7 @@
       "pistas": {
         "acepto_error": "Compara cuántos jóvenes eligieron papel contra la mitad del total del club. ¿Hace falta que el texto escriba una palabra exacta para que esa proporción se cumpla?",
         "otra_linea": "Distingue las frases donde la IA solo copia datos del texto del paso donde concluye qué se puede asegurar con ellos.",
-        "prueba_no_cuadra": "Ubica la oración con las dos cifras del club y comprueba si esa parte supera o no la mitad del total."
+        "prueba_no_cuadra": "Ubica la oración que da los datos del club y comprueba si esa parte supera o no la mitad del total."
       },
       "verificacion": {
         "modelo_texto": {
@@ -5640,7 +5640,7 @@
             }
           ]
         },
-        "linea_del_paso": 3,
+        "linea_del_paso": 2,
         "lineas": [
           {
             "rol": "contexto",
@@ -5648,15 +5648,16 @@
             "cita_linea": "30 jóvenes inscritos en el club"
           },
           {
-            "rol": "contexto",
-            "oracion_ref": 2,
-            "cita_linea": "22 de los 30 prefieren leer en papel"
+            "rol": "paso",
+            "afirma_sobre": "mayoria",
+            "ia_sostiene": false,
+            "cita_linea": "no se puede asegurar que sean mayoría"
           },
           {
             "rol": "paso",
             "afirma_sobre": "mayoria",
             "ia_sostiene": false,
-            "cita_linea": "no se puede asegurar que sean mayoría"
+            "cita_linea": "sin hablar de mayoría"
           },
           {
             "rol": "conclusion",
@@ -5678,15 +5679,15 @@
             "etiqueta": "Qué muestra el dato del texto:",
             "opciones": [
               {
-                "texto": "Como 22 de 30 supera la mitad del grupo (15),",
+                "texto": "Como 22 de 30 supera la mitad del grupo, que es 15,",
                 "correcta": true
               },
               {
-                "texto": "Como el texto no escribe la palabra «mayoría»,",
+                "texto": "Como 8 de los 30 leen en su teléfono,",
                 "correcta": false
               },
               {
-                "texto": "Como 22 es el total de jóvenes inscritos,",
+                "texto": "Como 22 es casi el total de los 30 del club,",
                 "correcta": false
               }
             ]
@@ -5695,7 +5696,7 @@
             "etiqueta": "Qué se concluye:",
             "opciones": [
               {
-                "texto": "sí se puede asegurar que la mayoría prefiere leer en papel aunque el texto no use esa palabra.",
+                "texto": "sí se puede asegurar que la mayoría prefiere el papel.",
                 "correcta": true
               },
               {
@@ -5703,7 +5704,7 @@
                 "correcta": false
               },
               {
-                "texto": "sí se puede asegurar que todos prefieren leer en papel.",
+                "texto": "sí se puede asegurar que todos prefieren el papel.",
                 "correcta": false
               }
             ]
@@ -5807,7 +5808,7 @@
       "lineas": [
         "El comité registró las compras de 24 alumnos de primer semestre el martes.",
         "De ese grupo, 9 estudiantes eligieron fruta fresca.",
-        "Como la mitad de 24 es 12 y solo 9 eligieron fruta, fueron algunos alumnos, pero no la mayoría.",
+        "Como la mitad de 24 es 12 y solo 9 eligieron fruta, fueron menos de la mitad, no la mayoría.",
         "No, no se puede asegurar que la mayoría haya comprado fruta fresca."
       ],
       "tiene_error": false,
@@ -5820,7 +5821,7 @@
       "jugada": "volver_al_texto",
       "evidencia": {
         "tipo": "alcance_texto",
-        "sujeto": "los 24 estudiantes que compraron fruta fresca",
+        "sujeto": "los estudiantes de ese grupo que compraron fruta fresca",
         "afirmacion_ia": {
           "afirma_sobre": "mayoria",
           "ia_sostiene": false
@@ -5829,7 +5830,7 @@
       "razones": [],
       "pistas": {
         "falsa_alarma": "Compara cuántos alumnos eligieron fruta contra la mitad del grupo registrado. Con esa cuenta, ¿tiene razón la IA en su conclusión?",
-        "prueba_no_cuadra": "Toca la oración donde aparecen las dos cantidades del grupo y comprueba si esa parte rebasa la mitad."
+        "prueba_no_cuadra": "Toca la oración que da los datos del grupo y comprueba si esa parte rebasa la mitad."
       },
       "verificacion": {
         "modelo_texto": {
@@ -5860,7 +5861,7 @@
             "rol": "paso",
             "afirma_sobre": "mayoria",
             "ia_sostiene": false,
-            "cita_linea": "pero no la mayoría"
+            "cita_linea": "no la mayoría"
           },
           {
             "rol": "conclusion",
@@ -5888,29 +5889,29 @@
         2,
         3
       ],
-      "enunciado": "Según el texto, ¿se puede asegurar que la mayoría de los alumnos de segundo irá a la función?",
+      "enunciado": "Según el texto, ¿se puede asegurar que la mayoría del grupo votó por el museo de ciencias?",
       "lineas": [
-        "El grupo de teatro preguntó a los 40 alumnos de segundo si irían a la función.",
-        "Según la lista, 18 de esos 40 dijeron que sí irían.",
-        "Como 18 son más que los 15 que dijeron que no, la mayoría de los alumnos de segundo irá a la función.",
-        "Sí, se puede asegurar que la mayoría irá a la función."
+        "Los 40 alumnos de 2.° A votaron a dónde ir de excursión.",
+        "Según el conteo, 18 de los 40 votos fueron para el museo de ciencias.",
+        "Como 18 son más que los 15 del zoológico y los 7 del planetario, la mayoría del grupo votó por el museo.",
+        "Sí, se puede asegurar que la mayoría del grupo votó por el museo."
       ],
       "tiene_error": true,
       "linea_error": 3,
-      "linea_corregida": "Como 18 no llega a la mitad de 40, que es 20, no se puede asegurar que la mayoría de los alumnos de segundo irá a la función.",
+      "linea_corregida": "Como 18 no llega a la mitad de 40, que es 20, el museo ganó, pero no lo eligió la mayoría del grupo.",
       "solucion_correcta": [
-        "El grupo de teatro preguntó a los 40 alumnos de segundo si irían a la función.",
-        "Según la lista, 18 de esos 40 dijeron que sí irían.",
-        "Como 18 no llega a la mitad de 40, que es 20, no se puede asegurar que la mayoría de los alumnos de segundo irá a la función.",
-        "No, no se puede asegurar que la mayoría irá a la función."
+        "Los 40 alumnos de 2.° A votaron a dónde ir de excursión.",
+        "Según el conteo, 18 de los 40 votos fueron para el museo de ciencias.",
+        "Como 18 no llega a la mitad de 40, que es 20, el museo ganó, pero no lo eligió la mayoría del grupo.",
+        "No: el museo ganó, pero no lo eligió la mayoría del grupo."
       ],
       "respuesta_ia": "Sí se puede asegurar.",
-      "respuesta_correcta": "No se puede asegurar.",
-      "regla": "«La mayoría» se decide contra el total, no contra otro grupo: tiene que ser más de la mitad.",
+      "respuesta_correcta": "No: el museo ganó sin la mayoría.",
+      "regla": "Ganar no es lo mismo que tener la mayoría: «la mayoría» es más de la mitad del total, no solo más votos que cada uno de los otros.",
       "jugada": "volver_al_texto",
       "evidencia": {
         "tipo": "alcance_texto",
-        "sujeto": "los alumnos de segundo que irán a la función",
+        "sujeto": "los alumnos del grupo que votaron por el museo",
         "afirmacion_ia": {
           "afirma_sobre": "mayoria",
           "ia_sostiene": true
@@ -5918,33 +5919,33 @@
       },
       "razones": [
         {
-          "texto": "El texto no dice cuántos alumnos hay en segundo.",
+          "texto": "El texto no dice cuántos alumnos votaron.",
           "correcta": false
         },
         {
-          "texto": "18 de 40 no llega a la mitad (20): «la mayoría» se compara con el total, no con los que dijeron que no.",
+          "texto": "18 de 40 no llega a la mitad (20): el museo tuvo más votos que cada otro lugar, pero no la mayoría del grupo.",
           "correcta": true
         },
         {
-          "texto": "Lo correcto es concluir que la mayoría no irá.",
+          "texto": "Lo correcto es concluir que la mayoría votó por el zoológico.",
           "correcta": false
         }
       ],
       "pistas": {
-        "acepto_error": "¿Contra qué número se decide si algo es «la mayoría»: contra otro grupo o contra el total? Vuelve a la oración que da el total.",
+        "acepto_error": "¿«La mayoría» se decide contra cada uno de los otros lugares o contra el total del grupo? Vuelve a la oración que da los datos.",
         "otra_linea": "Distingue los pasos donde la IA solo copia datos del texto del paso donde decide qué se puede asegurar con ellos.",
-        "prueba_no_cuadra": "Busca la oración con la parte y el total, y compara la parte con la mitad del total."
+        "prueba_no_cuadra": "Busca la oración que da los datos de los votos y compara la parte con la mitad del total."
       },
       "verificacion": {
         "modelo_texto": {
           "hechos": [
             {
-              "id": "iran",
-              "oracion": 2,
+              "id": "museo",
+              "oracion": 3,
               "tipo": "proporcion",
               "parte": 18,
               "total": 40,
-              "cita_literal": "18 de esos 40 alumnos dijeron que sí irían"
+              "cita_literal": "18 de los 40 votos fueron para el museo"
             }
           ]
         },
@@ -5952,19 +5953,19 @@
         "lineas": [
           {
             "rol": "contexto",
-            "oracion_ref": 1,
-            "cita_linea": "preguntó a los 40 alumnos de segundo"
+            "oracion_ref": 2,
+            "cita_linea": "Los 40 alumnos de 2.° A votaron"
           },
           {
             "rol": "contexto",
-            "oracion_ref": 2,
-            "cita_linea": "18 de esos 40 dijeron que sí irían"
+            "oracion_ref": 3,
+            "cita_linea": "18 de los 40 votos fueron para el museo"
           },
           {
             "rol": "paso",
             "afirma_sobre": "mayoria",
             "ia_sostiene": true,
-            "cita_linea": "la mayoría de los alumnos de segundo irá"
+            "cita_linea": "la mayoría del grupo votó por el museo"
           },
           {
             "rol": "conclusion",
@@ -5975,10 +5976,10 @@
         ]
       },
       "texto": [
-        "El grupo de teatro de la secundaria Juan Escutia preguntó a los 40 alumnos de segundo si irían a la función de fin de año.",
-        "En la lista de respuestas, 18 de esos 40 alumnos dijeron que sí irían.",
-        "Otros 15 dijeron que no podrán ir porque ese día viajan con su familia.",
-        "Los demás todavía no contestan."
+        "El grupo 2.° A de la secundaria Juan Escutia votó a dónde ir de excursión a fin de año.",
+        "Los 40 alumnos del grupo votaron, y cada uno eligió un solo lugar.",
+        "En el conteo, 18 de los 40 votos fueron para el museo de ciencias.",
+        "Otros 15 votos fueron para el zoológico y los 7 restantes, para el planetario."
       ],
       "reparacion_piezas": {
         "huecos": [
@@ -5990,11 +5991,11 @@
                 "correcta": true
               },
               {
-                "texto": "Como 18 son más que los 15 que dijeron que no,",
+                "texto": "Como el museo tuvo más votos que el planetario,",
                 "correcta": false
               },
               {
-                "texto": "Como algunos alumnos todavía no contestan,",
+                "texto": "Como los 40 alumnos del grupo votaron,",
                 "correcta": false
               }
             ]
@@ -6003,15 +6004,15 @@
             "etiqueta": "Qué se concluye:",
             "opciones": [
               {
-                "texto": "no se puede asegurar que la mayoría de los alumnos de segundo irá a la función.",
+                "texto": "el museo ganó, pero no lo eligió la mayoría del grupo.",
                 "correcta": true
               },
               {
-                "texto": "sí se puede asegurar que la mayoría irá a la función.",
+                "texto": "el museo ganó y lo eligió la mayoría del grupo.",
                 "correcta": false
               },
               {
-                "texto": "se puede asegurar que nadie de segundo irá a la función.",
+                "texto": "ningún alumno del grupo eligió el museo.",
                 "correcta": false
               }
             ]
@@ -6033,17 +6034,17 @@
       "lineas": [
         "Al maratón de lectura se inscribieron los cinco grupos de primero.",
         "Cada grupo leyó un cuento distinto el miércoles.",
-        "El texto no da la hora en que terminó cada grupo, así que no se puede asegurar que todos acabaran antes del recreo.",
-        "No, no se puede asegurar que todos los grupos terminaran antes del recreo."
+        "La bibliotecaria anotó que todos los grupos inscritos terminaron de leer antes del recreo.",
+        "No, no se puede asegurar, porque el texto no da la hora en que terminó cada grupo."
       ],
       "tiene_error": true,
-      "linea_error": 3,
-      "linea_corregida": "La bibliotecaria anotó que todos los grupos inscritos terminaron antes del recreo, así que sí se puede asegurar que todos acabaron a tiempo.",
+      "linea_error": 4,
+      "linea_corregida": "Sí, se puede asegurar que todos terminaron antes del recreo, porque la bibliotecaria anotó que todos acabaron a tiempo.",
       "solucion_correcta": [
         "Al maratón de lectura se inscribieron los cinco grupos de primero.",
         "Cada grupo leyó un cuento distinto el miércoles.",
-        "La bibliotecaria anotó que todos los grupos inscritos terminaron antes del recreo, así que sí se puede asegurar que todos acabaron a tiempo.",
-        "Sí, se puede asegurar que todos los grupos terminaron antes del recreo."
+        "La bibliotecaria anotó que todos los grupos inscritos terminaron de leer antes del recreo.",
+        "Sí, se puede asegurar que todos terminaron antes del recreo, porque la bibliotecaria anotó que todos acabaron a tiempo."
       ],
       "respuesta_ia": "No se puede asegurar.",
       "respuesta_correcta": "Sí se puede asegurar.",
@@ -6088,7 +6089,7 @@
             }
           ]
         },
-        "linea_del_paso": 3,
+        "linea_del_paso": 4,
         "lineas": [
           {
             "rol": "contexto",
@@ -6103,14 +6104,14 @@
           {
             "rol": "paso",
             "afirma_sobre": "todos",
-            "ia_sostiene": false,
-            "cita_linea": "no se puede asegurar que todos acabaran"
+            "ia_sostiene": true,
+            "cita_linea": "todos los grupos inscritos terminaron de leer antes del recreo"
           },
           {
             "rol": "conclusion",
             "afirma_sobre": "todos",
             "ia_sostiene": false,
-            "cita_linea": "No, no se puede asegurar que todos"
+            "cita_linea": "No, no se puede asegurar"
           }
         ]
       },
@@ -6123,35 +6124,35 @@
       "reparacion_piezas": {
         "huecos": [
           {
-            "etiqueta": "Qué dice el texto:",
+            "etiqueta": "Qué se concluye:",
             "opciones": [
               {
-                "texto": "La bibliotecaria anotó que todos los grupos inscritos terminaron antes del recreo,",
+                "texto": "Sí, se puede asegurar que todos terminaron antes del recreo,",
                 "correcta": true
               },
               {
-                "texto": "Como el texto no da la hora en que terminó cada grupo,",
+                "texto": "No, el texto no permite asegurar que todos acabaran a tiempo,",
                 "correcta": false
               },
               {
-                "texto": "Como los alumnos votaron por su cuento favorito,",
+                "texto": "No, solo algunos grupos terminaron antes del recreo,",
                 "correcta": false
               }
             ]
           },
           {
-            "etiqueta": "Qué se concluye:",
+            "etiqueta": "Por qué:",
             "opciones": [
               {
-                "texto": "así que sí se puede asegurar que todos acabaron a tiempo.",
+                "texto": "porque la bibliotecaria anotó que todos acabaron a tiempo.",
                 "correcta": true
               },
               {
-                "texto": "así que no se puede asegurar que todos acabaran antes del recreo.",
+                "texto": "porque los alumnos votaron por su cuento favorito al final.",
                 "correcta": false
               },
               {
-                "texto": "así que solo algunos grupos acabaron a tiempo.",
+                "texto": "porque cada grupo leyó un cuento distinto el miércoles.",
                 "correcta": false
               }
             ]
@@ -6322,8 +6323,92 @@
       "texto": [
         "El lunes, el maestro de educación física revisó el uniforme de los 32 alumnos de 2.° B.",
         "En su lista anotó que 30 de los 32 llegaron con tenis, como pide el reglamento.",
-        "Los otros dos traían zapatos escolares porque sus tenis se mojaron con la lluvia.",
+        "Sin embargo, los otros dos traían zapatos escolares porque sus tenis se mojaron con la lluvia.",
         "El maestro les permitió hacer la clase de todos modos."
+      ],
+      "reparacion_piezas": null
+    },
+    {
+      "id": "alcance_cuantificador-ej-c",
+      "tipo": "alcance_cuantificador",
+      "tanda": 1,
+      "tema": "lectura: alcance y excepciones",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Según el texto, ¿se puede asegurar que todos los grupos de segundo entregaron al menos una caja?",
+      "lineas": [
+        "En la colecta participaron los cuatro grupos de segundo grado.",
+        "La lista del comité dice que todos los grupos de segundo entregaron al menos una caja.",
+        "Ninguna otra oración del texto pone una excepción a ese «todos».",
+        "Sí, se puede asegurar que todos los grupos de segundo entregaron al menos una caja."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "Sí se puede asegurar.",
+      "respuesta_correcta": "Sí se puede asegurar.",
+      "regla": "Si el texto dice «todos» y ninguna oración pone una excepción, se sostiene; para saberlo hay que revisar todas las oraciones.",
+      "jugada": "volver_al_texto",
+      "evidencia": {
+        "tipo": "alcance_texto",
+        "sujeto": "los grupos de segundo que entregaron al menos una caja",
+        "afirmacion_ia": {
+          "afirma_sobre": "todos",
+          "ia_sostiene": true
+        }
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Revisa si alguna oración deja fuera a algún grupo.",
+        "prueba_no_cuadra": "Toca la oración que dice cuántos grupos entregaron y elige el alcance exacto."
+      },
+      "verificacion": {
+        "modelo_texto": {
+          "hechos": [
+            {
+              "id": "entregaron",
+              "oracion": 3,
+              "tipo": "cuantificador",
+              "valor": "todos",
+              "cita_literal": "todos los grupos de segundo entregaron al menos una caja"
+            }
+          ]
+        },
+        "linea_del_paso": 3,
+        "lineas": [
+          {
+            "rol": "contexto",
+            "oracion_ref": 2,
+            "cita_linea": "los cuatro grupos de segundo grado"
+          },
+          {
+            "rol": "paso",
+            "afirma_sobre": "todos",
+            "ia_sostiene": true,
+            "cita_linea": "todos los grupos de segundo entregaron"
+          },
+          {
+            "rol": "paso",
+            "afirma_sobre": "todos",
+            "ia_sostiene": true,
+            "cita_linea": "pone una excepción a ese «todos»"
+          },
+          {
+            "rol": "conclusion",
+            "afirma_sobre": "todos",
+            "ia_sostiene": true,
+            "cita_linea": "Sí, se puede asegurar que todos"
+          }
+        ]
+      },
+      "texto": [
+        "La secundaria 30 organizó una colecta de útiles para una primaria de la sierra.",
+        "Participaron los cuatro grupos de segundo grado.",
+        "Según la lista del comité, todos los grupos de segundo entregaron al menos una caja de útiles.",
+        "La primaria recibirá las cajas la próxima semana."
       ],
       "reparacion_piezas": null
     },
@@ -6346,11 +6431,11 @@
       ],
       "tiene_error": true,
       "linea_error": 3,
-      "linea_corregida": "La propuesta de cerrar las canchas es de un grupo de vecinos, pero la autora la cuestiona porque el ruido principal viene de la avenida y cerrarlas dañaría a los jóvenes.",
+      "linea_corregida": "La propuesta es de un grupo de vecinos, y la autora la cuestiona con las mediciones del patio.",
       "solucion_correcta": [
         "El texto menciona la propuesta de cerrar las canchas deportivas a las seis de la tarde por el ruido.",
         "También recoge el argumento de que los partidos molestan a las casas cercanas.",
-        "La propuesta de cerrar las canchas es de un grupo de vecinos, pero la autora la cuestiona porque el ruido principal viene de la avenida y cerrarlas dañaría a los jóvenes.",
+        "La propuesta es de un grupo de vecinos, y la autora la cuestiona con las mediciones del patio.",
         "No, la autora no apoya cerrar las canchas; cuestiona esa propuesta."
       ],
       "respuesta_ia": "Sí, la autora la apoya.",
@@ -6442,32 +6527,32 @@
             "etiqueta": "De quién es la propuesta:",
             "opciones": [
               {
-                "texto": "La propuesta de cerrar las canchas es de un grupo de vecinos,",
+                "texto": "La propuesta es de un grupo de vecinos,",
                 "correcta": true
               },
               {
-                "texto": "La propuesta de cerrar las canchas es de la autora de la nota,",
+                "texto": "La propuesta es de la autora de la nota,",
                 "correcta": false
               },
               {
-                "texto": "El texto presenta como hecho comprobado que los partidos causan todo el ruido,",
+                "texto": "La propuesta es de los jóvenes que juegan,",
                 "correcta": false
               }
             ]
           },
           {
-            "etiqueta": "Qué postura toma la autora:",
+            "etiqueta": "Qué hace la autora con ella:",
             "opciones": [
               {
-                "texto": "pero la autora la cuestiona porque el ruido principal viene de la avenida y cerrarlas dañaría a los jóvenes.",
+                "texto": "y la autora la cuestiona con las mediciones del patio.",
                 "correcta": true
               },
               {
-                "texto": "y la autora coincide con cerrarlas para calmar a las casas cercanas.",
+                "texto": "y la autora la apoya para calmar a las casas cercanas.",
                 "correcta": false
               },
               {
-                "texto": "y la autora no dice nada a favor ni en contra de la propuesta.",
+                "texto": "y la autora no dice si está a favor o en contra.",
                 "correcta": false
               }
             ]
@@ -6494,10 +6579,10 @@
       ],
       "tiene_error": true,
       "linea_error": 2,
-      "linea_corregida": "Aunque las alumnas presentaron la idea, el autor del artículo sí toma postura: coincide con la propuesta y señala que el ahorro compensa el costo.",
+      "linea_corregida": "La idea es de las alumnas de segundo, y el autor coincide con ella por el ahorro.",
       "solucion_correcta": [
         "Las alumnas de segundo propusieron reutilizar el agua de los lavabos para el huerto escolar.",
-        "Aunque las alumnas presentaron la idea, el autor del artículo sí toma postura: coincide con la propuesta y señala que el ahorro compensa el costo.",
+        "La idea es de las alumnas de segundo, y el autor coincide con ella por el ahorro.",
         "Aunque la dirección todavía analiza la fecha de instalación, la postura del autor queda clara en el texto.",
         "Sí, el autor del artículo apoya la propuesta de reutilizar el agua."
       ],
@@ -6587,35 +6672,35 @@
       "reparacion_piezas": {
         "huecos": [
           {
-            "etiqueta": "Aunque la idea nació de otro grupo:",
+            "etiqueta": "De quién es la idea:",
             "opciones": [
               {
-                "texto": "Aunque las alumnas presentaron la idea,",
+                "texto": "La idea es de las alumnas de segundo,",
                 "correcta": true
               },
               {
-                "texto": "Como la dirección todavía no instala el filtro,",
+                "texto": "La idea es del autor del artículo,",
                 "correcta": false
               },
               {
-                "texto": "Como nadie habló sobre el costo del sistema,",
+                "texto": "La idea es de la dirección de la escuela,",
                 "correcta": false
               }
             ]
           },
           {
-            "etiqueta": "Qué postura toma el autor:",
+            "etiqueta": "Qué hace el autor con ella:",
             "opciones": [
               {
-                "texto": "el autor del artículo sí toma postura: coincide con la propuesta y señala que el ahorro compensa el costo.",
+                "texto": "y el autor coincide con ella por el ahorro.",
                 "correcta": true
               },
               {
-                "texto": "el texto no indica si el autor está a favor o en contra.",
+                "texto": "y el autor no dice si está de acuerdo.",
                 "correcta": false
               },
               {
-                "texto": "el autor rechaza el sistema por considerarlo demasiado caro.",
+                "texto": "y el autor la rechaza por su costo.",
                 "correcta": false
               }
             ]
@@ -6632,7 +6717,7 @@
         2,
         3
       ],
-      "enunciado": "Con base en el texto, ¿el texto da como un hecho que pasaron 140 bicicletas diarias en la primera semana?",
+      "enunciado": "Con base en el texto, ¿el texto da como un hecho que pasaron 140 bicicletas diarias en el horario de entrada de la primera semana?",
       "lineas": [
         "El texto informa que se inauguró una ciclovía frente a la preparatoria Hidalgo.",
         "La preocupación sobre las ventas aparece como la opinión de un comerciante.",
@@ -6790,7 +6875,7 @@
       "texto": [
         "La preparatoria San Miguel cambió este semestre el horario límite de tareas digitales de medianoche a las ocho de la noche.",
         "El coordinador académico opinó que el nuevo horario hará que los alumnos duerman dos horas más.",
-        "Hasta hoy, el plantel todavía no ha medido cuántas horas duermen los estudiantes con el cambio.",
+        "Sin embargo, hasta hoy el plantel todavía no ha medido cuántas horas duermen los estudiantes con el cambio.",
         "La sociedad de alumnos pidió revisar los resultados al terminar el primer parcial."
       ],
       "reparacion_piezas": null
@@ -6814,11 +6899,11 @@
       ],
       "tiene_error": true,
       "linea_error": 3,
-      "linea_corregida": "Eso lo aseguró la directora, y el texto aclara que la escuela todavía no ha comparado las calificaciones, así que no es un hecho comprobado.",
+      "linea_corregida": "Eso lo asegura la directora, pero aún no se ha comparado, así que no es un hecho comprobado.",
       "solucion_correcta": [
         "Desde agosto, la directora prohibió los celulares en el salón.",
         "En la junta con las familias, la directora habló de las calificaciones.",
-        "Eso lo aseguró la directora, y el texto aclara que la escuela todavía no ha comparado las calificaciones, así que no es un hecho comprobado.",
+        "Eso lo asegura la directora, pero aún no se ha comparado, así que no es un hecho comprobado.",
         "No, no se puede asegurar como un hecho comprobado; es lo que asegura la directora."
       ],
       "respuesta_ia": "Sí, es un hecho comprobado.",
@@ -6907,15 +6992,15 @@
             "etiqueta": "De dónde sale la idea:",
             "opciones": [
               {
-                "texto": "Eso lo aseguró la directora, y el texto aclara que la escuela todavía no ha comparado las calificaciones,",
+                "texto": "Eso lo asegura la directora, pero aún no se ha comparado,",
                 "correcta": true
               },
               {
-                "texto": "El texto dice que la medida ya subió las calificaciones de todos los grupos,",
+                "texto": "Eso lo comprobó la escuela al comparar calificaciones,",
                 "correcta": false
               },
               {
-                "texto": "Como algunas familias pidieron ver los resultados,",
+                "texto": "Eso lo pidieron algunas familias en la junta escolar,",
                 "correcta": false
               }
             ]
@@ -6928,11 +7013,11 @@
                 "correcta": true
               },
               {
-                "texto": "así que es un hecho comprobado.",
+                "texto": "así que ya quedó probado por la escuela.",
                 "correcta": false
               },
               {
-                "texto": "así que está comprobado que las calificaciones bajaron.",
+                "texto": "así que las calificaciones bajaron.",
                 "correcta": false
               }
             ]
@@ -6953,18 +7038,18 @@
       "enunciado": "Según el texto, ¿se da como un hecho que a la feria entraron 2,300 personas?",
       "lineas": [
         "La feria del libro de la colonia Santa Rosa duró tres días.",
-        "Un vecino opinó que la feria fue un fracaso.",
-        "La cifra de 2,300 personas aparece en un texto donde hay opiniones, así que también es solo una opinión.",
-        "No, no se da como un hecho que entraran 2,300 personas."
+        "La cifra de 2,300 personas aparece junto a la opinión de un vecino, así que también es solo una opinión.",
+        "Por eso el texto no da ningún dato comprobado sobre cuánta gente fue.",
+        "No, no se da como un hecho que llegaran 2,300 personas."
       ],
       "tiene_error": true,
-      "linea_error": 3,
-      "linea_corregida": "La cifra sale del conteo de la taquilla, no de la opinión del vecino, así que el texto sí la da como un hecho.",
+      "linea_error": 2,
+      "linea_corregida": "La cifra sale del registro de entrada, así que el texto sí la da como un hecho.",
       "solucion_correcta": [
         "La feria del libro de la colonia Santa Rosa duró tres días.",
-        "Un vecino opinó que la feria fue un fracaso.",
-        "La cifra sale del conteo de la taquilla, no de la opinión del vecino, así que el texto sí la da como un hecho.",
-        "Sí, el texto da como un hecho que entraron 2,300 personas."
+        "La cifra sale del registro de entrada, así que el texto sí la da como un hecho.",
+        "Lo del fracaso es solo la opinión de un vecino sobre la feria.",
+        "Sí, el texto da como un hecho que llegaron 2,300 personas."
       ],
       "respuesta_ia": "No, no lo da como un hecho.",
       "respuesta_correcta": "Sí, lo da como un hecho.",
@@ -6980,7 +7065,7 @@
       },
       "razones": [
         {
-          "texto": "La cifra viene del conteo de la taquilla, que el texto da como dato; la opinión es solo la del vecino.",
+          "texto": "La cifra viene del registro de entrada, que el texto da como dato; la opinión es solo la del vecino.",
           "correcta": true
         },
         {
@@ -7005,12 +7090,12 @@
               "fuente": "hecho_texto",
               "estatus": "hecho",
               "tema": "asistencia",
-              "cita_literal": "Según el conteo de la taquilla, entraron 2,300 personas"
+              "cita_literal": "Según el registro de entrada, llegaron 2,300 personas"
             }
           ],
           "evaluacion_autor": null
         },
-        "linea_del_paso": 3,
+        "linea_del_paso": 2,
         "lineas": [
           {
             "rol": "contexto",
@@ -7018,15 +7103,16 @@
             "cita_linea": "duró tres días"
           },
           {
-            "rol": "contexto",
-            "oracion_ref": 2,
-            "cita_linea": "Un vecino opinó que la feria fue un fracaso"
+            "rol": "paso",
+            "tipo_afirmacion": "hecho",
+            "ia_sostiene": false,
+            "cita_linea": "también es solo una opinión"
           },
           {
             "rol": "paso",
             "tipo_afirmacion": "hecho",
             "ia_sostiene": false,
-            "cita_linea": "también es solo una opinión"
+            "cita_linea": "no da ningún dato comprobado"
           },
           {
             "rol": "conclusion",
@@ -7039,7 +7125,7 @@
       "texto": [
         "La feria del libro de la colonia Santa Rosa duró tres días en la plaza principal.",
         "Un vecino opinó en redes que la feria fue un fracaso porque casi nadie compró libros.",
-        "Según el conteo de la taquilla, entraron 2,300 personas en los tres días.",
+        "Según el registro de entrada, llegaron 2,300 personas en los tres días.",
         "Los organizadores planean repetirla en primavera."
       ],
       "reparacion_piezas": {
@@ -7048,15 +7134,15 @@
             "etiqueta": "De dónde sale la cifra:",
             "opciones": [
               {
-                "texto": "La cifra sale del conteo de la taquilla, no de la opinión del vecino,",
+                "texto": "La cifra sale del registro de entrada,",
                 "correcta": true
               },
               {
-                "texto": "La cifra aparece en un texto donde hay opiniones,",
+                "texto": "La cifra sale de lo que opinó un vecino,",
                 "correcta": false
               },
               {
-                "texto": "Como los organizadores planean repetir la feria,",
+                "texto": "La cifra sale de lo que planean los organizadores,",
                 "correcta": false
               }
             ]
@@ -7069,11 +7155,11 @@
                 "correcta": true
               },
               {
-                "texto": "así que también es solo una opinión.",
+                "texto": "así que el texto la da como una opinión.",
                 "correcta": false
               },
               {
-                "texto": "así que está comprobado que la feria fue un éxito.",
+                "texto": "así que el texto la da como un deseo.",
                 "correcta": false
               }
             ]
@@ -7094,7 +7180,7 @@
       "lineas": [
         "Las alumnas de 3.° C propusieron abrir un club de tareas en la biblioteca.",
         "Su razón es que muchos compañeros no tienen dónde estudiar con calma en casa.",
-        "El autor de la nota dice que respalda la idea y recuerda que la biblioteca ya tiene mesas y wifi.",
+        "El autor de la nota respalda la idea y recuerda que la biblioteca ya tiene mesas y wifi.",
         "Sí, el autor de la nota apoya la propuesta del club de tareas."
       ],
       "tiene_error": false,
@@ -7153,7 +7239,7 @@
             "rol": "paso",
             "tipo_afirmacion": "autor_a_favor",
             "ia_sostiene": true,
-            "cita_linea": "dice que respalda la idea"
+            "cita_linea": "respalda la idea"
           },
           {
             "rol": "conclusion",
@@ -7280,11 +7366,11 @@
       ],
       "tiene_error": true,
       "linea_error": 3,
-      "linea_corregida": "La propuesta es de la cadena de tiendas, y la autora la cuestiona porque la cooperativa ya vende comida caliente y más sana.",
+      "linea_corregida": "La propuesta es de una cadena de tiendas, y la autora la cuestiona: la cooperativa ya vende comida.",
       "solucion_correcta": [
         "Una cadena de tiendas propuso vender comida rápida dentro de las escuelas.",
         "Sus representantes dicen que los alumnos tendrían comida caliente a buen precio.",
-        "La propuesta es de la cadena de tiendas, y la autora la cuestiona porque la cooperativa ya vende comida caliente y más sana.",
+        "La propuesta es de una cadena de tiendas, y la autora la cuestiona: la cooperativa ya vende comida.",
         "No, la autora no apoya la propuesta; la cuestiona."
       ],
       "respuesta_ia": "Sí, la autora la apoya.",
@@ -7375,7 +7461,7 @@
             "etiqueta": "De quién es la propuesta:",
             "opciones": [
               {
-                "texto": "La propuesta es de la cadena de tiendas,",
+                "texto": "La propuesta es de una cadena de tiendas,",
                 "correcta": true
               },
               {
@@ -7383,24 +7469,24 @@
                 "correcta": false
               },
               {
-                "texto": "El texto presenta como hecho que la comida rápida es sana,",
+                "texto": "La propuesta es del ayuntamiento de la ciudad,",
                 "correcta": false
               }
             ]
           },
           {
-            "etiqueta": "Qué postura toma la autora:",
+            "etiqueta": "Qué hace la autora con ella:",
             "opciones": [
               {
-                "texto": "y la autora la cuestiona porque la cooperativa ya vende comida caliente y más sana.",
+                "texto": "y la autora la cuestiona: la cooperativa ya vende comida.",
                 "correcta": true
               },
               {
-                "texto": "y la autora la apoya porque explica la propuesta con detalle.",
+                "texto": "y la autora la apoya: los alumnos comerían barato.",
                 "correcta": false
               },
               {
-                "texto": "y la autora no dice nada a favor ni en contra.",
+                "texto": "y la autora no dice si la apoya o la rechaza.",
                 "correcta": false
               }
             ]
@@ -7421,7 +7507,7 @@
       "lineas": [
         "Un grupo de madres y padres propuso sembrar árboles en el estacionamiento.",
         "Su razón es que la sombra bajaría el calor de los salones.",
-        "La autora dice que apoya la propuesta y agrega que los árboles también reducirían el polvo.",
+        "La autora apoya la propuesta y agrega que los árboles también reducirían el polvo.",
         "Sí, la autora apoya la propuesta de sembrar árboles."
       ],
       "tiene_error": false,
@@ -7480,7 +7566,7 @@
             "rol": "paso",
             "tipo_afirmacion": "autor_a_favor",
             "ia_sostiene": true,
-            "cita_linea": "dice que apoya la propuesta"
+            "cita_linea": "apoya la propuesta"
           },
           {
             "rol": "conclusion",
@@ -7495,6 +7581,90 @@
         "Explicaron que la sombra bajaría el calor de los salones de la planta baja.",
         "La autora del artículo apoya la propuesta y agrega que los árboles también reducirían el polvo.",
         "La escuela buscará donaciones de un vivero."
+      ],
+      "reparacion_piezas": null
+    },
+    {
+      "id": "atribucion_postura-ej-c",
+      "tipo": "atribucion_postura",
+      "tanda": 1,
+      "tema": "lectura: voces, hechos y posturas",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Según el texto, ¿se da como un hecho que se sirvieron 320 comidas en la primera semana?",
+      "lineas": [
+        "El texto cuenta que el municipio abrió un comedor comunitario.",
+        "Lo de la fruta es la opinión de una vecina.",
+        "Las 320 comidas salen del registro del comedor, que el texto da como dato.",
+        "Sí, el texto da como un hecho que se sirvieron 320 comidas en la primera semana."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "Sí, lo da como un hecho.",
+      "respuesta_correcta": "Sí, lo da como un hecho.",
+      "regla": "Un dato de un registro que el texto reporta es un hecho del texto; una opinión de alguien, no.",
+      "jugada": "separar_voces",
+      "evidencia": {
+        "tipo": "atribucion_texto",
+        "objetivo_pregunta": "el dato de las 320 comidas",
+        "afirmacion_ia": {
+          "tipo_afirmacion": "hecho",
+          "ia_sostiene": true
+        }
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Distingue qué es opinión de alguien y qué es un dato de un registro.",
+        "prueba_no_cuadra": "Toca la oración que trae el dato y elige cómo lo presenta el texto."
+      },
+      "verificacion": {
+        "modelo_texto": {
+          "afirmaciones_texto": [
+            {
+              "oracion": 2,
+              "fuente": "hecho_texto",
+              "estatus": "hecho",
+              "tema": "comidas",
+              "cita_literal": "Según el registro del comedor, se sirvieron 320 comidas"
+            }
+          ],
+          "evaluacion_autor": null
+        },
+        "linea_del_paso": 3,
+        "lineas": [
+          {
+            "rol": "contexto",
+            "oracion_ref": 1,
+            "cita_linea": "abrió un comedor comunitario"
+          },
+          {
+            "rol": "contexto",
+            "oracion_ref": 3,
+            "cita_linea": "la opinión de una vecina"
+          },
+          {
+            "rol": "paso",
+            "tipo_afirmacion": "hecho",
+            "ia_sostiene": true,
+            "cita_linea": "salen del registro del comedor"
+          },
+          {
+            "rol": "conclusion",
+            "tipo_afirmacion": "hecho",
+            "ia_sostiene": true,
+            "cita_linea": "Sí, el texto da como un hecho"
+          }
+        ]
+      },
+      "texto": [
+        "El municipio abrió un comedor comunitario junto a la telesecundaria del pueblo.",
+        "Según el registro del comedor, se sirvieron 320 comidas en la primera semana.",
+        "Una vecina opinó que el menú debería incluir más fruta.",
+        "El comedor abre de lunes a viernes."
       ],
       "reparacion_piezas": null
     },

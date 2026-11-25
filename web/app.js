@@ -158,6 +158,7 @@ function entrarAlCaso() {
 function revisarPrueba() {
   const { caso, nivel } = E.paso;
   const c = E.c;
+  c.avisoArgumento = null;
   // Un modelo que no se tocó no se rellena solo: falta completarlo y el intento no cuenta.
   const ev = M.evaluarIntento(caso, { veredicto: c.veredicto, linea: c.linea, prueba: c.respuestas }, { nivel, banco: E.banco });
   if (!ev.completo) {
@@ -202,6 +203,7 @@ function otroIntento() {
 /** Cambiar de «está bien» a «tiene error» (o al revés) borra la prueba y el argumento del otro veredicto. */
 function fijarVeredicto(veredicto, linea) {
   const c = E.c;
+  c.avisoArgumento = null;
   if (c.veredicto && c.veredicto !== veredicto) {
     c.respuestas = {};
     c.explicacion = "";
@@ -231,11 +233,13 @@ function cerrar() {
     reparacion: c.repResultado ? { linea: c.repResultado.lineaOk, final: c.repResultado.finalOk } : null,
     primeraLectura: c.primeraLectura,
   });
+  const cuando = new Date().toISOString();
+  c.registro.cuando = cuando;
   if (E.clave) {
     almacen.escribir(E.clave, E.sesion.perfil);
     const previo = almacen.leer(`${E.clave}:registros`);
     const historial = Array.isArray(previo) ? previo : [];
-    historial.push({ ...c.registro, cuando: new Date().toISOString(), estimacion: c.estimacion });
+    historial.push({ ...c.registro, cuando, estimacion: c.estimacion });
     almacen.escribir(`${E.clave}:registros`, historial.slice(-500));
   }
   // Claude lee la explicación libre después de revelar. Si no hay servidor o red, no pasa nada más.
@@ -245,9 +249,11 @@ function cerrar() {
     calificarConClaude({ caso: E.paso.caso, veredicto: c.veredicto, linea: c.linea, explicacion: c.explicacion }).then((r) => {
       c.claude = r ?? "no";
       if (r && clave) {
+        // Se busca el registro por su hora: si el alumno ya pasó a otro caso, no se pega al equivocado.
         const h = almacen.leer(`${clave}:registros`);
-        if (Array.isArray(h) && h.length && h.at(-1).id === c.registro.id) {
-          h.at(-1).claude = r;
+        const suyo = Array.isArray(h) ? h.find((x) => x.cuando === cuando && x.id === c.registro.id) : null;
+        if (suyo) {
+          suyo.claude = r;
           almacen.escribir(`${clave}:registros`, h);
         }
       }
@@ -472,7 +478,7 @@ const PANTALLAS = {
       ${bloqueTexto(caso)}
       <div class="tarjeta">
         <p><strong>Antes de ver la respuesta de la IA, ¿qué contestas tú?</strong></p>
-        <div class="opciones tres">
+        <div class="opciones dos">
           ${botonOpcion("leer", "si", "Sí", false)}
           ${botonOpcion("leer", "no", "No", false)}
         </div>
@@ -562,7 +568,7 @@ const PANTALLAS = {
     const faltan = c.avisoArgumento
       ? `<div class="aviso error" role="alert"><strong>Revisa tu argumento</strong>${esc(c.avisoArgumento)} Esto no cuenta como intento.</div>`
       : c.faltan.length
-        ? `<div class="aviso error" role="alert"><strong>Falta completar algo</strong>Revisa los campos marcados. Si un número no se pudo leer, escríbelo así: −3, 12, 0.5 o 3/4. Esto no cuenta como intento.</div>` : "";
+        ? `<div class="aviso error" role="alert"><strong>Falta completar algo</strong>Revisa los campos marcados.${M.esLectura(caso) ? "" : " Si un número no se pudo leer, escríbelo así: −3, 12, 0.5 o 3/4."} Esto no cuenta como intento.</div>` : "";
     return `
       ${progreso()}
       <span class="etiqueta">Tu prueba</span>
@@ -686,12 +692,17 @@ const PANTALLAS = {
         bloque += `<p class="sub">Antes de ver a la IA contestaste «${c.primeraLectura === "si" ? "sí" : "no"}»: ${acerto ? "tu primera lectura era correcta." : "tu primera lectura no era la correcta."}</p>`;
       }
     }
+    // Lectura y matemáticas comparan contra cosas distintas: el texto o la comprobación.
+    const lectura = M.esLectura(caso);
+    const guardado = E.clave ? " Queda guardado para que lo revise tu docente." : "";
     const argumento = c.explicacion.trim() ? `
       <div class="lado-a-lado">
-        <div class="tarjeta"><span class="etiqueta">${M.esLectura(caso) ? "Tu argumento" : "Tu explicación"}</span><p>${esc(c.explicacion.trim())}</p></div>
-        <div class="tarjeta"><span class="etiqueta">Lo que dice el texto</span><p>${esc(M.comprobacion(caso))}</p></div>
+        <div class="tarjeta"><span class="etiqueta">${lectura ? "Tu argumento" : "Tu explicación"}</span><p>${esc(c.explicacion.trim())}</p></div>
+        <div class="tarjeta"><span class="etiqueta">${lectura ? "Lo que dice el texto" : "La comprobación"}</span><p>${esc(M.comprobacion(caso))}</p></div>
       </div>
-      <p class="sub">Compáralos: ¿nombraste qué dice el texto sin estirarlo? ¿Dejaste claro de quién es la idea? Tu argumento queda guardado para que lo revise tu docente.</p>` : "";
+      <p class="sub">${lectura
+        ? "Compáralos: ¿nombraste qué dice el texto sin estirarlo? ¿Dejaste claro de quién es la idea?"
+        : "Compárala con la comprobación: ¿usaste una cuenta o un contraejemplo, o solo una impresión?"}${guardado}</p>` : "";
     const aviso = M.avisoCalibracion(caso, c.confianza, primero.forma, primero.acierto);
     const apuesta = nivel === 1
       ? "En el nivel 1, acertar vale 1 punto con cualquier confianza."
@@ -740,9 +751,10 @@ const PANTALLAS = {
         <p class="sub">${esc(t.regla)}</p>
         <a class="boton" href="?caso=${M.codigoCaso(t.caso)}&nivel=2&proyector=1" target="_blank" rel="noopener">Proyectar el caso que más se falló</a>
       </div>`).join("") || "<p>Sin datos todavía.</p>";
+    // Los alumnos del dispositivo aparecen aunque todavía no tengan casos suficientes para clasificarse.
     const prioridad = d.fichas
-      .filter((f) => f.diagnostico.cuadrante !== "datos_insuficientes")
-      .sort((a, b) => orden.indexOf(a.diagnostico.cuadrante) - orden.indexOf(b.diagnostico.cuadrante)
+      .filter((f) => f.diagnostico.cuadrante !== "datos_insuficientes" || f.local)
+      .sort((a, b) => (orden.indexOf(a.diagnostico.cuadrante) + 1 || 9) - (orden.indexOf(b.diagnostico.cuadrante) + 1 || 9)
         || (a.diagnostico.tasa ?? 0) - (b.diagnostico.tasa ?? 0));
     const filas = prioridad.slice(0, 60).map((f) => {
       const x = f.diagnostico;
@@ -752,7 +764,7 @@ const PANTALLAS = {
         <ul class="lista-plana">
           <li>Resolvió con prueba ${x.aciertos} de ${x.casos} casos.</li>
           <li>Cuando dijo «muy seguro», acertó ${muy.filter((r) => r.acierto).length} de ${muy.length}.</li>
-          ${x.deteccion === null ? "" : `<li>Detección (errores que encontró menos falsas alarmas, en el nivel 2): ${x.deteccion.toFixed(2)}.</li>`}
+          ${x.deteccion === null ? "" : `<li>Detección (errores encontrados y probados menos falsas alarmas, niveles 2 y 3): ${x.deteccion.toFixed(2)}.</li>`}
           ${x.ubica_sin_probar === null ? "" : `<li>Ubica el error sin poder probarlo en ${Math.round(x.ubica_sin_probar * 100)} % de los casos donde lo ubica.</li>`}
           <li>Puntos ciegos: ${esc(ciegos)}.</li>
         </ul></details>`;
@@ -840,7 +852,7 @@ const PANTALLAS = {
         <p>${esc(r.trampa.regla)}</p>
         <p class="sub">Jugada para practicar: ${esc(r.trampa.nombre_jugada)}.</p></div>` : "";
     const repaso = !E.sesion.fija && E.sesion.perfil.repasos.length
-      ? '<p class="sub">Lo que fallaste estando muy seguro va a volver en unos días, con otros números.</p>' : "";
+      ? '<p class="sub">Lo que fallaste estando muy seguro va a volver en otra sesión, con otro caso del mismo tipo.</p>' : "";
     const conArgumento = E.sesion.registros.filter((x) => x.explicacion && x.explicacion.trim());
     const argumentos = conArgumento.length ? `
       <div class="tarjeta"><h3>Tus argumentos de hoy</h3>
@@ -903,6 +915,7 @@ raiz.addEventListener("click", (evento) => {
       break;
     case "empezar-desde-patrones":
       E.perfil = M.normalizarPerfil(almacen.leer(E.clave), E.banco);
+      almacen.escribir("aithena:ultimo", { grupo: E.grupo, lista: E.lista });
       E.sesion = M.crearSesion(E.banco, E.perfil, { semilla: Date.now() >>> 0, ahora: Date.now(), areas: areasElegidas() });
       avanzar();
       break;
@@ -942,13 +955,20 @@ raiz.addEventListener("click", (evento) => {
       break;
     }
     case "copiar-argumentos": {
-      const texto = E.sesion.registros.filter((x) => x.explicacion && x.explicacion.trim())
-        .map((x, i) => `${i + 1}. ${x.explicacion.trim()}`).join("\n");
+      // Con grupo, lista, tema y veredicto: un docente con 45 alumnos tiene que saber qué está leyendo.
+      const quien = E.clave ? `Grupo ${E.grupo || "sin grupo"}, lista ${E.lista || "sin número"}` : "AIthena (demo o enlace)";
+      const lineas = E.sesion.registros.filter((x) => x.explicacion && x.explicacion.trim()).map((x, i) => {
+        const caso = E.banco.casos.find((k) => k.id === x.id);
+        const veredicto = x.forma === "acepto_error" || (x.acierto && !x.tiene_error) ? "dijo que estaba bien" : "dijo que tenía un error";
+        return `${i + 1}. ${caso?.tema ?? x.tipo} (${veredicto}${x.acierto ? ", con prueba válida" : ""}): ${x.explicacion.trim()}`;
+      });
+      const texto = [`${quien}. Argumentos de la ronda del ${new Date().toLocaleDateString("es-MX")}:`, ...lineas].join("\n");
       const marca = document.getElementById("copiado");
-      navigator.clipboard?.writeText(texto).then(
-        () => { if (marca) marca.textContent = " Copiado."; },
-        () => { if (marca) marca.textContent = " No se pudo copiar; selecciónalo y cópialo a mano."; },
-      );
+      const aMano = () => {
+        if (marca) marca.textContent = " No se pudo copiar solo; selecciona el texto de arriba y cópialo.";
+      };
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(texto).then(() => { if (marca) marca.textContent = " Copiado."; }, aMano);
+      else aMano();
       break;
     }
     case "confianza": c.confianza = Number(valor); render(false); break;
@@ -957,7 +977,7 @@ raiz.addEventListener("click", (evento) => {
       c.pistaPedida = true;
       render(false);
       break;
-    case "a-prueba": c.faltan = []; ir("prueba"); break;
+    case "a-prueba": c.faltan = []; c.avisoArgumento = null; ir("prueba"); break;
     case "cambiar": ir("caso"); break;
     case "campo-opcion": c.respuestas[b.dataset.campo] = valor; render(false); break;
     case "campo-modelo": {
@@ -990,6 +1010,9 @@ raiz.addEventListener("click", (evento) => {
       break;
     case "inicio":
       E.paso = null;
+      // Al salir de un caso proyectado, la app vuelve a la letra normal y la recarga ya no lo reabre.
+      document.body.classList.remove("proyector");
+      if (location.search) history.replaceState(null, "", location.pathname);
       ir("inicio");
       break;
     default: break;
@@ -1044,11 +1067,11 @@ function colaDelEnlace() {
   const q = new URLSearchParams(location.search);
   const pedidos = (q.get("caso") || "").split(",").map((x) => x.trim()).filter(Boolean);
   if (!pedidos.length) return null;
-  // Modo proyector: letra grande para el salón; el flujo es el mismo.
-  if (q.get("proyector") === "1") document.body.classList.add("proyector");
   // Se aceptan ids o códigos opacos (M.codigoCaso). Un id termina en -e o -c y delata la verdad:
   // si llegó un id, se cambia en la barra por su código, que se puede recargar y proyectar.
   const ids = M.idsDelEnlace(E.banco, pedidos);
+  // Modo proyector: letra grande para el salón, solo si el enlace sí trae un caso.
+  if (q.get("proyector") === "1" && ids.length) document.body.classList.add("proyector");
   if (pedidos.some((x) => /-(e|c)$/.test(x)) && ids.length) {
     q.set("caso", ids.map(M.codigoCaso).join(","));
     history.replaceState(null, "", `${location.pathname}?${q}`);

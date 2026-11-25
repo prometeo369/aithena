@@ -206,6 +206,8 @@ button.linea[aria-pressed="true"] {
 
 .opciones { display: grid; gap: 8px; }
 .opciones.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.opciones.dos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.opciones.dos .opcion { text-align: center; }
 
 .opcion {
   appearance: none;

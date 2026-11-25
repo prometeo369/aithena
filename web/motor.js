@@ -272,6 +272,7 @@ export function alcanceEfectivo(modelo) {
   const h = principales[0];
   if (h.tipo === "proporcion") {
     const { parte: k, total: n } = h;
+    if (!(Number.isInteger(k) && Number.isInteger(n) && n > 0 && k >= 0 && k <= n)) throw new Error("proporción imposible");
     if (k === n) return "todos";
     if (k === 0) return "ninguno";
     return 2 * k > n ? "mayoria_exacta" : "algunos_exacta";
@@ -333,19 +334,23 @@ export function textoSostiene(caso) {
  * más palabras seguidas que aparece tal cual en el texto, el enunciado o las líneas de la IA. Solo
  * avisa: la escritura libre no suma ni resta puntos.
  */
-export function esCopiadoDePantalla(escrito, caso, umbral = 0.7) {
+export function esCopiadoDePantalla(escrito, caso, { umbral = 0.7, propiasMin = 5 } = {}) {
   const palabras = (s) => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9ñ\s]/g, " ").split(/\s+/).filter(Boolean);
   const mias = palabras(escrito);
   if (mias.length < 4) return false;
-  const fuente = [caso.enunciado, ...caso.lineas, ...(caso.texto ?? [])].map(palabras);
+  // El enunciado no cuenta: repetir la pregunta para contestarla es normal. Citar el texto tampoco
+  // basta para rechazar: se rechaza solo si casi todo es copia y quedan menos de cinco palabras
+  // propias (lectura en frío de Neon, 24-nov: un buen argumento cita la oración que lo decide).
+  const fuente = [...caso.lineas, ...(caso.texto ?? [])].map(palabras);
   const cuatro = new Set();
   for (const f of fuente) for (let i = 0; i + 4 <= f.length; i++) cuatro.add(f.slice(i, i + 4).join(" "));
   const cubiertas = new Array(mias.length).fill(false);
   for (let i = 0; i + 4 <= mias.length; i++) {
     if (cuatro.has(mias.slice(i, i + 4).join(" "))) for (let j = i; j < i + 4; j++) cubiertas[j] = true;
   }
-  return cubiertas.filter(Boolean).length / mias.length >= umbral;
+  const copiadas = cubiertas.filter(Boolean).length;
+  return copiadas / mias.length >= umbral && mias.length - copiadas < propiasMin;
 }
 
 // ---------------------------------------------------------------------------
@@ -553,7 +558,8 @@ export function formulario(caso, veredicto) {
         instruccion: "Vuelve al texto: toca la oración que decide cuántos son y elige qué alcance tiene según esa oración, leída completa y junto con las demás.",
         campos: [
           { id: "oracion", tipo: "oracion", etiqueta: "La oración que lo decide", n: caso.texto.length },
-          { id: "alcance_real", tipo: "opcion", etiqueta: "Según el texto, son", opciones: OPCIONES_ALCANCE },
+          // El sujeto va en la etiqueta: en un texto con varios grupos, el alumno sabe de cuál se trata.
+          { id: "alcance_real", tipo: "opcion", etiqueta: `Según el texto, ${ev.sujeto} son`, opciones: OPCIONES_ALCANCE },
         ],
       };
     case "atribucion_texto":
@@ -561,7 +567,7 @@ export function formulario(caso, veredicto) {
         instruccion: "Separa las voces: toca la oración que muestra de quién es la idea o qué opina quien escribe, y elige cómo aparece en el texto.",
         campos: [
           { id: "oracion", tipo: "oracion", etiqueta: "La oración que lo muestra", n: caso.texto.length },
-          { id: "respaldo", tipo: "opcion", etiqueta: "En el texto, esa idea", opciones: OPCIONES_RESPALDO },
+          { id: "respaldo", tipo: "opcion", etiqueta: `Sobre ${ev.objetivo_pregunta}`, opciones: OPCIONES_RESPALDO },
         ],
       };
     default:
@@ -720,7 +726,10 @@ function comprobarValores(caso, veredicto, x) {
     case "atribucion_texto": {
       const modelo = v.modelo_texto;
       const resp = respaldoTexto(modelo);
-      const calculoOk = oracionesClaveAtribucion(modelo).includes(x.oracion) && x.respaldo === resp;
+      // Si el texto aclara que algo no se ha comprobado (`soporte`), leer esa aclaración como que quien
+      // escribe lo cuestiona también es una lectura válida (lectura en frío de Neon, 24-nov).
+      const aceptadas = resp === "solo_tercero" && modelo.soporte ? ["solo_tercero", "autor_en_contra"] : [resp];
+      const calculoOk = oracionesClaveAtribucion(modelo).includes(x.oracion) && aceptadas.includes(x.respaldo);
       if (!calculoOk) return { calculoOk, apoya: null };
       return { calculoOk, apoya: seSigueCon(ev, resp) === ev.afirmacion_ia.ia_sostiene ? "bien" : "error" };
     }
@@ -839,7 +848,8 @@ export function revisarArgumento(caso, veredicto, nivel, texto) {
   if (!pide.explicacionLibre) return null;
   if (!t) return pide.obligatorioLibre ? "En este nivel escribes tu argumento antes de revisar tu prueba." : null;
   if (pide.minimoLibre && t.length < pide.minimoLibre) return `Escribe al menos ${pide.minimoLibre} caracteres: una idea completa.`;
-  if (esCopiadoDePantalla(t, caso)) return "Reescribe la idea con tus propias palabras en lugar de copiar una oración de la pantalla.";
+  // La anticopia es para el argumento de lectura; la línea opcional de matemáticas no se bloquea.
+  if (esLectura(caso) && esCopiadoDePantalla(t, caso)) return "Puedes citar el texto, pero agrega con tus palabras por qué eso decide la respuesta.";
   return null;
 }
 
@@ -1060,7 +1070,7 @@ export function comprobacion(caso) {
     case "atribucion_texto": {
       const modelo = v.modelo_texto;
       const resp = respaldoTexto(modelo);
-      const a = modelo.afirmaciones_texto[0];
+      const a = modelo.afirmaciones_texto.find((x) => x.fuente === "hecho_texto") ?? modelo.afirmaciones_texto[0];
       const evA = modelo.evaluacion_autor;
       if (resp === "hecho_texto") {
         return `La oración ${letra(a.oracion)} dice «${a.cita_literal}»: es un dato que el texto da como hecho, no la opinión de alguien.`;
@@ -1264,9 +1274,13 @@ function marcarVisto(perfil, id) {
   perfil.vistos[id] = perfil.reloj;
 }
 
+/** Casos que no se juegan en una ronda normal: los de la demo y los ejemplos resueltos dedicados. */
+function reservado(c) {
+  return String(c.id).includes("-demo-") || String(c.id).includes("-ej-");
+}
+
 function disponibles(banco, perfil, tipo, conError, nivel) {
-  return banco.casos.filter((c) => c.tipo === tipo && c.tiene_error === conError && c.niveles.includes(nivel)
-    && !String(c.id).includes("-demo-"));
+  return banco.casos.filter((c) => c.tipo === tipo && c.tiene_error === conError && c.niveles.includes(nivel) && !reservado(c));
 }
 
 function elegirTipo(sesion) {
@@ -1339,8 +1353,10 @@ export function siguienteCaso(sesion) {
     caso = lista[Math.floor(rng() * lista.length)];
     if (!perfil.tipos[tipo]) {
       perfil.tipos[tipo] = { nivel: 1, racha_aciertos: 0, racha_fallos: 0 };
-      const ejemplo = banco.casos.find((c) => c.tipo === tipo && !c.tiene_error && !perfil.vistos[c.id]
-        && !String(c.id).includes("-demo-"));
+      // Si el tipo trae un ejemplo resuelto dedicado («-ej-»), se usa ese y no se gasta un control que
+      // hace falta en los niveles 2 y 3 (lectura en frío de Neon, 24-nov).
+      const ejemplo = banco.casos.find((c) => c.tipo === tipo && String(c.id).includes("-ej-") && !perfil.vistos[c.id])
+        ?? banco.casos.find((c) => c.tipo === tipo && !c.tiene_error && !perfil.vistos[c.id] && !reservado(c));
       if (ejemplo) {
         previos.push({ clase: "ejemplo_resuelto", caso: ejemplo });
         marcarVisto(perfil, ejemplo.id);
@@ -1348,7 +1364,10 @@ export function siguienteCaso(sesion) {
     }
   }
   const jugada = jugadaDelTipo(banco, caso.tipo);
-  if (jugada && banco.jugadas[jugada] && !perfil.jugadas_modeladas.includes(jugada)) {
+  // En un enlace directo (proyector) el caso se abre de una vez: mostrar antes la jugada le diría al
+  // salón qué tipo de trampa viene.
+  const enlaceDirecto = sesion.fija && !sesion.demo;
+  if (!enlaceDirecto && jugada && banco.jugadas[jugada] && !perfil.jugadas_modeladas.includes(jugada)) {
     previos.push({ clase: "jugada", jugada, ...banco.jugadas[jugada] });
     perfil.jugadas_modeladas.push(jugada);
   }
@@ -1526,7 +1545,7 @@ export const PATRONES = [
   {
     id: "sobreconfianza",
     nombre: "Sobreconfianza",
-    regla: "Con la tabla de puntos, «muy seguro» solo conviene cuando aciertas más de 8 de cada 10 veces: apuéstalo cuando ya tengas la prueba hecha.",
+    regla: "«Muy seguro» es para cuando ya tienes la prueba hecha. Con la tabla de puntos del nivel 2, solo conviene si aciertas más de 8 de cada 10 veces.",
     oportunidad: (r) => r.confianza === 3,
     ocurre: (r) => !r.acierto,
     minimo: 5,
@@ -1661,8 +1680,10 @@ export function diagnosticar(historial, banco, perfil = null) {
   const controles2 = n2.filter((r) => !r.tiene_error);
   const aceptados = errores2.filter((r) => r.forma === "acepto_error").length;
   const falsas = controles2.filter((r) => r.forma === "falsa_alarma").length;
+  // Detección: errores encontrados y probados menos falsas alarmas. Antes contaba como detectado todo
+  // error que no se aceptó, y quien fallaba por otra línea salía con 1.00 (lectura en frío de Neon).
   const deteccion = errores2.length >= 2 && controles2.length >= 2
-    ? 1 - aceptados / errores2.length - falsas / controles2.length : null;
+    ? errores2.filter((r) => r.acierto).length / errores2.length - falsas / controles2.length : null;
   const muy = regs.filter((r) => r.confianza === 3);
   const ubico = regs.filter((r) => r.tiene_error && r.linea_correcta);
   const conf = (lista) => (lista.length ? lista.reduce((s, r) => s + r.confianza, 0) / lista.length : null);

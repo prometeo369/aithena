@@ -577,7 +577,8 @@ _MARCAS = {
     "excepcion": r"\b(sin embargo|excepto|salvo|pero|no obstante|aunque)\b",
     "opinion": r"\b(opin[oó]|opinaron|cree|creen|sostiene|argument[oó]|argumentaron|consider[aó]|asegur[oó]|dijo|dijeron)\b",
     "propuesta": r"\b(propuso|propusieron|pidi[oó]|pidieron|plante[oó])\b",
-    "hecho": r"(\d|\b(registro|cont[oó]|conteo|midi[oó]|report[oó])\b)",
+    # Un número suelto no basta: «opinó que dormirán 2 horas más» también trae un número.
+    "hecho": r"\b(registro|cont[oó]|conteo|midi[oó]|report[oó]|encuesta|anot[oó])\b",
     "cuestiona": r"\b(sin embargo|pero|no obstante|en cambio|contradice|cuestiona|ignora|aunque)\b",
     "respalda": r"\b(coincide|respalda|apoya|confirma)\b",
     "reporta_sin_postura": r"\b(public[oó]|inform[oó]|report[oó]|anunci[oó])\b",
@@ -661,6 +662,18 @@ def _se_sigue(c: Caso, afirmacion: dict) -> bool:
     resp = respaldo_texto(modelo)
     tipo = afirmacion["tipo_afirmacion"]
     return resp == "hecho_texto" if tipo == "hecho" else resp == tipo
+
+
+def _palabras(texto: str) -> list[str]:
+    return re.findall(r"[a-záéíóúñü0-9]+", texto.lower())
+
+
+def _copia(pieza: str, roja: str, racha: int = 4) -> bool:
+    """¿La pieza repite un tramo de la línea marcada? Cuatro palabras seguidas iguales bastan; compartir
+    el tema («propuesta», «autora») no cuenta."""
+    p, r = _palabras(pieza), _palabras(roja)
+    tramos = {tuple(r[i:i + racha]) for i in range(len(r) - racha + 1)}
+    return any(tuple(p[i:i + racha]) in tramos for i in range(len(p) - racha + 1))
 
 
 def _cita_en(texto: str, cita: str) -> bool:
@@ -773,8 +786,18 @@ def _v_lectura(c: Caso) -> list[str]:
             armada = " ".join(next(o["texto"] for o in h["opciones"] if o["correcta"]) for h in huecos)
             if armada != c.linea_corregida:
                 p.append("las piezas correctas no arman la línea corregida")
-            if any(o["texto"] == c.lineas[c.linea_error - 1] for h in huecos for o in h["opciones"]):
-                p.append("una opción de la reparación repite la línea del error")
+            roja = c.lineas[c.linea_error - 1]
+            if any(f"{a['texto']} {b['texto']}" == roja for a in huecos[0]["opciones"] for b in huecos[1]["opciones"]):
+                p.append("una combinación de piezas arma la línea del error")
+            # La correcta no se puede delatar por el largo (lectura en frío de Neon, 24-nov).
+            for i, h in enumerate(huecos):
+                largos = [len(o["texto"]) for o in h["opciones"]]
+                if max(largos) > 1.5 * min(largos):
+                    p.append(f"en el hueco {i + 1} las opciones tienen largos muy distintos: {largos}")
+                # Copiar un tramo de la línea marcada delata al distractor solo si la correcta no lo comparte.
+                buena = next(o["texto"] for o in h["opciones"] if o["correcta"])
+                if not _copia(buena, roja) and any(_copia(o["texto"], roja) for o in h["opciones"] if not o["correcta"]):
+                    p.append(f"en el hueco {i + 1} un distractor copia la línea del error")
     elif rp is not None:
         p.append("un control no lleva reparación")
     for forma, texto in c.pistas.items():
@@ -821,7 +844,11 @@ def verificar_banco(casos: list[Caso]) -> list[str]:
         problemas.append(f"enunciados repetidos dentro de un tipo: {[e for _, e in dobles]}")
     por_tipo: dict[str, Counter] = {}
     for c in casos:
-        por_tipo.setdefault(c.tipo, Counter())[c.tiene_error] += 1
+        # Un ejemplo resuelto dedicado («-ej-») no se juega: no cuenta para el balance.
+        if "-ej-" not in c.id:
+            por_tipo.setdefault(c.tipo, Counter())[c.tiene_error] += 1
+        elif c.tiene_error:
+            problemas.append(f"{c.id}: un ejemplo resuelto es una respuesta correcta")
         problemas += verificar_caso(c)
     # Cada tipo de la tanda 1 necesita casos con error en el nivel 1, donde el error viene avisado.
     for tipo in {c.tipo for c in casos if c.tanda == 1}:

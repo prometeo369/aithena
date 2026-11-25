@@ -5,13 +5,14 @@
 // Si no hay clave, se acabó el tope o la API falla, responde { disponible: false } y la app sigue
 // igual: los puntos, el nivel y el diagnóstico nunca dependen de esta llamada.
 import Anthropic from "@anthropic-ai/sdk";
-import banco from "../../data/banco.json";
+import banco from "../../data/banco.json" with { type: "json" };
 import { construirPeticion, leerRespuesta } from "../../servidor/calificar.mjs";
 
-// Tope por instancia y por dirección: el sitio es público y se entra sin cuenta. El tope de gasto
-// real se fija además en la consola de Anthropic.
-const TOPE_INSTANCIA = 400;
-const TOPE_POR_IP = 40;
+// Topes: el sitio es público y se entra sin cuenta. Un salón de 45 alumnos sale por una sola
+// dirección, así que el tope por dirección es amplio; el tope de gasto real se fija además en la
+// consola de Anthropic. Solo cuentan las peticiones válidas.
+const TOPE_INSTANCIA = 1000;
+const TOPE_POR_IP = 200;
 let usadas = 0;
 const porIp = new Map();
 
@@ -20,10 +21,6 @@ const no = (status, motivo) => Response.json({ disponible: false, motivo }, { st
 export default async (req, context) => {
   if (req.method !== "POST") return no(405, "método");
   if (!process.env.ANTHROPIC_API_KEY) return no(503, "sin_clave");
-  const ip = context?.ip ?? "?";
-  porIp.set(ip, (porIp.get(ip) ?? 0) + 1);
-  usadas += 1;
-  if (usadas > TOPE_INSTANCIA || porIp.get(ip) > TOPE_POR_IP) return no(429, "tope");
   let datos;
   try {
     datos = await req.json();
@@ -33,7 +30,12 @@ export default async (req, context) => {
   const caso = banco.casos.find((c) => c.id === datos?.caso);
   const { peticion, error } = construirPeticion(caso, datos);
   if (error) return no(400, error);
-  const client = new Anthropic({ timeout: 20_000, maxRetries: 1 });
+  const ip = context?.ip;
+  if (ip) porIp.set(ip, (porIp.get(ip) ?? 0) + 1);
+  usadas += 1;
+  if (usadas > TOPE_INSTANCIA || (ip && porIp.get(ip) > TOPE_POR_IP)) return no(429, "tope");
+  // Una función síncrona de Netlify tiene unos 10 s: sin reintentos y con 9 s de límite.
+  const client = new Anthropic({ timeout: 9_000, maxRetries: 0 });
   try {
     // Si un clasificador de seguridad rechaza la petición, el servidor la reintenta en otro modelo.
     const mensaje = await client.beta.messages.create({

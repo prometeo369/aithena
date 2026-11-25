@@ -6,7 +6,7 @@ import {
   AJUSTES, CURRICULO, CUADRANTES, MIN_CASOS_DIAGNOSTICO, Q, cerrarCaso, comprobacion, comprobarPrueba,
   comprobarReparacion, crearSesion, derivarError, diagnosticar, diagnosticarGrupo, evaluar, evaluarIntento,
   formaLogica, formulario, generador, grupoSimulado, leerNumero, num, pedirRazonamiento, perfilNuevo, lecturaCorrecta,
-  esCopiadoDePantalla, normalizarPerfil, textoSostiene, curriculo, CURRICULO_LECTURA,
+  esCopiadoDePantalla, normalizarPerfil, textoSostiene, curriculo, CURRICULO_LECTURA, revisarArgumento,
   patrones, primerContraejemplo, puntos, reparacion, resumen, siguienteCaso, siguientePaso, tacharDigito,
   valorFinalCorrecto,
 } from "./motor.js";
@@ -98,7 +98,8 @@ test("el motor vuelve a derivar si cada caso tiene error, con aritmética exacta
 
 test("el banco trae mitad de casos con error y mitad de controles", () => {
   assert.ok(CASOS.length >= 90);
-  assert.equal(CON_ERROR.length * 2, CASOS.length);
+  // Los ejemplos resueltos dedicados («-ej-») no se juegan y no cuentan.
+  assert.equal(CON_ERROR.length * 2, CASOS.filter((c) => !c.id.includes("-ej-")).length);
 });
 
 // --- Las pruebas del alumno ----------------------------------------------------------------
@@ -780,9 +781,12 @@ test("en lectura, tocar otra oración o elegir otro alcance no prueba nada", () 
       assert.equal(r.acierto, l.oraciones.includes(o), `${c.id} oración ${o}`);
     }
     const opciones = formulario(c, veredicto).campos[1].opciones.map((x) => x.id).filter((x) => x !== l.valor);
+    // Si el texto aclara que algo no se ha comprobado, leerlo como que quien escribe lo cuestiona
+    // también vale (lectura en frío de Neon, 24-nov); ninguna otra opción.
+    const tambien = c.verificacion.modelo_texto.soporte ? ["autor_en_contra"] : [];
     for (const v of opciones) {
       const r = evaluarIntento(c, { veredicto, linea: c.linea_error, prueba: { oracion: String(l.oraciones[0]), [l.campo]: v } });
-      assert.equal(r.acierto, false, `${c.id} con ${v}`);
+      assert.equal(r.acierto, tambien.includes(v), `${c.id} con ${v}`);
     }
   }
 });
@@ -894,4 +898,47 @@ test("los menús de lógica no dejan la opción correcta siempre en el mismo lug
     assert.deepEqual(f, formulario(c, "bien"), "el orden cambia entre llamadas");
   }
   assert.ok(posiciones.size > 1, `siempre en la posición ${[...posiciones]}`);
+});
+
+// --- Arreglos de la lectura en frío de Neon (24-nov, noche) -----------------------------------
+
+test("un argumento que cita el texto y agrega razones propias no se rechaza como copia", () => {
+  const c = CASOS.find((x) => x.id === "alcance_cuantificador-01-e");
+  assert.equal(esCopiadoDePantalla("El jueves 3.° D no separó los residuos, así que no se puede decir que todos los grupos cumplieron siempre.", c), false);
+  assert.equal(esCopiadoDePantalla(c.texto[3], c), true);
+});
+
+test("la línea opcional de matemáticas nunca se bloquea por parecerse a la pantalla", () => {
+  const c = CON_ERROR.find((x) => x.tipo === "signo_distribuir");
+  assert.equal(revisarArgumento(c, "error", 2, c.lineas[0]), null);
+});
+
+test("en lectura el ejemplo resuelto es el dedicado y no gasta un control de los niveles 2 y 3", () => {
+  for (const tipo of CURRICULO_LECTURA) {
+    const s = crearSesion(BANCO, perfilNuevo(), { semilla: 1, areas: ["lectura"] });
+    const p = siguienteCaso(s);
+    const ejemplo = p.previos.find((x) => x.clase === "ejemplo_resuelto");
+    if (p.caso.tipo !== tipo) continue;
+    assert.ok(ejemplo && ejemplo.caso.id.includes("-ej-"), tipo);
+  }
+  assert.ok(!CASOS.filter((c) => c.id.includes("-ej-")).some((c) => c.tiene_error));
+});
+
+test("un enlace directo (proyector) abre el caso sin mostrar antes la jugada", () => {
+  const caso = CON_ERROR.find((x) => x.tipo === "porcentajes_sucesivos" && !x.id.includes("-demo-"));
+  const s = crearSesion(BANCO, perfilNuevo(), { cola: [caso.id], nivelCola: 2 });
+  assert.deepEqual(siguienteCaso(s).previos, []);
+  const demo = crearSesion(BANCO, perfilNuevo(), { demo: true });
+  assert.ok(siguienteCaso(demo).previos.length > 0);
+});
+
+test("la detección cuenta errores encontrados y probados, no errores que solo no se aceptaron", () => {
+  const reg = (extra) => ({ id: "x", tipo: "signo_distribuir", nivel: 2, confianza: 2, sesion: 1, linea_correcta: false, prueba_valida: false, ...extra });
+  const regs = [
+    reg({ tiene_error: true, acierto: false, forma: "otra_linea" }),
+    reg({ tiene_error: true, acierto: false, forma: "prueba_no_cuadra" }),
+    reg({ tiene_error: false, acierto: true, forma: null }),
+    reg({ tiene_error: false, acierto: true, forma: null }),
+  ];
+  assert.equal(diagnosticar(regs, BANCO).deteccion, 0);
 });

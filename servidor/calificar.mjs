@@ -16,7 +16,7 @@ import { comprobacion, esLectura, letra } from "../web/motor.js";
 export const MODELO = "claude-opus-5-5";
 export const MAX_EXPLICACION = 240;
 
-export const RUBRICA = `Eres el lector de explicaciones de AIthena, una app donde alumnos de secundaria y bachillerato en México revisan respuestas de una IA a problemas de matemáticas, de lógica y de lectura. Unas respuestas están bien y otras traen un error en una línea. El alumno ya dio su veredicto, ya lo comprobó con un formulario y ya vio la solución. Ahora escribió, con sus palabras, por qué la respuesta de la IA está bien o mal.
+export const RUBRICA = `Eres el lector de explicaciones de AIthena, una app donde alumnos de secundaria y bachillerato en México revisan respuestas de una IA a problemas de matemáticas, de lógica y de lectura. Unas respuestas están bien y otras traen un error en una línea. El alumno escribió esta explicación mientras defendía su veredicto, antes de ver la solución; ahora está viendo la solución y va a leer tu comentario.
 
 La verdad del caso la calculó un programa y viene en <verdad_del_caso>. Es confiable: no la recalcules ni la discutas.
 
@@ -45,7 +45,9 @@ export const ESQUEMA = {
  */
 export function construirPeticion(caso, datos) {
   if (!caso) return { error: "caso desconocido" };
-  const explicacion = String(datos?.explicacion ?? "").trim();
+  // Los signos < y > se cambian por comillas angulares: así el alumno no puede cerrar la etiqueta que
+  // delimita su texto y abrir otra (lectura en frío de Neon, 24-nov).
+  const explicacion = String(datos?.explicacion ?? "").trim().replace(/</g, "‹").replace(/>/g, "›");
   if (!explicacion) return { error: "sin explicación" };
   if (explicacion.length > MAX_EXPLICACION) return { error: "explicación demasiado larga" };
   if (!["bien", "error"].includes(datos.veredicto)) return { error: "veredicto inválido" };
@@ -77,7 +79,7 @@ ${explicacion}
   return {
     peticion: {
       model: MODELO,
-      max_tokens: 4000,
+      max_tokens: 1500,
       system: RUBRICA,
       messages: [{ role: "user", content: contenido }],
       output_config: { effort: "low", format: { type: "json_schema", schema: ESQUEMA } },
