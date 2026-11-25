@@ -124,6 +124,7 @@ Los mínimos son una propuesta de diseño, no un umbral probado. Una recarga a m
 - **Las tres trampas que más pasaron** en el grupo, cada una con el caso que más se falló y un botón para proyectarlo.
 - **Alumno por alumno**, primero los que más necesitan atención: casos resueltos con prueba, calibración, detección y puntos ciegos.
 - **Modo proyector:** `?caso=CÓDIGO&nivel=2&proyector=1` abre ese caso con letra grande. El código es opaco: no delata si la respuesta tiene error, y el enlace se puede recargar.
+- **Hoja para imprimir**, para un salón sin teléfonos: tres casos para resolver en el cuaderno, con casillas para el veredicto y la confianza y renglones para la prueba. La clave va en otra página, con la sugerencia de cerrar con un caso parecido resuelto en el cuaderno, cada quien por su cuenta.
 
 **Lo que es simulado, dicho tal cual:** sin un servidor compartido, cada teléfono guarda sus propios datos. Por eso el tablero muestra un grupo de ejemplo de 44 alumnos simulados con el selector real de la app, más los alumnos guardados en ese dispositivo.
 
@@ -186,7 +187,7 @@ Ese comentario nunca cambia puntos, nivel ni diagnóstico, que salen del formula
 | Prueba con alumnos reales | **Por hacer.** Ningún nivel de AIthena está probado con alumnos de 15 años. |
 | Revisión por dos personas de la redacción, las pistas y los textos de lectura | Por hacer |
 | Datos compartidos entre teléfonos (un servidor para el tablero) | Por hacer |
-| Hoja imprimible para clases sin teléfonos | Por hacer |
+| Hoja imprimible para clases sin teléfonos | Hecho: desde el tablero, tres casos (el error de la trampa principal, uno de lectura y una respuesta correcta) y la clave en otra página |
 | Tandas 2 y 3: releer la pregunta, unidades, causa y coincidencia, condiciones de un reglamento | Por hacer |
 
 **Pistas de superficie que todavía quedan en matemáticas y lógica** (las encontró una auditoría externa con Gemini el 24-nov; se corrigen con más casos):

@@ -351,6 +351,22 @@ function campoDeFormulario(campo, valor, invalido) {
   return "";
 }
 
+/**
+ * Tres casos para la hoja impresa: un error del tipo que más se falló en el grupo (otro que el que
+ * se proyecta), un error de lectura y un control. Ninguno es de la demo.
+ */
+function casosDeLaHoja() {
+  const g = grupoDelTablero();
+  const d = M.diagnosticarGrupo(g.alumnos, E.banco);
+  const libres = E.banco.casos.filter((c) => !String(c.id).includes("-demo-"));
+  const trampa = d.trampas.find((t) => t.area === "mate") ?? d.trampas[0];
+  const errorMate = libres.find((c) => c.tiene_error && c.tipo === trampa?.tipo && c.id !== trampa?.caso)
+    ?? libres.find((c) => c.tiene_error && M.areaDe(c.tipo) === "mate");
+  const lectura = libres.find((c) => c.tiene_error && M.esLectura(c) && c.niveles.includes(2));
+  const control = libres.find((c) => !c.tiene_error && c.tipo !== errorMate.tipo && M.areaDe(c.tipo) === "mate");
+  return [errorMate, lectura, control].filter(Boolean);
+}
+
 /** «¿Qué quieres practicar?»: solo aparece si el banco trae casos de más de un área. */
 function selectorAreas() {
   const conCasos = Object.keys(M.AREAS).filter((a) => E.banco.casos.some((c) => M.areaDe(c.tipo) === a));
@@ -752,10 +768,48 @@ const PANTALLAS = {
       ${sinDatos}
       <h2>Las trampas que más pasaron</h2>
       ${trampas}
+      <h2>Sin teléfonos</h2>
+      <p>Una hoja con tres casos para resolver en el cuaderno: el error de la trampa que más pasó, uno de lectura y una respuesta correcta. La clave va en otra página.</p>
+      <div class="acciones"><button type="button" class="boton" data-accion="hoja">Hoja para imprimir</button></div>
       <h2>Alumno por alumno</h2>
       <p class="sub">Primero los que más necesitan atención.</p>
       ${filas}
       <div class="acciones"><button type="button" class="boton" data-accion="inicio">Inicio</button></div>`;
+  },
+
+  hoja() {
+    const casos = casosDeLaHoja();
+    const marcas = '<span class="casilla"></span>';
+    const bloques = casos.map((c, i) => `
+      <section class="hoja-caso">
+        <h3>Caso ${i + 1}</h3>
+        <p class="enunciado">${esc(c.enunciado)}</p>
+        ${bloqueTexto(c)}
+        ${burbujaIA(c.lineas)}
+        <p>${marcas} Está bien &nbsp;&nbsp; ${marcas} Tiene un error en la línea ____</p>
+        <p>¿Qué tan seguro estás? ${marcas} Poco &nbsp; ${marcas} Medio &nbsp; ${marcas} Muy</p>
+        <p>Mi prueba (${esc(E.banco.jugadas[M.jugadaDelTipo(E.banco, c.tipo)].nombre.toLowerCase())}):</p>
+        <div class="renglones"></div>
+      </section>`).join("");
+    const clave = casos.map((c, i) => `
+      <li><strong>Caso ${i + 1}:</strong> ${c.tiene_error ? `tiene un error en la línea ${c.linea_error}. Así debía decir: «${esc(c.linea_corregida)}»` : "está bien."}
+        <br>${esc(M.comprobacion(c))}<br><span class="sub">La regla: ${esc(c.regla)}</span></li>`).join("");
+    return `
+      <div class="no-imprimir acciones">
+        <button type="button" class="boton principal" data-accion="imprimir">Imprimir</button>
+        <button type="button" class="boton" data-accion="docente">Volver al tablero</button>
+      </div>
+      <div class="hoja">
+        <h1>Revisa a la IA antes de creerle</h1>
+        <p>Nombre: ______________________ &nbsp; Grupo: ______</p>
+        <p class="sub">Cada caso es la respuesta de una IA. Unas están bien y otras tienen un error en una línea. Decide, di qué tan seguro estás y escribe tu prueba: sin prueba no cuenta.</p>
+        ${bloques}
+        <section class="hoja-clave">
+          <h2>Clave para el docente</h2>
+          <ol class="lista-plana">${clave}</ol>
+          <p class="sub">Después de revisar en grupo: explica tú el caso que más se falló y cierra con un caso parecido resuelto en el cuaderno, cada quien por su cuenta.</p>
+        </section>
+      </div>`;
   },
 
   patrones() {
@@ -821,7 +875,7 @@ const PANTALLAS = {
 
 function render(cambioDePantalla) {
   raiz.innerHTML = PANTALLAS[E.pantalla]();
-  if (E.paso && !["inicio", "resumen", "patrones", "docente"].includes(E.pantalla)) {
+  if (E.paso && !["inicio", "resumen", "patrones", "docente", "hoja"].includes(E.pantalla)) {
     const { numero, total, nivel, caso } = E.paso;
     barraEstado.textContent = `Caso ${numero} de ${total} · Nivel ${nivel}, ${NOMBRE_NIVEL[nivel]} · ${caso.tema}`;
   } else {
@@ -853,6 +907,8 @@ raiz.addEventListener("click", (evento) => {
       avanzar();
       break;
     case "area": E.area = valor; render(false); break;
+    case "hoja": ir("hoja"); break;
+    case "imprimir": window.print(); break;
     case "docente":
       E.paso = null;
       E.sesion = null;
