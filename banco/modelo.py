@@ -12,7 +12,12 @@ JUGADAS = (
     "releer",          # ¿respondió lo que se preguntó?
     "unidades",        # minutos contra horas, m contra m²
     "recalcular",      # rehacer la cuenta por cuenta propia
+    "volver_al_texto", # localizar la oración exacta que fija el alcance y compararla (lectura)
+    "separar_voces",   # quién sostiene cada idea y si quien escribe la apoya (lectura)
 )
+
+# Tipos de lectura (español): el caso trae un texto corto en `texto`, una oración por elemento.
+TIPOS_LECTURA = {"alcance_cuantificador", "atribucion_postura"}
 
 # Tipos cuya respuesta final es correcta aunque el razonamiento no lo sea.
 TIPOS_RESPUESTA_CORRECTA = {"razonamiento_invalido"}
@@ -30,6 +35,8 @@ ESQUEMAS_EVIDENCIA = {
     "condicional": {"dominio", "dato", "conclusion_ia"},
     "modelo_minimo": {"universo", "conclusion_ia"},
     "recalculo": {"afirmacion", "valor_correcto"},
+    "alcance_texto": {"sujeto", "afirmacion_ia"},
+    "atribucion_texto": {"objetivo_pregunta", "afirmacion_ia"},
 }
 
 
@@ -54,6 +61,8 @@ class Caso:
     razones: list[dict] = field(default_factory=list)   # menú del nivel 1: [{"texto", "correcta"}]
     pistas: dict = field(default_factory=dict)          # por forma de fallar; nunca delatan la línea
     verificacion: dict = field(default_factory=dict)    # datos que el verificador recalcula
+    texto: list[str] | None = None                      # lectura: el texto, una oración por elemento
+    reparacion_piezas: dict | None = None               # lectura: la línea corregida se arma con dos huecos
 
     def a_dict(self) -> dict:
         return asdict(self)

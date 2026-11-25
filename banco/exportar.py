@@ -76,7 +76,25 @@ JUGADAS_CATALOGO = {
                     "Con común denominador: 2/4 + 1/4 = 3/4.",
                     "No coinciden, así que 2/6 está mal."],
     },
+    "volver_al_texto": {
+        "nombre": "Volver al texto",
+        "como": "Busca la oración exacta del texto que habla de eso, léela completa y compara su alcance con lo que afirma la IA.",
+        "ejemplo": ["Texto: «(A) De los 30 inscritos al club de lectura, 18 terminaron la novela. (B) Nadie dejó el club antes de octubre.»",
+                    "Una IA afirma: «Todos los del club terminaron la novela». Vuelvo a la oración A: dice 18 de 30.",
+                    "18 de 30 es la mayoría, pero no todos: la IA estiró lo que dice el texto."],
+    },
+    "separar_voces": {
+        "nombre": "Separar voces",
+        "como": "Antes de creer qué «dice el texto», revisa quién sostiene cada idea: el autor, otra persona o un dato, y si quien escribe la apoya o la cuestiona.",
+        "ejemplo": ["Texto: «(A) Algunos vecinos pidieron cerrar la cancha a las seis. (B) Sin embargo, el comité dice que el ruido viene de la avenida.»",
+                    "Una IA afirma: «El comité propone cerrar la cancha». Separo las voces: lo pidieron los vecinos (A) y el comité lo cuestiona (B).",
+                    "La IA le atribuyó al comité la idea de otros: es falso."],
+    },
 }
+
+# Casos del modo demo, en el orden en que se juegan: el de los tenis con error, uno de lectura con
+# error y el control de los tenis (para mostrar que «está bien, y lo comprobé» también cuenta).
+DEMO_LECTURA = "atribucion_postura-demo-e"
 
 
 def construir(semilla: int = SEMILLA) -> list[Caso]:
@@ -111,6 +129,11 @@ def _barajar_razones(casos: list[Caso], rng: random.Random) -> None:
         rng.shuffle(c.razones)
 
 
+def _orden_demo() -> list[str]:
+    ids = [fijos["id"] for _, _, fijos in DEMO]
+    return ids[:1] + [DEMO_LECTURA] + ids[1:]
+
+
 def a_json(casos: list[Caso], semilla: int) -> dict:
     conteo = Counter((c.tipo, "con_error" if c.tiene_error else "control") for c in casos)
     return {
@@ -118,7 +141,7 @@ def a_json(casos: list[Caso], semilla: int) -> dict:
         "semilla": semilla,
         "total": len(casos),
         "conteos": {f"{t}/{k}": n for (t, k), n in sorted(conteo.items())},
-        "demo": [fijos["id"] for _, _, fijos in DEMO],
+        "demo": _orden_demo(),
         "jugadas": JUGADAS_CATALOGO,
         "casos": [c.a_dict() for c in casos],
     }

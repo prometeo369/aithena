@@ -39,7 +39,9 @@ export class Q {
   menos(o) { o = Q.de(o); return new Q(this.n * o.d - o.n * this.d, this.d * o.d); }
   por(o) { o = Q.de(o); return new Q(this.n * o.n, this.d * o.d); }
   entre(o) { o = Q.de(o); return new Q(this.n * o.d, this.d * o.n); }
-  cmp(o) { o = Q.de(o); return Math.sign(this.n * o.d - o.n * this.d); }
+  // BigInt: con numeradores y denominadores de 9 cifras, el producto pasa de 2^53 y en float64 dos
+  // fracciones distintas se volvían «iguales» (auditoría de Neon, 24-nov).
+  cmp(o) { o = Q.de(o); const d = BigInt(this.n) * BigInt(o.d) - BigInt(o.n) * BigInt(this.d); return d > 0n ? 1 : d < 0n ? -1 : 0; }
   igual(o) { return this.cmp(o) === 0; }
   esEntero() { return this.d === 1; }
 }
@@ -57,7 +59,7 @@ export function leerNumero(texto) {
     if (d === 0 || m[2].length > 9 || m[3].length > 9) return null;
     return new Q((m[1] === "-" ? -1 : 1) * Number(m[2]), d);
   }
-  if (/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, "");   // 1,980 son miles
+  if (/^[+-]?[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, "");   // 1,980 son miles; 0,125 no
   else if (/^[+-]?\d+,\d+$/.test(s)) s = s.replace(",", ".");                // 1,5 es decimal
   m = s.match(/^([+-]?)(\d*)(?:\.(\d+))?$/);
   if (!m || (m[2] === "" && m[3] === undefined)) return null;
@@ -220,6 +222,133 @@ export function textoExpr(e) {
 }
 
 // ---------------------------------------------------------------------------
+// Lectura: lo que el texto sostiene, derivado de sus anotaciones (igual que banco/verificar.py)
+// ---------------------------------------------------------------------------
+
+const SE_SIGUE_ALCANCE = {
+  todos: ["todos", "mayoria", "algunos"],
+  todos_con_excepcion: ["mayoria", "algunos", "alguno_no"],
+  mayoria_exacta: ["mayoria", "algunos", "alguno_no"],
+  mayoria: ["mayoria", "algunos"],
+  algunos_exacta: ["algunos", "alguno_no"],
+  algunos: ["algunos"],
+  ninguno: ["ninguno", "alguno_no"],
+};
+const OPCION_ALCANCE = {
+  todos: "todos", todos_con_excepcion: "mayoria", mayoria_exacta: "mayoria", mayoria: "mayoria",
+  algunos_exacta: "algunos", algunos: "algunos", ninguno: "ninguno",
+};
+
+export const OPCIONES_ALCANCE = [
+  { id: "todos", texto: "Todos, sin excepción" },
+  { id: "mayoria", texto: "La mayoría, pero no todos" },
+  { id: "algunos", texto: "Algunos, pero no la mayoría" },
+  { id: "ninguno", texto: "Ninguno" },
+];
+
+export const OPCIONES_RESPALDO = [
+  { id: "hecho_texto", texto: "Es un dato que el texto da como hecho." },
+  { id: "autor_a_favor", texto: "Lo propone u opina alguien, y quien escribe lo apoya." },
+  { id: "autor_en_contra", texto: "Lo propone u opina alguien, y quien escribe lo cuestiona." },
+  { id: "solo_tercero", texto: "Lo propone u opina alguien; el texto no lo da por comprobado ni toma postura." },
+];
+
+const NOMBRE_ALCANCE = {
+  todos: "todos", mayoria: "la mayoría", algunos: "algunos", ninguno: "ninguno", alguno_no: "no todos",
+};
+
+/** Letra de una oración del texto (1 → A). Las líneas de la IA llevan números; las oraciones, letras. */
+export function letra(n) {
+  return String.fromCharCode(64 + n);
+}
+
+export function esLectura(caso) {
+  return Array.isArray(caso.texto) && caso.texto.length > 0;
+}
+
+export function alcanceEfectivo(modelo) {
+  const principales = modelo.hechos.filter((h) => h.tipo !== "excepcion");
+  if (principales.length !== 1) throw new Error("el modelo de alcance lleva un solo hecho principal");
+  const h = principales[0];
+  if (h.tipo === "proporcion") {
+    const { parte: k, total: n } = h;
+    if (k === n) return "todos";
+    if (k === 0) return "ninguno";
+    return 2 * k > n ? "mayoria_exacta" : "algunos_exacta";
+  }
+  if (modelo.hechos.some((e) => e.tipo === "excepcion" && e.modifica === h.id)) return "todos_con_excepcion";
+  return h.valor;
+}
+
+function oracionesClaveAlcance(modelo) {
+  const exc = modelo.hechos.filter((e) => e.tipo === "excepcion").map((e) => e.oracion);
+  return exc.length ? exc : modelo.hechos.map((h) => h.oracion);
+}
+
+export function respaldoTexto(modelo) {
+  if (modelo.afirmaciones_texto.some((a) => a.fuente === "hecho_texto" && a.estatus === "hecho")) return "hecho_texto";
+  const ev = modelo.evaluacion_autor;
+  if (ev?.relacion === "respalda") return "autor_a_favor";
+  if (ev?.relacion === "cuestiona") return "autor_en_contra";
+  return "solo_tercero";
+}
+
+function oracionesClaveAtribucion(modelo) {
+  const resp = respaldoTexto(modelo);
+  const afs = modelo.afirmaciones_texto;
+  const ev = modelo.evaluacion_autor;
+  if (resp === "hecho_texto") return afs.filter((a) => a.fuente === "hecho_texto").map((a) => a.oracion);
+  if (resp === "autor_a_favor" || resp === "autor_en_contra") return [...ev.oraciones];
+  const claves = new Set(afs.map((a) => a.oracion));
+  if (modelo.soporte) claves.add(modelo.soporte.oracion);
+  if (ev) for (const o of ev.oraciones) claves.add(o);
+  return [...claves];
+}
+
+/** ¿El texto sostiene esta afirmación? Para alcance, con la opción de alcance; para voces, con el respaldo. */
+function seSigueCon(ev, lectura) {
+  const af = ev.afirmacion_ia;
+  if (ev.tipo === "alcance_texto") return SE_SIGUE_ALCANCE[lectura].includes(af.afirma_sobre);
+  return af.tipo_afirmacion === "hecho" ? lectura === "hecho_texto" : lectura === af.tipo_afirmacion;
+}
+
+/** La lectura correcta de un caso: las oraciones que lo deciden y la opción que corresponde. */
+export function lecturaCorrecta(caso) {
+  const modelo = caso.verificacion.modelo_texto;
+  if (caso.evidencia.tipo === "alcance_texto") {
+    return { oraciones: oracionesClaveAlcance(modelo), campo: "alcance_real", valor: OPCION_ALCANCE[alcanceEfectivo(modelo)] };
+  }
+  return { oraciones: oracionesClaveAtribucion(modelo), campo: "respaldo", valor: respaldoTexto(modelo) };
+}
+
+/** ¿El texto sostiene lo que pregunta el enunciado (que es lo mismo que afirma la IA)? */
+export function textoSostiene(caso) {
+  const modelo = caso.verificacion.modelo_texto;
+  const ev = caso.evidencia;
+  return seSigueCon(ev, ev.tipo === "alcance_texto" ? alcanceEfectivo(modelo) : respaldoTexto(modelo));
+}
+
+/**
+ * ¿El alumno copió de la pantalla? Cuenta qué parte de sus palabras están dentro de una racha de 4 o
+ * más palabras seguidas que aparece tal cual en el texto, el enunciado o las líneas de la IA. Solo
+ * avisa: la escritura libre no suma ni resta puntos.
+ */
+export function esCopiadoDePantalla(escrito, caso, umbral = 0.7) {
+  const palabras = (s) => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9ñ\s]/g, " ").split(/\s+/).filter(Boolean);
+  const mias = palabras(escrito);
+  if (mias.length < 4) return false;
+  const fuente = [caso.enunciado, ...caso.lineas, ...(caso.texto ?? [])].map(palabras);
+  const cuatro = new Set();
+  for (const f of fuente) for (let i = 0; i + 4 <= f.length; i++) cuatro.add(f.slice(i, i + 4).join(" "));
+  const cubiertas = new Array(mias.length).fill(false);
+  for (let i = 0; i + 4 <= mias.length; i++) {
+    if (cuatro.has(mias.slice(i, i + 4).join(" "))) for (let j = i; j < i + 4; j++) cubiertas[j] = true;
+  }
+  return cubiertas.filter(Boolean).length / mias.length >= umbral;
+}
+
+// ---------------------------------------------------------------------------
 // La verdad, derivada otra vez de los campos estructurados
 // ---------------------------------------------------------------------------
 
@@ -281,6 +410,9 @@ export function derivarError(caso) {
       const cierta = compara(evaluar(af.izq), af.op, evaluar(af.der));
       return v.ia_coincide !== cierta;
     }
+    case "alcance_texto":
+    case "atribucion_texto":
+      return textoSostiene(caso) !== ev.afirmacion_ia.ia_sostiene;
     default:
       throw new Error(`esquema de evidencia desconocido: ${ev.tipo}`);
   }
@@ -402,6 +534,22 @@ export function formulario(caso, veredicto) {
         campos: [{ id: "mayor", tipo: "opcion", etiqueta: "El mayor es", opciones: [{ id: "izq", texto: textoExpr(af.izq) }, { id: "der", texto: textoExpr(af.der) }] }],
       };
     }
+    case "alcance_texto":
+      return {
+        instruccion: "Vuelve al texto: toca la oración que decide cuántos son y elige qué alcance tiene según esa oración, leída completa y junto con las demás.",
+        campos: [
+          { id: "oracion", tipo: "oracion", etiqueta: "La oración que lo decide", n: caso.texto.length },
+          { id: "alcance_real", tipo: "opcion", etiqueta: "Según el texto, son", opciones: OPCIONES_ALCANCE },
+        ],
+      };
+    case "atribucion_texto":
+      return {
+        instruccion: "Separa las voces: toca la oración que muestra de quién es la idea o qué opina quien escribe, y elige cómo aparece en el texto.",
+        campos: [
+          { id: "oracion", tipo: "oracion", etiqueta: "La oración que lo muestra", n: caso.texto.length },
+          { id: "respaldo", tipo: "opcion", etiqueta: "En el texto, esa idea", opciones: OPCIONES_RESPALDO },
+        ],
+      };
     default:
       throw new Error(`esquema de evidencia desconocido: ${ev.tipo}`);
   }
@@ -418,6 +566,10 @@ function leerCampo(campo, valor) {
   }
   if (campo.tipo === "modelo") {
     return Array.isArray(valor) && valor.length === campo.n && valor.every((x) => typeof x === "boolean") ? valor : null;
+  }
+  if (campo.tipo === "oracion") {
+    const n = Number(valor);
+    return Number.isInteger(n) && n >= 1 && n <= campo.n ? n : null;
   }
   return null;
 }
@@ -511,8 +663,9 @@ function comprobarValores(caso, veredicto, x) {
         if (!calculoOk || !FORMAS_VALIDAS.has(real)) return { calculoOk, apoya: null };
         return { calculoOk, apoya: iaAfirma ? "bien" : "error" };
       }
-      const objeto = ev.dominio === "numeros" ? (x.objeto.esEntero() && x.objeto.n > 0 ? x.objeto.n : null) : x.objeto;
-      const calculoOk = objeto !== null && (ev.dominio !== "numeros" || objeto <= 1_000_000) && esContraejemplo(ev, objeto);
+      // Un entero negativo también es contraejemplo: −2 es par y no es múltiplo de 4.
+      const objeto = ev.dominio === "numeros" ? (x.objeto.esEntero() ? x.objeto.n : null) : x.objeto;
+      const calculoOk = objeto !== null && (ev.dominio !== "numeros" || Math.abs(objeto) <= 1_000_000) && esContraejemplo(ev, objeto);
       return { calculoOk, apoya: calculoOk ? (iaAfirma ? "error" : "bien") : null };
     }
     case "modelo_minimo": {
@@ -543,6 +696,20 @@ function comprobarValores(caso, veredicto, x) {
       }
       return { calculoOk: true, apoya: v.ia_coincide === cierta ? "bien" : "error" };
     }
+    case "alcance_texto": {
+      const modelo = v.modelo_texto;
+      const alcance = alcanceEfectivo(modelo);
+      const calculoOk = oracionesClaveAlcance(modelo).includes(x.oracion) && x.alcance_real === OPCION_ALCANCE[alcance];
+      if (!calculoOk) return { calculoOk, apoya: null };
+      return { calculoOk, apoya: seSigueCon(ev, alcance) === ev.afirmacion_ia.ia_sostiene ? "bien" : "error" };
+    }
+    case "atribucion_texto": {
+      const modelo = v.modelo_texto;
+      const resp = respaldoTexto(modelo);
+      const calculoOk = oracionesClaveAtribucion(modelo).includes(x.oracion) && x.respaldo === resp;
+      if (!calculoOk) return { calculoOk, apoya: null };
+      return { calculoOk, apoya: seSigueCon(ev, resp) === ev.afirmacion_ia.ia_sostiene ? "bien" : "error" };
+    }
     default:
       throw new Error(`esquema de evidencia desconocido: ${ev.tipo}`);
   }
@@ -568,15 +735,16 @@ const MENSAJES = {
   otra_linea: "Tu veredicto todavía no es el correcto.",
   acepto_error: "Tu veredicto todavía no es el correcto.",
   falsa_alarma: "Tu veredicto todavía no es el correcto.",
-  prueba_no_cuadra: "Tu prueba todavía no sostiene tu veredicto: revisa tus cuentas o cambia de veredicto.",
-  contradice: "Tu cuenta está bien hecha, pero apunta al veredicto contrario del que elegiste. Léela otra vez.",
+  prueba_no_cuadra: "Tu prueba todavía no sostiene tu veredicto: revísala o cambia de veredicto.",
+  contradice: "Tu prueba está bien hecha, pero apunta al veredicto contrario del que elegiste. Léela otra vez.",
 };
 
 /**
  * Evalúa un intento: { veredicto: "bien"|"error", linea, prueba }.
  * Si la prueba está incompleta, devuelve { completo: false } y el intento no cuenta.
+ * Con `contexto` ({ nivel, banco }) la pista de una falsa alarma o de otra línea es neutral (ver siguientePaso).
  */
-export function evaluarIntento(caso, intento) {
+export function evaluarIntento(caso, intento, contexto = {}) {
   const p = comprobarPrueba(caso, intento.veredicto, intento.prueba);
   if (!p.completa) return { completo: false, faltan: p.faltan };
   const veredictoCorrecto = caso.tiene_error
@@ -599,7 +767,7 @@ export function evaluarIntento(caso, intento) {
   const contradice = p.calculoOk && p.apoya !== null && p.apoya !== intento.veredicto;
   let mensaje = acierto ? MENSAJES[caso.tiene_error ? "acierto_error" : "acierto_bien"] : MENSAJES[forma];
   if (!acierto && contradice) mensaje = MENSAJES.contradice;
-  const pista = siguientePaso(caso, forma);
+  const pista = siguientePaso(caso, forma, contexto);
   return { completo: true, veredictoCorrecto, pruebaValida, acierto, forma, mensaje, pista };
 }
 
@@ -608,9 +776,17 @@ export function evaluarIntento(caso, intento) {
  * (aceptó un error, marcó otra línea, su prueba no cuadró o dio una falsa alarma). Devuelve una
  * jugada de verificación del banco; el verificador de Python rechaza cualquier pista que traiga
  * un número de línea, la respuesta correcta o su valor.
+ *
+ * Desde el nivel 2, quien marcó error en una línea y falló recibe la misma pista neutral, sea que el
+ * error estuviera en otra línea o que no hubiera error: el mensaje ya es el mismo en los dos casos, y
+ * una pista distinta delataba que la respuesta estaba bien (auditoría de Neon, 24-nov).
  */
-export function siguientePaso(caso, forma) {
+export function siguientePaso(caso, forma, { nivel = 1, banco = null } = {}) {
   if (!forma) return null;
+  if (nivel >= 2 && (forma === "otra_linea" || forma === "falsa_alarma")) {
+    const j = banco ? banco.jugadas[jugadaDelTipo(banco, caso.tipo)] : null;
+    return `${j ? `${j.nombre}: ${j.como} ` : ""}Revisa cada línea con esa jugada, una por una. Si todas se sostienen, la respuesta puede estar bien; si una falla, la primera que falla es la que cuenta.`;
+  }
   return caso.pistas[forma] ?? caso.pistas.falsa_alarma ?? null;
 }
 
@@ -640,7 +816,7 @@ export function pistaDeJugada(banco, tipo) {
 
 export function jugadaDelTipo(banco, tipo) {
   const caso = banco.casos.find((c) => c.tipo === tipo && c.tiene_error);
-  return caso.jugada;
+  return caso?.jugada ?? null;
 }
 
 /** Aviso de calibración: enuncia un hecho general, no una causa que la app no puede saber. */
@@ -673,6 +849,20 @@ function unidadDe(respuesta) {
 export function reparacion(caso, rng = Math.random) {
   if (!caso.tiene_error) return null;
   const k = caso.linea_error;
+  // En lectura, la línea corregida se arma con dos piezas de tres opciones cada una: una que viene
+  // del texto, una que repite el error y una que se pasa al extremo contrario. Ninguna es la línea
+  // marcada en rojo, así que no se resuelve descartando lo que se ve arriba.
+  if (caso.reparacion_piezas) {
+    const piezas = caso.reparacion_piezas.huecos.map((h) => {
+      const opciones = h.opciones.map((o) => ({ ...o }));
+      for (let i = opciones.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [opciones[i], opciones[j]] = [opciones[j], opciones[i]];
+      }
+      return { etiqueta: h.etiqueta, opciones };
+    });
+    return { linea: k, piezas, opciones: [], final: null };
+  }
   const opciones = [
     { texto: caso.linea_corregida, correcta: true },
     { texto: caso.lineas[k - 1], correcta: false },
@@ -705,6 +895,10 @@ export function valorFinalCorrecto(caso) {
 }
 
 export function comprobarReparacion(caso, eleccion, final) {
+  if (caso.reparacion_piezas) {
+    if (!Array.isArray(eleccion) || eleccion.length !== 2 || eleccion.some((x) => typeof x !== "string")) return { completa: false };
+    return { completa: true, lineaOk: eleccion.join(" ") === caso.linea_corregida, finalOk: null };
+  }
   const rep = reparacion(caso, () => 0);
   const lineaOk = eleccion === caso.linea_corregida;
   if (!rep.final) return { completa: true, lineaOk, finalOk: null };
@@ -809,6 +1003,39 @@ export function comprobacion(caso) {
       const [mayor, menor] = izq.cmp(der) > 0 ? [af.izq, af.der] : [af.der, af.izq];
       return `Con las mismas cifras decimales: ${af.izq} = ${igualados[0]} y ${af.der} = ${igualados[1]}. Así que ${mayor} > ${menor}.`;
     }
+    case "alcance_texto": {
+      const modelo = v.modelo_texto;
+      const h = modelo.hechos.find((x) => x.tipo !== "excepcion");
+      const exc = modelo.hechos.find((x) => x.tipo === "excepcion");
+      let s;
+      if (h.tipo === "proporcion") {
+        const lectura = h.parte === h.total ? "son todos" : h.parte === 0 ? "no es ninguno"
+          : 2 * h.parte > h.total ? "es la mayoría, pero no todos" : "son algunos, pero no la mayoría";
+        s = `La oración ${letra(h.oracion)} dice «${h.cita_literal}»: ${h.parte} de ${h.total}. La mitad de ${h.total} es ${num(new Q(h.total, 2))}, así que ${lectura}.`;
+      } else if (exc) {
+        s = `La oración ${letra(h.oracion)} dice «${h.cita_literal}», pero la oración ${letra(exc.oracion)} agrega «${exc.cita_literal}». Con esa excepción ya no son todos.`;
+      } else {
+        s = `La oración ${letra(h.oracion)} dice «${h.cita_literal}», y ninguna otra oración pone una excepción.`;
+      }
+      const af = ev.afirmacion_ia;
+      const sigue = textoSostiene(caso);
+      return `${s} El texto ${sigue ? "sí" : "no"} permite asegurar «${NOMBRE_ALCANCE[af.afirma_sobre]}», y la IA dijo que ${af.ia_sostiene ? "sí" : "no"}.`;
+    }
+    case "atribucion_texto": {
+      const modelo = v.modelo_texto;
+      const resp = respaldoTexto(modelo);
+      const a = modelo.afirmaciones_texto[0];
+      const evA = modelo.evaluacion_autor;
+      if (resp === "hecho_texto") {
+        return `La oración ${letra(a.oracion)} dice «${a.cita_literal}»: es un dato que el texto da como hecho, no la opinión de alguien.`;
+      }
+      let s = `La oración ${letra(a.oracion)} dice «${a.cita_literal}»: la idea es de alguien que el texto cita.`;
+      if (resp === "autor_a_favor") s += ` En la oración ${letra(evA.oraciones[0])}: «${evA.cita_literal}». Quien escribe la apoya.`;
+      else if (resp === "autor_en_contra") s += ` En la oración ${letra(evA.oraciones[0])}: «${evA.cita_literal}». Quien escribe la cuestiona.`;
+      else if (modelo.soporte) s += ` La oración ${letra(modelo.soporte.oracion)} aclara que «${modelo.soporte.cita_literal}»: no es un hecho comprobado.`;
+      else if (evA) s += ` En la oración ${letra(evA.oraciones[0])}: «${evA.cita_literal}». Lo informa, pero no dice si lo apoya.`;
+      return s;
+    }
     default:
       return "";
   }
@@ -866,7 +1093,7 @@ export function areaDe(tipo) {
 }
 
 /** Tipos de lectura (español), en el orden en que se presentan. Se juntan con CURRICULO. */
-export const CURRICULO_LECTURA = [];
+export const CURRICULO_LECTURA = ["alcance_cuantificador", "atribucion_postura"];
 
 /**
  * Orden de los tipos para las áreas elegidas. Con las dos, se intercalan (uno de matemáticas, uno
@@ -896,8 +1123,44 @@ export function generador(semilla) {
 }
 
 export function perfilNuevo() {
-  return { version: 1, tipos: {}, vistos: {}, reloj: 0, jugadas_modeladas: [], repasos: [], sesiones: 0 };
+  return { version: 1, tipos: {}, vistos: {}, reloj: 0, jugadas_modeladas: [], repasos: [], sesiones: 0, sesion_abierta: null };
 }
+
+const esObjeto = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+
+/**
+ * Un perfil leído del teléfono puede venir de una versión anterior, a medias o corrupto. Se completa
+ * contra uno nuevo, campo por campo, y se tiran los repasos de tipos que ya no existen en el banco.
+ */
+export function normalizarPerfil(perfil, banco = null) {
+  const p = perfilNuevo();
+  if (!esObjeto(perfil)) return p;
+  const tipos = new Set(banco ? banco.casos.map((c) => c.tipo) : []);
+  const existe = (t) => !banco || tipos.has(t);
+  if (esObjeto(perfil.tipos)) {
+    for (const [t, v] of Object.entries(perfil.tipos)) {
+      if (existe(t) && esObjeto(v) && [1, 2, 3].includes(v.nivel)) {
+        p.tipos[t] = { nivel: v.nivel, racha_aciertos: Number(v.racha_aciertos) || 0, racha_fallos: Number(v.racha_fallos) || 0 };
+      }
+    }
+  }
+  if (esObjeto(perfil.vistos)) {
+    for (const [id, n] of Object.entries(perfil.vistos)) if (Number.isFinite(n)) p.vistos[id] = n;
+  }
+  p.reloj = Math.max(Number(perfil.reloj) || 0, ...Object.values(p.vistos), 0);
+  if (Array.isArray(perfil.jugadas_modeladas)) p.jugadas_modeladas = perfil.jugadas_modeladas.filter((j) => typeof j === "string");
+  if (Array.isArray(perfil.repasos)) {
+    p.repasos = perfil.repasos.filter((r) => esObjeto(r) && existe(r.tipo) && Number.isFinite(r.desde));
+  }
+  p.sesiones = Number.isInteger(perfil.sesiones) && perfil.sesiones >= 0 ? perfil.sesiones : 0;
+  if (esObjeto(perfil.sesion_abierta) && Number.isInteger(perfil.sesion_abierta.numero) && Number.isFinite(perfil.sesion_abierta.desde)) {
+    p.sesion_abierta = { numero: perfil.sesion_abierta.numero, desde: perfil.sesion_abierta.desde, casos: Number(perfil.sesion_abierta.casos) || 0 };
+  }
+  return p;
+}
+
+/** Una ronda que se dejó a medias (la página se recargó) se retoma con el mismo número de sesión. */
+const HORAS_SESION_ABIERTA = 3;
 
 /**
  * Crea una sesión. Con `demo` se juegan los casos del pitch. Con `cola` (lista de ids) se juegan
@@ -906,9 +1169,19 @@ export function perfilNuevo() {
  * ahí el error viene avisado.
  */
 export function crearSesion(banco, perfil, { semilla = Date.now(), ahora = Date.now(), demo = false, cola = null, nivelCola = 2, areas = null } = {}) {
-  const p = structuredClone(perfil ?? perfilNuevo());
+  const p = normalizarPerfil(perfil, banco);
   const fija = demo ? [...banco.demo] : (cola ? cola.filter((id) => banco.casos.some((c) => c.id === id)) : null);
-  if (!fija) p.sesiones += 1;
+  if (!fija) {
+    // Recargar a media ronda no cuenta como otra sesión: si no, tres recargas en cinco minutos
+    // llenaban el mínimo de 3 sesiones de «desconfiar de todo» (auditoría de Neon, 24-nov).
+    const abierta = p.sesion_abierta;
+    if (abierta && ahora - abierta.desde < HORAS_SESION_ABIERTA * 3600e3 && abierta.casos < AJUSTES.CASOS_POR_SESION) {
+      p.sesiones = Math.max(p.sesiones, abierta.numero);
+    } else {
+      p.sesiones += 1;
+      p.sesion_abierta = { numero: p.sesiones, desde: ahora, casos: 0 };
+    }
+  }
   const elegidas = (areas ?? Object.keys(AREAS)).filter((a) => AREAS[a]);
   return {
     banco,
@@ -922,7 +1195,7 @@ export function crearSesion(banco, perfil, { semilla = Date.now(), ahora = Date.
     nivel_cola: [1, 2, 3].includes(nivelCola) ? nivelCola : 2,
     registros: [],
     actual: null,
-    total: fija ? fija.length : AJUSTES.CASOS_POR_SESION,
+    total: fija ? fija.length : AJUSTES.CASOS_POR_SESION - (p.sesion_abierta?.casos ?? 0),
   };
 }
 
@@ -946,8 +1219,11 @@ function elegirTipo(sesion) {
   const ultimo = registros.at(-1);
   if (ultimo && !ultimo.acierto) return { tipo: ultimo.tipo, motivo: "otra_vez" };
   const tiposDelBanco = curriculo(sesion.areas ?? Object.keys(AREAS)).filter((t) => banco.casos.some((c) => c.tipo === t));
+  // Un repaso de falsa alarma vuelve como control, y el nivel 1 no tiene controles: si el tipo bajó
+  // al nivel 1, ese repaso espera a que vuelva a subir en vez de voltearse a caso con error.
   const repaso = perfil.repasos.find((r) => sesion.ahora - r.desde >= AJUSTES.HORAS_PARA_REPASO * 3600e3
-    && tiposDelBanco.includes(r.tipo) && !registros.some((x) => x.repaso && x.tipo === r.tipo));
+    && tiposDelBanco.includes(r.tipo) && !registros.some((x) => x.repaso && x.tipo === r.tipo)
+    && (r.con_error !== false || nivelDe(perfil, r.tipo) >= 2));
   if (repaso) return { tipo: repaso.tipo, motivo: "repaso", conError: repaso.con_error !== false };
   const iniciados = tiposDelBanco.filter((t) => perfil.tipos[t]);
   const aprendiendo = iniciados.filter((t) => nivelDe(perfil, t) === 1);
@@ -1001,6 +1277,9 @@ export function siguienteCaso(sesion) {
         .sort((a, b) => (perfil.vistos[a.id] ?? 0) - (perfil.vistos[b.id] ?? 0)).slice(0, 1);
       repetido = true;
     }
+    // Un banco sin casos de esa verdad y ese nivel (el verificador lo impide) termina la ronda limpia
+    // en lugar de tronar.
+    if (!lista.length) return null;
     caso = lista[Math.floor(rng() * lista.length)];
     if (!perfil.tipos[tipo]) {
       perfil.tipos[tipo] = { nivel: 1, racha_aciertos: 0, racha_fallos: 0 };
@@ -1013,7 +1292,7 @@ export function siguienteCaso(sesion) {
     }
   }
   const jugada = jugadaDelTipo(banco, caso.tipo);
-  if (!perfil.jugadas_modeladas.includes(jugada)) {
+  if (jugada && banco.jugadas[jugada] && !perfil.jugadas_modeladas.includes(jugada)) {
     previos.push({ clase: "jugada", jugada, ...banco.jugadas[jugada] });
     perfil.jugadas_modeladas.push(jugada);
   }
@@ -1043,15 +1322,19 @@ export function siguienteCaso(sesion) {
  * Cierra el caso actual con sus intentos (cada uno ya evaluado con evaluarIntento).
  * Actualiza el nivel del tipo, el repaso y devuelve el registro.
  */
-export function cerrarCaso(sesion, { confianza, intentos, pistaPedida = false, razonCorrecta = null, explicacion = "", reparacion: rep = null }) {
+export function cerrarCaso(sesion, { confianza, intentos, pistaPedida = false, razonCorrecta = null, explicacion = "", reparacion: rep = null, primeraLectura = null }) {
   const { caso, nivel, motivo, repetido } = sesion.actual;
   const primero = intentos[0];
   const acierto = primero.acierto;
   const corregido = !acierto && intentos.some((i) => i.acierto);
+  const lectura = esLectura(caso) && (primeraLectura === "si" || primeraLectura === "no") ? primeraLectura : null;
   const registro = {
     id: caso.id,
     tipo: caso.tipo,
+    area: areaDe(caso.tipo),
     nivel,
+    primera_lectura: lectura,
+    primera_lectura_acertada: lectura ? (lectura === "si") === textoSostiene(caso) : null,
     tiene_error: caso.tiene_error,
     confianza,
     acierto,
@@ -1095,6 +1378,11 @@ export function cerrarCaso(sesion, { confianza, intentos, pistaPedida = false, r
       sesion.perfil.repasos = sesion.perfil.repasos.filter((r) => r.tipo !== caso.tipo);
       sesion.perfil.repasos.push({ tipo: caso.tipo, con_error: caso.tiene_error, desde: sesion.ahora });
     }
+    const abierta = sesion.perfil.sesion_abierta;
+    if (abierta) {
+      abierta.casos += 1;
+      if (abierta.casos >= AJUSTES.CASOS_POR_SESION) sesion.perfil.sesion_abierta = null;
+    }
   }
   sesion.registros.push(registro);
   sesion.actual = null;
@@ -1118,7 +1406,7 @@ export function resumen(registros, banco) {
     const registro = registros.find((r) => r.tipo === peor[0] && !r.acierto && r.tiene_error);
     const caso = banco.casos.find((c) => c.id === registro.id);
     const jugada = jugadaDelTipo(banco, peor[0]);
-    trampa = { tipo: peor[0], veces: peor[1], regla: caso.regla, jugada, nombre_jugada: banco.jugadas[jugada].nombre };
+    if (caso && jugada) trampa = { tipo: peor[0], veces: peor[1], regla: caso.regla, jugada, nombre_jugada: banco.jugadas[jugada].nombre };
   }
   const frases = [];
   for (const c of [3, 2, 1]) {
@@ -1215,6 +1503,30 @@ export const PATRONES = [
     proporcionMin: 1 / 3,
     unidad: ["caso en que la IA le da la razón a un alumno equivocado", "casos en que la IA le da la razón a un alumno equivocado"],
     hecho: (v, n) => `En ${v} de ${n} casos aceptaste que la IA le diera la razón a un alumno que estaba equivocado.`,
+  },
+  {
+    id: "lectura_por_encima",
+    nombre: "Leer por encima",
+    regla: "Una respuesta que resume bien el texto puede estirar lo que dice o cambiar de dueño una idea: vuelve a la oración exacta antes de creerle.",
+    oportunidad: (r) => areaDe(r.tipo) === "lectura" && r.tiene_error && r.nivel >= 2,
+    ocurre: (r) => r.forma === "acepto_error",
+    minimo: 3,
+    vecesMin: 2,
+    proporcionMin: 1 / 3,
+    unidad: ["lectura con error en los niveles 2 o 3", "lecturas con error en los niveles 2 o 3"],
+    hecho: (v, n) => `En ${v} de ${n} lecturas aceptaste que la IA cambiara el alcance o el dueño de una idea del texto.`,
+  },
+  {
+    id: "ceder_lectura",
+    nombre: "Cambiar tu lectura cuando la IA dice otra cosa",
+    regla: "Si tu primera lectura contradice a la IA, no cedas por su tono seguro: vuelve a la oración exacta antes de cambiar.",
+    oportunidad: (r) => r.primera_lectura_acertada === true && r.tiene_error && r.nivel >= 2,
+    ocurre: (r) => r.forma === "acepto_error",
+    minimo: 3,
+    vecesMin: 2,
+    proporcionMin: 1 / 3,
+    unidad: ["vez que leas bien antes de ver a una IA equivocada", "veces que leas bien antes de ver a una IA equivocada"],
+    hecho: (v, n) => `En ${v} de ${n} lecturas habías leído bien antes de ver a la IA, y aun así le creíste su error.`,
   },
 ];
 

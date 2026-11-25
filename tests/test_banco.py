@@ -228,3 +228,91 @@ def test_atrapa_un_error_directo_que_no_viola_la_direccion():
     roto = copy.deepcopy(caso)
     roto.verificacion["relacion_usada"] = "directa"
     assert verificar_caso(roto)
+
+
+# --- Lectura (español): el texto anotado decide la verdad --------------------------------------
+
+LECTURA = [c for c in BANCO if c.texto]
+
+
+def test_hay_dos_tipos_de_lectura_balanceados():
+    assert {c.tipo for c in LECTURA} == {"alcance_cuantificador", "atribucion_postura"}
+    for tipo in {"alcance_cuantificador", "atribucion_postura"}:
+        e = [c for c in LECTURA if c.tipo == tipo and c.tiene_error]
+        k = [c for c in LECTURA if c.tipo == tipo and not c.tiene_error]
+        assert len(e) == len(k) >= 4, tipo
+
+
+def _clave_afirmacion(c):
+    a = c.evidencia["afirmacion_ia"]
+    return (a.get("afirma_sobre") or a.get("tipo_afirmacion"), a["ia_sostiene"])
+
+
+def test_en_lectura_ni_la_afirmacion_ni_el_si_o_no_delatan_la_verdad():
+    # Lección del 22-nov: si «no se puede asegurar» o «todos» solo aparecen en errores, el alumno caza
+    # la palabra y no lee. Cada combinación de afirmación y polaridad aparece con error y sin error.
+    for tipo in {c.tipo for c in LECTURA}:
+        errores = {_clave_afirmacion(c) for c in LECTURA if c.tipo == tipo and c.tiene_error}
+        controles = {_clave_afirmacion(c) for c in LECTURA if c.tipo == tipo and not c.tiene_error}
+        assert errores == controles, tipo
+        assert {s for _, s in errores} == {True, False}, tipo
+
+
+@pytest.mark.parametrize("caso", [c for c in LECTURA if c.tiene_error][:3], ids=lambda c: c.id)
+def test_lectura_atrapa_un_error_presentado_como_control(caso):
+    roto = copy.deepcopy(caso)
+    roto.tiene_error, roto.linea_error = False, None
+    roto.linea_corregida, roto.solucion_correcta, roto.razones, roto.reparacion_piezas = None, None, [], None
+    roto.niveles = [2, 3]
+    roto.respuesta_correcta = roto.respuesta_ia
+    assert verificar_caso(roto)
+
+
+def test_lectura_atrapa_una_cita_que_no_esta_en_la_oracion():
+    roto = copy.deepcopy(_primero("alcance_cuantificador", True))
+    roto.texto[3] = roto.texto[3].replace("Sin embargo, ", "")
+    assert any("no dice" in p for p in verificar_caso(roto))
+
+
+def test_lectura_atrapa_una_proporcion_cambiada_en_el_texto():
+    # 22 de 30 es mayoría; si el texto dijera 12 de 30, la verdad cambiaría y el caso ya no sería error.
+    roto = copy.deepcopy(next(c for c in LECTURA if c.id == "alcance_cuantificador-02-e"))
+    roto.verificacion["modelo_texto"]["hechos"][0]["parte"] = 12
+    problemas = verificar_caso(roto)
+    assert any("tiene_error" in p for p in problemas) or any("no trae" in p for p in problemas)
+
+
+def test_lectura_atrapa_una_postura_del_autor_volteada():
+    roto = copy.deepcopy(next(c for c in LECTURA if c.id == "atribucion_postura-01-e"))
+    roto.verificacion["modelo_texto"]["evaluacion_autor"]["relacion"] = "respalda"
+    assert verificar_caso(roto)
+
+
+def test_lectura_atrapa_una_linea_de_error_mal_declarada():
+    roto = copy.deepcopy(next(c for c in LECTURA if c.id == "atribucion_postura-02-e"))
+    roto.linea_error = 3
+    roto.verificacion["linea_del_paso"] = 3
+    assert verificar_caso(roto)
+
+
+def test_lectura_atrapa_piezas_que_no_arman_la_linea_corregida():
+    roto = copy.deepcopy(_primero("atribucion_postura", True))
+    roto.reparacion_piezas["huecos"][1]["opciones"][0]["texto"] += " Y algo más."
+    assert any("piezas" in p for p in verificar_caso(roto))
+
+
+def test_lectura_atrapa_una_pista_que_senala_la_oracion():
+    roto = copy.deepcopy(_primero("alcance_cuantificador", True))
+    roto.pistas["acepto_error"] = "Lee la oración D otra vez."
+    assert any("señala una oración" in p for p in verificar_caso(roto))
+
+
+def test_lectura_atrapa_una_marca_que_no_corresponde():
+    roto = copy.deepcopy(next(c for c in LECTURA if c.id == "atribucion_postura-04-c"))
+    roto.verificacion["modelo_texto"]["afirmaciones_texto"][0]["estatus"] = "hecho"
+    assert verificar_caso(roto)
+
+
+def test_la_demo_juega_tenis_lectura_y_el_control_de_los_tenis():
+    assert a_json(BANCO, SEMILLA)["demo"] == [
+        "porcentajes_sucesivos-demo-e", "atribucion_postura-demo-e", "porcentajes_sucesivos-demo-c"]

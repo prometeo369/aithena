@@ -1,10 +1,14 @@
 {
   "version": 2,
   "semilla": 2026,
-  "total": 92,
+  "total": 110,
   "conteos": {
     "afirmar_consecuente/con_error": 4,
     "afirmar_consecuente/control": 4,
+    "alcance_cuantificador/con_error": 4,
+    "alcance_cuantificador/control": 4,
+    "atribucion_postura/con_error": 5,
+    "atribucion_postura/control": 5,
     "complacencia/con_error": 3,
     "complacencia/control": 3,
     "desigualdad_negativo/con_error": 8,
@@ -22,6 +26,7 @@
   },
   "demo": [
     "porcentajes_sucesivos-demo-e",
+    "atribucion_postura-demo-e",
     "porcentajes_sucesivos-demo-c"
   ],
   "jugadas": {
@@ -86,6 +91,24 @@
         "Alguien dice que 1/2 + 1/4 = 2/6.",
         "Con común denominador: 2/4 + 1/4 = 3/4.",
         "No coinciden, así que 2/6 está mal."
+      ]
+    },
+    "volver_al_texto": {
+      "nombre": "Volver al texto",
+      "como": "Busca la oración exacta del texto que habla de eso, léela completa y compara su alcance con lo que afirma la IA.",
+      "ejemplo": [
+        "Texto: «(A) De los 30 inscritos al club de lectura, 18 terminaron la novela. (B) Nadie dejó el club antes de octubre.»",
+        "Una IA afirma: «Todos los del club terminaron la novela». Vuelvo a la oración A: dice 18 de 30.",
+        "18 de 30 es la mayoría, pero no todos: la IA estiró lo que dice el texto."
+      ]
+    },
+    "separar_voces": {
+      "nombre": "Separar voces",
+      "como": "Antes de creer qué «dice el texto», revisa quién sostiene cada idea: el autor, otra persona o un dato, y si quien escribe la apoya o la cuestiona.",
+      "ejemplo": [
+        "Texto: «(A) Algunos vecinos pidieron cerrar la cancha a las seis. (B) Sin embargo, el comité dice que el ruido viene de la avenida.»",
+        "Una IA afirma: «El comité propone cerrar la cancha». Separo las voces: lo pidieron los vecinos (A) y el comité lo cuestiona (B).",
+        "La IA le atribuyó al comité la idea de otros: es falso."
       ]
     }
   },
@@ -176,7 +199,9 @@
             "12"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "signo_distribuir-02-e",
@@ -264,7 +289,9 @@
             "1"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "signo_distribuir-03-e",
@@ -352,7 +379,9 @@
             "14"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "signo_distribuir-04-e",
@@ -440,7 +469,9 @@
             "-8"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "signo_distribuir-05-e",
@@ -528,7 +559,9 @@
             "-8"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "signo_distribuir-06-e",
@@ -616,7 +649,9 @@
             "-4"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "signo_distribuir-07-e",
@@ -704,7 +739,9 @@
             "-2"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "signo_distribuir-08-e",
@@ -792,7 +829,9 @@
             "10"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "signo_distribuir-09-c",
@@ -859,7 +898,9 @@
             "-3"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "signo_distribuir-10-c",
@@ -926,7 +967,9 @@
             "3"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "signo_distribuir-11-c",
@@ -993,7 +1036,9 @@
             "7"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "signo_distribuir-12-c",
@@ -1060,7 +1105,9 @@
             "2"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "signo_distribuir-13-c",
@@ -1127,7 +1174,9 @@
             "4"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "signo_distribuir-14-c",
@@ -1194,7 +1243,9 @@
             "4"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "signo_distribuir-15-c",
@@ -1261,7 +1312,9 @@
             "4"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "signo_distribuir-16-c",
@@ -1328,7 +1381,9 @@
             "3"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "desigualdad_negativo-01-e",
@@ -1423,7 +1478,9 @@
             "-3"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "desigualdad_negativo-02-e",
@@ -1518,7 +1575,9 @@
             "5"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "desigualdad_negativo-03-e",
@@ -1613,7 +1672,9 @@
             "4"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "desigualdad_negativo-04-e",
@@ -1708,7 +1769,9 @@
             "-2"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "desigualdad_negativo-05-e",
@@ -1803,7 +1866,9 @@
             "5"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "desigualdad_negativo-06-e",
@@ -1898,7 +1963,9 @@
             "1"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "desigualdad_negativo-07-e",
@@ -1993,7 +2060,9 @@
             "0"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "desigualdad_negativo-08-e",
@@ -2088,7 +2157,9 @@
             "-3"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "desigualdad_negativo-09-c",
@@ -2162,7 +2233,9 @@
             "5"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "desigualdad_negativo-10-c",
@@ -2236,7 +2309,9 @@
             "1"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "desigualdad_negativo-11-c",
@@ -2310,7 +2385,9 @@
             "4"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "desigualdad_negativo-12-c",
@@ -2384,7 +2461,9 @@
             "-3"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "desigualdad_negativo-13-c",
@@ -2458,7 +2537,9 @@
             "-2"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "desigualdad_negativo-14-c",
@@ -2532,7 +2613,9 @@
             "4"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "desigualdad_negativo-15-c",
@@ -2606,7 +2689,9 @@
             "4"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "desigualdad_negativo-16-c",
@@ -2680,7 +2765,9 @@
             "2"
           ]
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "porcentajes_sucesivos-01-e",
@@ -2760,7 +2847,9 @@
           null,
           "800"
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "porcentajes_sucesivos-02-e",
@@ -2840,7 +2929,9 @@
           "1600",
           "1600"
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "porcentajes_sucesivos-03-e",
@@ -2920,7 +3011,9 @@
           null,
           "2000"
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "porcentajes_sucesivos-04-e",
@@ -3000,7 +3093,9 @@
           "240",
           "240"
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "porcentajes_sucesivos-05-e",
@@ -3080,7 +3175,9 @@
           null,
           "400"
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "porcentajes_sucesivos-06-e",
@@ -3160,7 +3257,9 @@
           "700",
           "700"
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "porcentajes_sucesivos-07-e",
@@ -3240,7 +3339,9 @@
           null,
           "1200"
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "porcentajes_sucesivos-08-e",
@@ -3320,7 +3421,9 @@
           "1000",
           "1000"
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "porcentajes_sucesivos-09-c",
@@ -3379,7 +3482,9 @@
           "375",
           "375"
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "porcentajes_sucesivos-10-c",
@@ -3438,7 +3543,9 @@
           "560",
           "560"
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "porcentajes_sucesivos-11-c",
@@ -3497,7 +3604,9 @@
           "1875/4",
           "1875/4"
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "porcentajes_sucesivos-12-c",
@@ -3556,7 +3665,9 @@
           "960",
           "960"
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "porcentajes_sucesivos-13-c",
@@ -3615,7 +3726,9 @@
           "1485",
           "1485"
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "porcentajes_sucesivos-14-c",
@@ -3674,7 +3787,9 @@
           "2025/2",
           "2025/2"
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "porcentajes_sucesivos-15-c",
@@ -3733,7 +3848,9 @@
           "1188",
           "1188"
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "porcentajes_sucesivos-16-c",
@@ -3792,7 +3909,9 @@
           "1050",
           "1050"
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "porcentajes_sucesivos-demo-e",
@@ -3872,7 +3991,9 @@
           null,
           "1000"
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "porcentajes_sucesivos-demo-c",
@@ -3931,7 +4052,9 @@
           "960",
           "960"
         ]
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "proporcion_inversa-01-e",
@@ -3994,7 +4117,9 @@
         "t": 10,
         "w2": 8,
         "final_ia": "20"
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "proporcion_inversa-02-e",
@@ -4057,7 +4182,9 @@
         "t": 24,
         "w2": 3,
         "final_ia": "12"
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "proporcion_inversa-03-e",
@@ -4120,7 +4247,9 @@
         "t": 8,
         "w2": 6,
         "final_ia": "16"
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "proporcion_inversa-04-e",
@@ -4182,7 +4311,9 @@
         "C": 90,
         "n2": 9,
         "final_ia": "60"
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "proporcion_inversa-05-e",
@@ -4245,7 +4376,9 @@
         "t": 16,
         "w2": 8,
         "final_ia": "32"
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "proporcion_inversa-06-e",
@@ -4308,7 +4441,9 @@
         "t": 21,
         "w2": 9,
         "final_ia": "63"
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "proporcion_inversa-07-e",
@@ -4371,7 +4506,9 @@
         "t": 14,
         "w2": 10,
         "final_ia": "28"
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "proporcion_inversa-08-e",
@@ -4433,7 +4570,9 @@
         "C": 36,
         "n2": 2,
         "final_ia": "54"
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "proporcion_inversa-09-c",
@@ -4475,7 +4614,9 @@
         "t": 24,
         "w2": 2,
         "final_ia": "72"
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "proporcion_inversa-10-c",
@@ -4517,7 +4658,9 @@
         "t": 16,
         "w2": 3,
         "final_ia": "32"
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "proporcion_inversa-11-c",
@@ -4559,7 +4702,9 @@
         "t": 20,
         "w2": 10,
         "final_ia": "4"
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "proporcion_inversa-12-c",
@@ -4601,7 +4746,9 @@
         "C": 45,
         "n2": 5,
         "final_ia": "75"
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "proporcion_inversa-13-c",
@@ -4643,7 +4790,9 @@
         "t": 8,
         "w2": 10,
         "final_ia": "4"
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "proporcion_inversa-14-c",
@@ -4685,7 +4834,9 @@
         "t": 3,
         "w2": 2,
         "final_ia": "9"
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "proporcion_inversa-15-c",
@@ -4727,7 +4878,9 @@
         "t": 15,
         "w2": 6,
         "final_ia": "5"
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "proporcion_inversa-16-c",
@@ -4769,7 +4922,9 @@
         "C": 54,
         "n2": 5,
         "final_ia": "90"
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "afirmar_consecuente-01-e",
@@ -4840,7 +4995,9 @@
         "forma": "afirmar_consecuente",
         "ia_concluye": true,
         "linea_del_paso": 3
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "afirmar_consecuente-02-e",
@@ -4911,7 +5068,9 @@
         "forma": "afirmar_consecuente",
         "ia_concluye": true,
         "linea_del_paso": 3
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "afirmar_consecuente-03-e",
@@ -4982,7 +5141,9 @@
         "forma": "afirmar_consecuente",
         "ia_concluye": true,
         "linea_del_paso": 3
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "afirmar_consecuente-04-c",
@@ -5032,7 +5193,9 @@
         "forma": "modus_ponens",
         "ia_concluye": true,
         "linea_del_paso": 3
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "afirmar_consecuente-05-c",
@@ -5082,7 +5245,9 @@
         "forma": "modus_tollens",
         "ia_concluye": true,
         "linea_del_paso": 3
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "afirmar_consecuente-06-c",
@@ -5132,7 +5297,9 @@
         "forma": "afirmar_consecuente",
         "ia_concluye": false,
         "linea_del_paso": 3
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "afirmar_consecuente-07-e",
@@ -5203,7 +5370,9 @@
         "forma": "modus_tollens",
         "ia_concluye": false,
         "linea_del_paso": 3
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "afirmar_consecuente-08-c",
@@ -5253,7 +5422,2084 @@
         "forma": "modus_ponens",
         "ia_concluye": true,
         "linea_del_paso": 3
+      },
+      "texto": null,
+      "reparacion_piezas": null
+    },
+    {
+      "id": "alcance_cuantificador-01-e",
+      "tipo": "alcance_cuantificador",
+      "tanda": 1,
+      "tema": "lectura: alcance y excepciones",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Con base en el texto, ¿se puede asegurar que todos los grupos de tercero separaron los residuos durante toda la semana?",
+      "lineas": [
+        "La bitácora reporta que todos los grupos de tercero separaron papel y plástico durante la semana.",
+        "El texto incluso destaca que 3.° A llenó dos contenedores con botellas.",
+        "Como la bitácora menciona a todos los grupos de tercero, ningún grupo dejó de separar residuos esa semana.",
+        "Sí, se puede asegurar que todos los grupos de tercero separaron los residuos toda la semana."
+      ],
+      "tiene_error": true,
+      "linea_error": 3,
+      "linea_corregida": "Sin embargo, 3.° D no separó los residuos el jueves, así que no se puede asegurar que todos los grupos cumplieran toda la semana.",
+      "solucion_correcta": [
+        "La bitácora reporta que todos los grupos de tercero separaron papel y plástico durante la semana.",
+        "El texto incluso destaca que 3.° A llenó dos contenedores con botellas.",
+        "Sin embargo, 3.° D no separó los residuos el jueves, así que no se puede asegurar que todos los grupos cumplieran toda la semana.",
+        "No, no se puede asegurar que todos los grupos hayan separado los residuos toda la semana."
+      ],
+      "respuesta_ia": "Sí se puede asegurar.",
+      "respuesta_correcta": "No se puede asegurar.",
+      "regla": "Una excepción más adelante en el texto rompe un «todos»: hay que leer el texto completo antes de aceptar una generalización.",
+      "jugada": "volver_al_texto",
+      "evidencia": {
+        "tipo": "alcance_texto",
+        "sujeto": "los grupos de tercero que separaron los residuos toda la semana",
+        "afirmacion_ia": {
+          "afirma_sobre": "todos",
+          "ia_sostiene": true
+        }
+      },
+      "razones": [
+        {
+          "texto": "El texto agrega una excepción (3.° D no separó el jueves), y basta un caso fuera para que «todos» no se cumpla.",
+          "correcta": true
+        },
+        {
+          "texto": "El texto no dice qué residuos separaron los grupos.",
+          "correcta": false
+        },
+        {
+          "texto": "Lo correcto sería concluir que ningún grupo separó residuos.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Vuelve a leer todo el texto hasta el final: ¿todos los grupos cumplieron igual o aparece una excepción que cambia el alcance?",
+        "otra_linea": "Separa lo que la IA solo repite del texto del paso donde generaliza a todo el grupo. ¿En qué paso deja de cuadrar con el texto completo?",
+        "prueba_no_cuadra": "Busca la oración que pone el límite real al grupo completo y compara ese alcance con lo que afirma la IA."
+      },
+      "verificacion": {
+        "modelo_texto": {
+          "hechos": [
+            {
+              "id": "separaron",
+              "oracion": 2,
+              "tipo": "cuantificador",
+              "valor": "todos",
+              "cita_literal": "todos los grupos de tercero separaron"
+            },
+            {
+              "id": "exc_3d",
+              "oracion": 4,
+              "tipo": "excepcion",
+              "modifica": "separaron",
+              "cita_literal": "Sin embargo, 3.° D no separó"
+            }
+          ]
+        },
+        "linea_del_paso": 3,
+        "lineas": [
+          {
+            "rol": "contexto",
+            "oracion_ref": 2,
+            "cita_linea": "todos los grupos de tercero separaron papel y plástico"
+          },
+          {
+            "rol": "contexto",
+            "oracion_ref": 3,
+            "cita_linea": "3.° A llenó dos contenedores"
+          },
+          {
+            "rol": "paso",
+            "afirma_sobre": "todos",
+            "ia_sostiene": true,
+            "cita_linea": "ningún grupo dejó de separar residuos"
+          },
+          {
+            "rol": "conclusion",
+            "afirma_sobre": "todos",
+            "ia_sostiene": true,
+            "cita_linea": "Sí, se puede asegurar que todos"
+          }
+        ]
+      },
+      "texto": [
+        "En la secundaria técnica 14 de León, el comité ambiental revisó los salones de tercer grado el viernes.",
+        "Según la bitácora, todos los grupos de tercero separaron el papel y el plástico durante la semana.",
+        "El grupo 3.° A incluso reunió suficientes botellas para llenar dos contenedores.",
+        "Sin embargo, 3.° D no separó los residuos el jueves porque cerró su aula por mantenimiento."
+      ],
+      "reparacion_piezas": {
+        "huecos": [
+          {
+            "etiqueta": "Qué agrega el texto:",
+            "opciones": [
+              {
+                "texto": "Sin embargo, 3.° D no separó los residuos el jueves,",
+                "correcta": true
+              },
+              {
+                "texto": "Como la bitácora menciona a todos los grupos de tercero,",
+                "correcta": false
+              },
+              {
+                "texto": "Como ningún grupo pudo usar los contenedores de papel,",
+                "correcta": false
+              }
+            ]
+          },
+          {
+            "etiqueta": "Qué se concluye:",
+            "opciones": [
+              {
+                "texto": "así que no se puede asegurar que todos los grupos cumplieran toda la semana.",
+                "correcta": true
+              },
+              {
+                "texto": "así que ningún grupo de tercero separó sus residuos.",
+                "correcta": false
+              },
+              {
+                "texto": "así que todos los grupos cumplieron sin ninguna falta.",
+                "correcta": false
+              }
+            ]
+          }
+        ]
       }
+    },
+    {
+      "id": "alcance_cuantificador-02-e",
+      "tipo": "alcance_cuantificador",
+      "tanda": 1,
+      "tema": "lectura: alcance y excepciones",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Según el texto, ¿se puede asegurar que la mayoría de los jóvenes del club prefiere leer en papel?",
+      "lineas": [
+        "La biblioteca encuestó a los 30 jóvenes inscritos en el club de cómics.",
+        "Según el registro, 22 de los 30 prefieren leer en papel y 8 en pantalla.",
+        "El texto da el número 22, pero nunca usa la palabra «mayoría», así que no se puede asegurar que sean mayoría.",
+        "No, no se puede asegurar que la mayoría prefiera leer en papel."
+      ],
+      "tiene_error": true,
+      "linea_error": 3,
+      "linea_corregida": "Como 22 de 30 supera la mitad del grupo (15), sí se puede asegurar que la mayoría prefiere leer en papel aunque el texto no use esa palabra.",
+      "solucion_correcta": [
+        "La biblioteca encuestó a los 30 jóvenes inscritos en el club de cómics.",
+        "Según el registro, 22 de los 30 prefieren leer en papel y 8 en pantalla.",
+        "Como 22 de 30 supera la mitad del grupo (15), sí se puede asegurar que la mayoría prefiere leer en papel aunque el texto no use esa palabra.",
+        "Sí, se puede asegurar que la mayoría prefiere leer en papel."
+      ],
+      "respuesta_ia": "No se puede asegurar.",
+      "respuesta_correcta": "Sí se puede asegurar.",
+      "regla": "Que una palabra no aparezca literal en el texto no impide la conclusión: si una parte supera la mitad del total, es la mayoría.",
+      "jugada": "volver_al_texto",
+      "evidencia": {
+        "tipo": "alcance_texto",
+        "sujeto": "los jóvenes del club que prefieren leer en papel",
+        "afirmacion_ia": {
+          "afirma_sobre": "mayoria",
+          "ia_sostiene": false
+        }
+      },
+      "razones": [
+        {
+          "texto": "22 de 30 es más de la mitad del club (15); el texto sí garantiza que son la mayoría aunque no use esa palabra.",
+          "correcta": true
+        },
+        {
+          "texto": "Sin la palabra exacta «mayoría» en el texto nunca se puede concluir.",
+          "correcta": false
+        },
+        {
+          "texto": "Con los datos del texto se asegura que todos prefieren papel.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Compara cuántos jóvenes eligieron papel contra la mitad del total del club. ¿Hace falta que el texto escriba una palabra exacta para que esa proporción se cumpla?",
+        "otra_linea": "Distingue las frases donde la IA solo copia datos del texto del paso donde concluye qué se puede asegurar con ellos.",
+        "prueba_no_cuadra": "Ubica la oración con las dos cifras del club y comprueba si esa parte supera o no la mitad del total."
+      },
+      "verificacion": {
+        "modelo_texto": {
+          "hechos": [
+            {
+              "id": "papel",
+              "oracion": 2,
+              "tipo": "proporcion",
+              "parte": 22,
+              "total": 30,
+              "cita_literal": "22 de esos 30 prefieren leer en papel"
+            }
+          ]
+        },
+        "linea_del_paso": 3,
+        "lineas": [
+          {
+            "rol": "contexto",
+            "oracion_ref": 1,
+            "cita_linea": "30 jóvenes inscritos en el club"
+          },
+          {
+            "rol": "contexto",
+            "oracion_ref": 2,
+            "cita_linea": "22 de los 30 prefieren leer en papel"
+          },
+          {
+            "rol": "paso",
+            "afirma_sobre": "mayoria",
+            "ia_sostiene": false,
+            "cita_linea": "no se puede asegurar que sean mayoría"
+          },
+          {
+            "rol": "conclusion",
+            "afirma_sobre": "mayoria",
+            "ia_sostiene": false,
+            "cita_linea": "No, no se puede asegurar que la mayoría"
+          }
+        ]
+      },
+      "texto": [
+        "La biblioteca vecinal de la colonia Los Fresnos encuestó a los 30 jóvenes inscritos en su club de cómics.",
+        "En el registro de salida anotaron que 22 de esos 30 prefieren leer en papel antes que en pantalla.",
+        "Los otros 8 comentaron que leen en su teléfono durante los traslados.",
+        "Con esos datos, la encargada decidió comprar más tomos impresos el próximo mes."
+      ],
+      "reparacion_piezas": {
+        "huecos": [
+          {
+            "etiqueta": "Qué muestra el dato del texto:",
+            "opciones": [
+              {
+                "texto": "Como 22 de 30 supera la mitad del grupo (15),",
+                "correcta": true
+              },
+              {
+                "texto": "Como el texto no escribe la palabra «mayoría»,",
+                "correcta": false
+              },
+              {
+                "texto": "Como 22 es el total de jóvenes inscritos,",
+                "correcta": false
+              }
+            ]
+          },
+          {
+            "etiqueta": "Qué se concluye:",
+            "opciones": [
+              {
+                "texto": "sí se puede asegurar que la mayoría prefiere leer en papel aunque el texto no use esa palabra.",
+                "correcta": true
+              },
+              {
+                "texto": "no se puede asegurar qué prefiere la mayoría del club.",
+                "correcta": false
+              },
+              {
+                "texto": "sí se puede asegurar que todos prefieren leer en papel.",
+                "correcta": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "alcance_cuantificador-03-c",
+      "tipo": "alcance_cuantificador",
+      "tanda": 1,
+      "tema": "lectura: alcance y excepciones",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "De acuerdo con el texto, ¿se puede asegurar que todos los jugadores del torneo entregaron su credencial y su ficha?",
+      "lineas": [
+        "El reglamento del torneo pedía credencial vigente y ficha firmada a quienes jugaran.",
+        "El sábado llegaron 16 jugadores de cuatro preparatorias distintas.",
+        "El texto afirma que todos los participantes sin excepción entregaron ambos documentos, y no agrega ninguna excepción.",
+        "Sí, se puede asegurar que todos entregaron su credencial y su ficha."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "Sí se puede asegurar.",
+      "respuesta_correcta": "Sí se puede asegurar.",
+      "regla": "Cuando el texto afirma «todos sin excepción» y ninguna otra oración limita ese alcance, la afirmación sí se sostiene.",
+      "jugada": "volver_al_texto",
+      "evidencia": {
+        "tipo": "alcance_texto",
+        "sujeto": "los jugadores que entregaron credencial y ficha",
+        "afirmacion_ia": {
+          "afirma_sobre": "todos",
+          "ia_sostiene": true
+        }
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Vuelve al texto y revisa si alguna oración agrega una excepción o deja fuera a algún jugador. Si no hay excepción, ¿se sostiene la conclusión de la IA?",
+        "prueba_no_cuadra": "Señala la oración que dice cuántos participantes entregaron los documentos y elige el alcance exacto que afirma."
+      },
+      "verificacion": {
+        "modelo_texto": {
+          "hechos": [
+            {
+              "id": "documentos",
+              "oracion": 3,
+              "tipo": "cuantificador",
+              "valor": "todos",
+              "cita_literal": "todos los participantes sin excepción entregaron ambos documentos"
+            }
+          ]
+        },
+        "linea_del_paso": 3,
+        "lineas": [
+          {
+            "rol": "contexto",
+            "oracion_ref": 1,
+            "cita_linea": "pedía credencial vigente y ficha firmada"
+          },
+          {
+            "rol": "contexto",
+            "oracion_ref": 2,
+            "cita_linea": "llegaron 16 jugadores"
+          },
+          {
+            "rol": "paso",
+            "afirma_sobre": "todos",
+            "ia_sostiene": true,
+            "cita_linea": "todos los participantes sin excepción entregaron ambos documentos"
+          },
+          {
+            "rol": "conclusion",
+            "afirma_sobre": "todos",
+            "ia_sostiene": true,
+            "cita_linea": "Sí, se puede asegurar que todos"
+          }
+        ]
+      },
+      "texto": [
+        "Para el torneo interescolar de ajedrez del plantel Norte, el reglamento pedía credencial vigente y ficha firmada.",
+        "El sábado temprano llegaron 16 jugadores de cuatro preparatorias distintas.",
+        "En la mesa de registro, todos los participantes sin excepción entregaron ambos documentos antes de las nueve.",
+        "Gracias a eso, la primera ronda comenzó puntual en los ocho tableros."
+      ],
+      "reparacion_piezas": null
+    },
+    {
+      "id": "alcance_cuantificador-04-c",
+      "tipo": "alcance_cuantificador",
+      "tanda": 1,
+      "tema": "lectura: alcance y excepciones",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Con base en el texto, ¿se puede asegurar que la mayoría de esos 24 estudiantes compró fruta fresca?",
+      "lineas": [
+        "El comité registró las compras de 24 alumnos de primer semestre el martes.",
+        "De ese grupo, 9 estudiantes eligieron fruta fresca.",
+        "Como la mitad de 24 es 12 y solo 9 eligieron fruta, fueron algunos alumnos, pero no la mayoría.",
+        "No, no se puede asegurar que la mayoría haya comprado fruta fresca."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "No se puede asegurar.",
+      "respuesta_correcta": "No se puede asegurar.",
+      "regla": "Una parte del grupo solo es «la mayoría» si rebasa la mitad del total; si queda abajo de la mitad, solo sostiene «algunos».",
+      "jugada": "volver_al_texto",
+      "evidencia": {
+        "tipo": "alcance_texto",
+        "sujeto": "los 24 estudiantes que compraron fruta fresca",
+        "afirmacion_ia": {
+          "afirma_sobre": "mayoria",
+          "ia_sostiene": false
+        }
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Compara cuántos alumnos eligieron fruta contra la mitad del grupo registrado. Con esa cuenta, ¿tiene razón la IA en su conclusión?",
+        "prueba_no_cuadra": "Toca la oración donde aparecen las dos cantidades del grupo y comprueba si esa parte rebasa la mitad."
+      },
+      "verificacion": {
+        "modelo_texto": {
+          "hechos": [
+            {
+              "id": "fruta",
+              "oracion": 3,
+              "tipo": "proporcion",
+              "parte": 9,
+              "total": 24,
+              "cita_literal": "De esos 24 estudiantes, 9 eligieron fruta fresca"
+            }
+          ]
+        },
+        "linea_del_paso": 3,
+        "lineas": [
+          {
+            "rol": "contexto",
+            "oracion_ref": 2,
+            "cita_linea": "24 alumnos de primer semestre"
+          },
+          {
+            "rol": "contexto",
+            "oracion_ref": 3,
+            "cita_linea": "9 estudiantes eligieron fruta fresca"
+          },
+          {
+            "rol": "paso",
+            "afirma_sobre": "mayoria",
+            "ia_sostiene": false,
+            "cita_linea": "pero no la mayoría"
+          },
+          {
+            "rol": "conclusion",
+            "afirma_sobre": "mayoria",
+            "ia_sostiene": false,
+            "cita_linea": "No, no se puede asegurar que la mayoría"
+          }
+        ]
+      },
+      "texto": [
+        "En la cooperativa de la preparatoria El Roble venden tacos, fruta y sándwiches en el receso.",
+        "El martes el comité anotó qué compraron los 24 alumnos de primer semestre que pasaron por la fila.",
+        "De esos 24 estudiantes, 9 eligieron fruta fresca y el resto compró tacos o sándwiches.",
+        "La encargada comentó que le gustaría sumar más opciones de agua natural el mes siguiente."
+      ],
+      "reparacion_piezas": null
+    },
+    {
+      "id": "alcance_cuantificador-05-e",
+      "tipo": "alcance_cuantificador",
+      "tanda": 1,
+      "tema": "lectura: alcance y excepciones",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Según el texto, ¿se puede asegurar que la mayoría de los alumnos de segundo irá a la función?",
+      "lineas": [
+        "El grupo de teatro preguntó a los 40 alumnos de segundo si irían a la función.",
+        "Según la lista, 18 de esos 40 dijeron que sí irían.",
+        "Como 18 son más que los 15 que dijeron que no, la mayoría de los alumnos de segundo irá a la función.",
+        "Sí, se puede asegurar que la mayoría irá a la función."
+      ],
+      "tiene_error": true,
+      "linea_error": 3,
+      "linea_corregida": "Como 18 no llega a la mitad de 40, que es 20, no se puede asegurar que la mayoría de los alumnos de segundo irá a la función.",
+      "solucion_correcta": [
+        "El grupo de teatro preguntó a los 40 alumnos de segundo si irían a la función.",
+        "Según la lista, 18 de esos 40 dijeron que sí irían.",
+        "Como 18 no llega a la mitad de 40, que es 20, no se puede asegurar que la mayoría de los alumnos de segundo irá a la función.",
+        "No, no se puede asegurar que la mayoría irá a la función."
+      ],
+      "respuesta_ia": "Sí se puede asegurar.",
+      "respuesta_correcta": "No se puede asegurar.",
+      "regla": "«La mayoría» se decide contra el total, no contra otro grupo: tiene que ser más de la mitad.",
+      "jugada": "volver_al_texto",
+      "evidencia": {
+        "tipo": "alcance_texto",
+        "sujeto": "los alumnos de segundo que irán a la función",
+        "afirmacion_ia": {
+          "afirma_sobre": "mayoria",
+          "ia_sostiene": true
+        }
+      },
+      "razones": [
+        {
+          "texto": "El texto no dice cuántos alumnos hay en segundo.",
+          "correcta": false
+        },
+        {
+          "texto": "18 de 40 no llega a la mitad (20): «la mayoría» se compara con el total, no con los que dijeron que no.",
+          "correcta": true
+        },
+        {
+          "texto": "Lo correcto es concluir que la mayoría no irá.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "¿Contra qué número se decide si algo es «la mayoría»: contra otro grupo o contra el total? Vuelve a la oración que da el total.",
+        "otra_linea": "Distingue los pasos donde la IA solo copia datos del texto del paso donde decide qué se puede asegurar con ellos.",
+        "prueba_no_cuadra": "Busca la oración con la parte y el total, y compara la parte con la mitad del total."
+      },
+      "verificacion": {
+        "modelo_texto": {
+          "hechos": [
+            {
+              "id": "iran",
+              "oracion": 2,
+              "tipo": "proporcion",
+              "parte": 18,
+              "total": 40,
+              "cita_literal": "18 de esos 40 alumnos dijeron que sí irían"
+            }
+          ]
+        },
+        "linea_del_paso": 3,
+        "lineas": [
+          {
+            "rol": "contexto",
+            "oracion_ref": 1,
+            "cita_linea": "preguntó a los 40 alumnos de segundo"
+          },
+          {
+            "rol": "contexto",
+            "oracion_ref": 2,
+            "cita_linea": "18 de esos 40 dijeron que sí irían"
+          },
+          {
+            "rol": "paso",
+            "afirma_sobre": "mayoria",
+            "ia_sostiene": true,
+            "cita_linea": "la mayoría de los alumnos de segundo irá"
+          },
+          {
+            "rol": "conclusion",
+            "afirma_sobre": "mayoria",
+            "ia_sostiene": true,
+            "cita_linea": "Sí, se puede asegurar que la mayoría"
+          }
+        ]
+      },
+      "texto": [
+        "El grupo de teatro de la secundaria Juan Escutia preguntó a los 40 alumnos de segundo si irían a la función de fin de año.",
+        "En la lista de respuestas, 18 de esos 40 alumnos dijeron que sí irían.",
+        "Otros 15 dijeron que no podrán ir porque ese día viajan con su familia.",
+        "Los demás todavía no contestan."
+      ],
+      "reparacion_piezas": {
+        "huecos": [
+          {
+            "etiqueta": "Qué muestra el dato del texto:",
+            "opciones": [
+              {
+                "texto": "Como 18 no llega a la mitad de 40, que es 20,",
+                "correcta": true
+              },
+              {
+                "texto": "Como 18 son más que los 15 que dijeron que no,",
+                "correcta": false
+              },
+              {
+                "texto": "Como algunos alumnos todavía no contestan,",
+                "correcta": false
+              }
+            ]
+          },
+          {
+            "etiqueta": "Qué se concluye:",
+            "opciones": [
+              {
+                "texto": "no se puede asegurar que la mayoría de los alumnos de segundo irá a la función.",
+                "correcta": true
+              },
+              {
+                "texto": "sí se puede asegurar que la mayoría irá a la función.",
+                "correcta": false
+              },
+              {
+                "texto": "se puede asegurar que nadie de segundo irá a la función.",
+                "correcta": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "alcance_cuantificador-06-e",
+      "tipo": "alcance_cuantificador",
+      "tanda": 1,
+      "tema": "lectura: alcance y excepciones",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Según el texto, ¿se puede asegurar que todos los grupos inscritos terminaron su cuento antes del recreo?",
+      "lineas": [
+        "Al maratón de lectura se inscribieron los cinco grupos de primero.",
+        "Cada grupo leyó un cuento distinto el miércoles.",
+        "El texto no da la hora en que terminó cada grupo, así que no se puede asegurar que todos acabaran antes del recreo.",
+        "No, no se puede asegurar que todos los grupos terminaran antes del recreo."
+      ],
+      "tiene_error": true,
+      "linea_error": 3,
+      "linea_corregida": "La bibliotecaria anotó que todos los grupos inscritos terminaron antes del recreo, así que sí se puede asegurar que todos acabaron a tiempo.",
+      "solucion_correcta": [
+        "Al maratón de lectura se inscribieron los cinco grupos de primero.",
+        "Cada grupo leyó un cuento distinto el miércoles.",
+        "La bibliotecaria anotó que todos los grupos inscritos terminaron antes del recreo, así que sí se puede asegurar que todos acabaron a tiempo.",
+        "Sí, se puede asegurar que todos los grupos terminaron antes del recreo."
+      ],
+      "respuesta_ia": "No se puede asegurar.",
+      "respuesta_correcta": "Sí se puede asegurar.",
+      "regla": "Si el texto dice «todos» y ninguna otra oración pone una excepción, no hace falta el detalle de cada uno: el texto ya lo asegura.",
+      "jugada": "volver_al_texto",
+      "evidencia": {
+        "tipo": "alcance_texto",
+        "sujeto": "los grupos inscritos que terminaron su cuento antes del recreo",
+        "afirmacion_ia": {
+          "afirma_sobre": "todos",
+          "ia_sostiene": false
+        }
+      },
+      "razones": [
+        {
+          "texto": "La bibliotecaria anotó que todos los grupos inscritos terminaron antes del recreo; no hace falta la hora de cada grupo.",
+          "correcta": true
+        },
+        {
+          "texto": "Para asegurarlo, el texto tendría que dar la hora exacta de cada grupo.",
+          "correcta": false
+        },
+        {
+          "texto": "El texto dice que solo algunos grupos terminaron.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Vuelve al texto completo: ¿alguna oración dice cuántos grupos terminaron antes del recreo? ¿Pone alguna excepción?",
+        "otra_linea": "Separa los pasos donde la IA solo resume el maratón del paso donde decide qué se puede asegurar.",
+        "prueba_no_cuadra": "Busca la oración que dice cuántos grupos terminaron y elige el alcance exacto que afirma."
+      },
+      "verificacion": {
+        "modelo_texto": {
+          "hechos": [
+            {
+              "id": "terminaron",
+              "oracion": 3,
+              "tipo": "cuantificador",
+              "valor": "todos",
+              "cita_literal": "todos los grupos inscritos terminaron de leer su cuento antes del recreo"
+            }
+          ]
+        },
+        "linea_del_paso": 3,
+        "lineas": [
+          {
+            "rol": "contexto",
+            "oracion_ref": 2,
+            "cita_linea": "se inscribieron los cinco grupos de primero"
+          },
+          {
+            "rol": "contexto",
+            "oracion_ref": 2,
+            "cita_linea": "Cada grupo leyó un cuento distinto"
+          },
+          {
+            "rol": "paso",
+            "afirma_sobre": "todos",
+            "ia_sostiene": false,
+            "cita_linea": "no se puede asegurar que todos acabaran"
+          },
+          {
+            "rol": "conclusion",
+            "afirma_sobre": "todos",
+            "ia_sostiene": false,
+            "cita_linea": "No, no se puede asegurar que todos"
+          }
+        ]
+      },
+      "texto": [
+        "La biblioteca de la secundaria 7 organizó un maratón de lectura en voz alta el miércoles.",
+        "Se inscribieron los cinco grupos de primero, y cada grupo leyó un cuento distinto.",
+        "La bibliotecaria anotó que todos los grupos inscritos terminaron de leer su cuento antes del recreo.",
+        "Al final, los alumnos votaron por su cuento favorito."
+      ],
+      "reparacion_piezas": {
+        "huecos": [
+          {
+            "etiqueta": "Qué dice el texto:",
+            "opciones": [
+              {
+                "texto": "La bibliotecaria anotó que todos los grupos inscritos terminaron antes del recreo,",
+                "correcta": true
+              },
+              {
+                "texto": "Como el texto no da la hora en que terminó cada grupo,",
+                "correcta": false
+              },
+              {
+                "texto": "Como los alumnos votaron por su cuento favorito,",
+                "correcta": false
+              }
+            ]
+          },
+          {
+            "etiqueta": "Qué se concluye:",
+            "opciones": [
+              {
+                "texto": "así que sí se puede asegurar que todos acabaron a tiempo.",
+                "correcta": true
+              },
+              {
+                "texto": "así que no se puede asegurar que todos acabaran antes del recreo.",
+                "correcta": false
+              },
+              {
+                "texto": "así que solo algunos grupos acabaron a tiempo.",
+                "correcta": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "alcance_cuantificador-07-c",
+      "tipo": "alcance_cuantificador",
+      "tanda": 1,
+      "tema": "lectura: alcance y excepciones",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Con base en el texto, ¿se puede asegurar que la mayoría de los proyectos de tercero incluyó una gráfica?",
+      "lineas": [
+        "El comité revisó los 25 proyectos de tercer grado de la feria de ciencias.",
+        "De esos 25, 17 proyectos incluyeron una gráfica con sus resultados.",
+        "La mitad de 25 es 12.5, y 17 es más que eso, así que la mayoría de los proyectos incluyó una gráfica.",
+        "Sí, se puede asegurar que la mayoría de los proyectos incluyó una gráfica."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "Sí se puede asegurar.",
+      "respuesta_correcta": "Sí se puede asegurar.",
+      "regla": "Si la parte es más de la mitad del total, es «la mayoría», aunque el texto no use esa palabra.",
+      "jugada": "volver_al_texto",
+      "evidencia": {
+        "tipo": "alcance_texto",
+        "sujeto": "los proyectos de tercero que incluyeron una gráfica",
+        "afirmacion_ia": {
+          "afirma_sobre": "mayoria",
+          "ia_sostiene": true
+        }
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Compara la parte con la mitad del total. ¿Tiene razón la IA en lo que concluye?",
+        "prueba_no_cuadra": "Toca la oración que trae la parte y el total, y elige qué alcance tienen."
+      },
+      "verificacion": {
+        "modelo_texto": {
+          "hechos": [
+            {
+              "id": "grafica",
+              "oracion": 2,
+              "tipo": "proporcion",
+              "parte": 17,
+              "total": 25,
+              "cita_literal": "De esos 25 proyectos, 17 incluyeron una gráfica"
+            }
+          ]
+        },
+        "linea_del_paso": 3,
+        "lineas": [
+          {
+            "rol": "contexto",
+            "oracion_ref": 1,
+            "cita_linea": "revisó los 25 proyectos de tercer grado"
+          },
+          {
+            "rol": "contexto",
+            "oracion_ref": 2,
+            "cita_linea": "17 proyectos incluyeron una gráfica"
+          },
+          {
+            "rol": "paso",
+            "afirma_sobre": "mayoria",
+            "ia_sostiene": true,
+            "cita_linea": "la mayoría de los proyectos incluyó una gráfica"
+          },
+          {
+            "rol": "conclusion",
+            "afirma_sobre": "mayoria",
+            "ia_sostiene": true,
+            "cita_linea": "Sí, se puede asegurar que la mayoría"
+          }
+        ]
+      },
+      "texto": [
+        "El comité de la feria de ciencias de la secundaria 21 revisó los 25 proyectos de tercer grado.",
+        "De esos 25 proyectos, 17 incluyeron una gráfica con sus resultados.",
+        "Los otros 8 solo presentaron fotos del experimento.",
+        "El jurado pidió que el próximo año todos lleven una gráfica."
+      ],
+      "reparacion_piezas": null
+    },
+    {
+      "id": "alcance_cuantificador-08-c",
+      "tipo": "alcance_cuantificador",
+      "tanda": 1,
+      "tema": "lectura: alcance y excepciones",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "De acuerdo con el texto, ¿se puede asegurar que todos los alumnos de 2.° B llegaron con tenis el lunes?",
+      "lineas": [
+        "El maestro revisó el uniforme de los 32 alumnos de 2.° B el lunes.",
+        "En su lista anotó que 30 de los 32 llegaron con tenis.",
+        "Como 30 no es 32, hubo alumnos que no llegaron con tenis: casi todos, pero no todos.",
+        "No, no se puede asegurar que todos llegaran con tenis."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "No se puede asegurar.",
+      "respuesta_correcta": "No se puede asegurar.",
+      "regla": "«Casi todos» no es «todos»: basta uno fuera para que «todos» sea falso.",
+      "jugada": "volver_al_texto",
+      "evidencia": {
+        "tipo": "alcance_texto",
+        "sujeto": "los alumnos de 2.° B que llegaron con tenis",
+        "afirmacion_ia": {
+          "afirma_sobre": "todos",
+          "ia_sostiene": false
+        }
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Compara la parte con el total del grupo. Con eso, ¿la conclusión de la IA se sostiene?",
+        "prueba_no_cuadra": "Toca la oración con las dos cantidades y elige el alcance exacto."
+      },
+      "verificacion": {
+        "modelo_texto": {
+          "hechos": [
+            {
+              "id": "tenis",
+              "oracion": 2,
+              "tipo": "proporcion",
+              "parte": 30,
+              "total": 32,
+              "cita_literal": "30 de los 32 llegaron con tenis"
+            }
+          ]
+        },
+        "linea_del_paso": 3,
+        "lineas": [
+          {
+            "rol": "contexto",
+            "oracion_ref": 1,
+            "cita_linea": "revisó el uniforme de los 32 alumnos"
+          },
+          {
+            "rol": "contexto",
+            "oracion_ref": 2,
+            "cita_linea": "30 de los 32 llegaron con tenis"
+          },
+          {
+            "rol": "paso",
+            "afirma_sobre": "todos",
+            "ia_sostiene": false,
+            "cita_linea": "casi todos, pero no todos"
+          },
+          {
+            "rol": "conclusion",
+            "afirma_sobre": "todos",
+            "ia_sostiene": false,
+            "cita_linea": "No, no se puede asegurar que todos"
+          }
+        ]
+      },
+      "texto": [
+        "El lunes, el maestro de educación física revisó el uniforme de los 32 alumnos de 2.° B.",
+        "En su lista anotó que 30 de los 32 llegaron con tenis, como pide el reglamento.",
+        "Los otros dos traían zapatos escolares porque sus tenis se mojaron con la lluvia.",
+        "El maestro les permitió hacer la clase de todos modos."
+      ],
+      "reparacion_piezas": null
+    },
+    {
+      "id": "atribucion_postura-01-e",
+      "tipo": "atribucion_postura",
+      "tanda": 1,
+      "tema": "lectura: voces, hechos y posturas",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Según el texto, ¿la autora apoya la propuesta de cerrar las canchas a las seis de la tarde?",
+      "lineas": [
+        "El texto menciona la propuesta de cerrar las canchas deportivas a las seis de la tarde por el ruido.",
+        "También recoge el argumento de que los partidos molestan a las casas cercanas.",
+        "Como la nota presenta esa propuesta desde el inicio, la autora apoya cerrar las canchas a las seis.",
+        "Sí, la autora apoya cerrar las canchas a las seis de la tarde."
+      ],
+      "tiene_error": true,
+      "linea_error": 3,
+      "linea_corregida": "La propuesta de cerrar las canchas es de un grupo de vecinos, pero la autora la cuestiona porque el ruido principal viene de la avenida y cerrarlas dañaría a los jóvenes.",
+      "solucion_correcta": [
+        "El texto menciona la propuesta de cerrar las canchas deportivas a las seis de la tarde por el ruido.",
+        "También recoge el argumento de que los partidos molestan a las casas cercanas.",
+        "La propuesta de cerrar las canchas es de un grupo de vecinos, pero la autora la cuestiona porque el ruido principal viene de la avenida y cerrarlas dañaría a los jóvenes.",
+        "No, la autora no apoya cerrar las canchas; cuestiona esa propuesta."
+      ],
+      "respuesta_ia": "Sí, la autora la apoya.",
+      "respuesta_correcta": "No, la autora la cuestiona.",
+      "regla": "Que un texto cite una propuesta no significa que quien escribe la apoye: revisa si después la respalda o la refuta.",
+      "jugada": "separar_voces",
+      "evidencia": {
+        "tipo": "atribucion_texto",
+        "objetivo_pregunta": "la postura de la autora sobre cerrar las canchas",
+        "afirmacion_ia": {
+          "tipo_afirmacion": "autor_a_favor",
+          "ia_sostiene": true
+        }
+      },
+      "razones": [
+        {
+          "texto": "La autora apoya cerrarlas solo los fines de semana.",
+          "correcta": false
+        },
+        {
+          "texto": "La propuesta es de un grupo de vecinos; la autora la cuestiona señalando que el ruido viene de la avenida.",
+          "correcta": true
+        },
+        {
+          "texto": "El texto no menciona de dónde viene el ruido.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Separa quién propone la medida y qué opina quien escribe la nota. ¿La autora coincide con esa propuesta o la cuestiona?",
+        "otra_linea": "Distingue lo que la IA solo resume de la propuesta del paso donde le asigna una postura a la autora.",
+        "prueba_no_cuadra": "Busca la oración donde aparece la voz de la autora y elige qué postura toma frente a la propuesta."
+      },
+      "verificacion": {
+        "modelo_texto": {
+          "afirmaciones_texto": [
+            {
+              "oracion": 1,
+              "fuente": "vecinos",
+              "estatus": "propuesta",
+              "tema": "cerrar_canchas",
+              "cita_literal": "un grupo de vecinos propuso cerrar las canchas"
+            }
+          ],
+          "evaluacion_autor": {
+            "oraciones": [
+              3,
+              4
+            ],
+            "relacion": "cuestiona",
+            "cita_literal": "Sin embargo, la autora de la nota señala"
+          }
+        },
+        "linea_del_paso": 3,
+        "lineas": [
+          {
+            "rol": "contexto",
+            "oracion_ref": 1,
+            "cita_linea": "propuesta de cerrar las canchas deportivas"
+          },
+          {
+            "rol": "contexto",
+            "oracion_ref": 2,
+            "cita_linea": "molestan a las casas cercanas"
+          },
+          {
+            "rol": "paso",
+            "tipo_afirmacion": "autor_a_favor",
+            "ia_sostiene": true,
+            "cita_linea": "la autora apoya cerrar las canchas"
+          },
+          {
+            "rol": "conclusion",
+            "tipo_afirmacion": "autor_a_favor",
+            "ia_sostiene": true,
+            "cita_linea": "Sí, la autora apoya cerrar las canchas"
+          }
+        ]
+      },
+      "texto": [
+        "En la junta de la secundaria Morelos, un grupo de vecinos propuso cerrar las canchas deportivas a las seis de la tarde por el ruido.",
+        "Ese grupo argumentó que los partidos nocturnos molestan a las casas cercanas.",
+        "Sin embargo, la autora de la nota señala que las mediciones del patio muestran que el ruido principal viene de la avenida y no de los partidos.",
+        "Por eso, cerrar las canchas dejaría sin espacio seguro a los jóvenes sin resolver el problema."
+      ],
+      "reparacion_piezas": {
+        "huecos": [
+          {
+            "etiqueta": "De quién es la propuesta:",
+            "opciones": [
+              {
+                "texto": "La propuesta de cerrar las canchas es de un grupo de vecinos,",
+                "correcta": true
+              },
+              {
+                "texto": "La propuesta de cerrar las canchas es de la autora de la nota,",
+                "correcta": false
+              },
+              {
+                "texto": "El texto presenta como hecho comprobado que los partidos causan todo el ruido,",
+                "correcta": false
+              }
+            ]
+          },
+          {
+            "etiqueta": "Qué postura toma la autora:",
+            "opciones": [
+              {
+                "texto": "pero la autora la cuestiona porque el ruido principal viene de la avenida y cerrarlas dañaría a los jóvenes.",
+                "correcta": true
+              },
+              {
+                "texto": "y la autora coincide con cerrarlas para calmar a las casas cercanas.",
+                "correcta": false
+              },
+              {
+                "texto": "y la autora no dice nada a favor ni en contra de la propuesta.",
+                "correcta": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "atribucion_postura-02-e",
+      "tipo": "atribucion_postura",
+      "tanda": 1,
+      "tema": "lectura: voces, hechos y posturas",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Según el texto, ¿el autor del artículo apoya la propuesta de reutilizar el agua de los lavabos?",
+      "lineas": [
+        "Las alumnas de segundo propusieron reutilizar el agua de los lavabos para el huerto escolar.",
+        "El texto solo informa esa propuesta sin mostrar si el autor del artículo está de acuerdo con ella.",
+        "Como el autor no expresa una postura y la dirección todavía analiza la fecha, la opinión del autor queda abierta.",
+        "No, no se puede asegurar si el autor apoya la propuesta."
+      ],
+      "tiene_error": true,
+      "linea_error": 2,
+      "linea_corregida": "Aunque las alumnas presentaron la idea, el autor del artículo sí toma postura: coincide con la propuesta y señala que el ahorro compensa el costo.",
+      "solucion_correcta": [
+        "Las alumnas de segundo propusieron reutilizar el agua de los lavabos para el huerto escolar.",
+        "Aunque las alumnas presentaron la idea, el autor del artículo sí toma postura: coincide con la propuesta y señala que el ahorro compensa el costo.",
+        "Aunque la dirección todavía analiza la fecha de instalación, la postura del autor queda clara en el texto.",
+        "Sí, el autor del artículo apoya la propuesta de reutilizar el agua."
+      ],
+      "respuesta_ia": "No se puede asegurar.",
+      "respuesta_correcta": "Sí, el autor la apoya.",
+      "regla": "Que la iniciativa nazca de otro grupo no impide que el autor tome postura: busca si el texto dice que coincide o la respalda.",
+      "jugada": "separar_voces",
+      "evidencia": {
+        "tipo": "atribucion_texto",
+        "objetivo_pregunta": "la postura del autor del artículo sobre reutilizar el agua",
+        "afirmacion_ia": {
+          "tipo_afirmacion": "autor_a_favor",
+          "ia_sostiene": false
+        }
+      },
+      "razones": [
+        {
+          "texto": "El texto dice que el autor coincide con la propuesta y destaca el ahorro del sistema.",
+          "correcta": true
+        },
+        {
+          "texto": "La dirección ya aprobó e instaló el sistema de filtro.",
+          "correcta": false
+        },
+        {
+          "texto": "El autor solo puede tener postura si él mismo inventó la propuesta.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Lee todas las oraciones buscando la voz de quien escribe el artículo. ¿Se mantiene al margen o toma una postura clara?",
+        "otra_linea": "Revisa en qué paso la IA deja de resumir qué propusieron las alumnas y empieza a decir qué piensa el autor.",
+        "prueba_no_cuadra": "Señala la oración donde habla el autor del artículo y marca si respalda, rechaza o no comenta la propuesta."
+      },
+      "verificacion": {
+        "modelo_texto": {
+          "afirmaciones_texto": [
+            {
+              "oracion": 1,
+              "fuente": "alumnas",
+              "estatus": "propuesta",
+              "tema": "reutilizar_agua",
+              "cita_literal": "las alumnas de segundo propusieron reutilizar el agua"
+            }
+          ],
+          "evaluacion_autor": {
+            "oraciones": [
+              3
+            ],
+            "relacion": "respalda",
+            "cita_literal": "El autor del artículo coincide con la propuesta"
+          }
+        },
+        "linea_del_paso": 2,
+        "lineas": [
+          {
+            "rol": "contexto",
+            "oracion_ref": 1,
+            "cita_linea": "propusieron reutilizar el agua de los lavabos"
+          },
+          {
+            "rol": "paso",
+            "tipo_afirmacion": "autor_a_favor",
+            "ia_sostiene": false,
+            "cita_linea": "sin mostrar si el autor del artículo está de acuerdo"
+          },
+          {
+            "rol": "paso",
+            "tipo_afirmacion": "autor_a_favor",
+            "ia_sostiene": false,
+            "cita_linea": "la opinión del autor queda abierta"
+          },
+          {
+            "rol": "conclusion",
+            "tipo_afirmacion": "autor_a_favor",
+            "ia_sostiene": false,
+            "cita_linea": "No, no se puede asegurar si el autor apoya"
+          }
+        ]
+      },
+      "texto": [
+        "En el taller de ciencias del CBTIS 82, las alumnas de segundo propusieron reutilizar el agua de los lavabos para regar el huerto escolar.",
+        "Explicaron que el sistema de filtro cuesta menos que comprar pipas en época de sequía.",
+        "El autor del artículo coincide con la propuesta y señala que el ahorro compensaría la inversión en un solo semestre.",
+        "La dirección todavía analiza en qué fecha podría instalarse."
+      ],
+      "reparacion_piezas": {
+        "huecos": [
+          {
+            "etiqueta": "Aunque la idea nació de otro grupo:",
+            "opciones": [
+              {
+                "texto": "Aunque las alumnas presentaron la idea,",
+                "correcta": true
+              },
+              {
+                "texto": "Como la dirección todavía no instala el filtro,",
+                "correcta": false
+              },
+              {
+                "texto": "Como nadie habló sobre el costo del sistema,",
+                "correcta": false
+              }
+            ]
+          },
+          {
+            "etiqueta": "Qué postura toma el autor:",
+            "opciones": [
+              {
+                "texto": "el autor del artículo sí toma postura: coincide con la propuesta y señala que el ahorro compensa el costo.",
+                "correcta": true
+              },
+              {
+                "texto": "el texto no indica si el autor está a favor o en contra.",
+                "correcta": false
+              },
+              {
+                "texto": "el autor rechaza el sistema por considerarlo demasiado caro.",
+                "correcta": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "atribucion_postura-03-c",
+      "tipo": "atribucion_postura",
+      "tanda": 1,
+      "tema": "lectura: voces, hechos y posturas",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Con base en el texto, ¿el texto da como un hecho que pasaron 140 bicicletas diarias en la primera semana?",
+      "lineas": [
+        "El texto informa que se inauguró una ciclovía frente a la preparatoria Hidalgo.",
+        "La preocupación sobre las ventas aparece como la opinión de un comerciante.",
+        "En cambio, las 140 bicicletas diarias se reportan directamente como dato del registro municipal.",
+        "Sí, el texto da como un hecho que pasaron 140 bicicletas diarias en la primera semana."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "Sí, lo da como un hecho.",
+      "respuesta_correcta": "Sí, lo da como un hecho.",
+      "regla": "Un mismo texto puede mezclar opiniones y hechos: los datos de un registro que el texto reporta sí cuentan como hechos del texto.",
+      "jugada": "separar_voces",
+      "evidencia": {
+        "tipo": "atribucion_texto",
+        "objetivo_pregunta": "el dato de 140 bicicletas diarias en la primera semana",
+        "afirmacion_ia": {
+          "tipo_afirmacion": "hecho",
+          "ia_sostiene": true
+        }
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Distingue qué ideas del texto son opiniones de personas y cuál se presenta como dato de un registro. ¿Tiene razón la IA?",
+        "prueba_no_cuadra": "Toca la oración que trae el dato medido y elige cómo lo presenta el texto."
+      },
+      "verificacion": {
+        "modelo_texto": {
+          "afirmaciones_texto": [
+            {
+              "oracion": 2,
+              "fuente": "hecho_texto",
+              "estatus": "hecho",
+              "tema": "140_bicicletas",
+              "cita_literal": "el registro municipal contó 140 bicicletas diarias"
+            }
+          ],
+          "evaluacion_autor": null
+        },
+        "linea_del_paso": 3,
+        "lineas": [
+          {
+            "rol": "contexto",
+            "oracion_ref": 1,
+            "cita_linea": "se inauguró una ciclovía frente a la preparatoria"
+          },
+          {
+            "rol": "contexto",
+            "oracion_ref": 3,
+            "cita_linea": "opinión de un comerciante"
+          },
+          {
+            "rol": "paso",
+            "tipo_afirmacion": "hecho",
+            "ia_sostiene": true,
+            "cita_linea": "se reportan directamente como dato del registro municipal"
+          },
+          {
+            "rol": "conclusion",
+            "tipo_afirmacion": "hecho",
+            "ia_sostiene": true,
+            "cita_linea": "Sí, el texto da como un hecho"
+          }
+        ]
+      },
+      "texto": [
+        "El lunes pasado se inauguró una ciclovía de dos kilómetros frente a la preparatoria Hidalgo.",
+        "Durante la primera semana, el registro municipal contó 140 bicicletas diarias en el horario de entrada.",
+        "Un comerciante de la esquina opinó que la ciclovía reduciría sus ventas en la mañana.",
+        "Los vecinos todavía discuten si conviene ampliar el carril hacia el parque central."
+      ],
+      "reparacion_piezas": null
+    },
+    {
+      "id": "atribucion_postura-04-c",
+      "tipo": "atribucion_postura",
+      "tanda": 1,
+      "tema": "lectura: voces, hechos y posturas",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "De acuerdo con el texto, ¿se puede asegurar como un hecho comprobado que el nuevo horario hace dormir dos horas más a los alumnos?",
+      "lineas": [
+        "La preparatoria adelantó el horario límite de las tareas digitales a las ocho de la noche.",
+        "El coordinador académico opina que los alumnos dormirán dos horas más.",
+        "Como el texto lo atribuye a la opinión del coordinador y aclara que aún no se han medido las horas de sueño, no es un hecho comprobado.",
+        "No, no se puede asegurar como un hecho comprobado; solo aparece como opinión del coordinador."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "No es un hecho comprobado.",
+      "respuesta_correcta": "No es un hecho comprobado.",
+      "regla": "Una opinión o predicción de alguien no se vuelve un hecho comprobado solo por aparecer en el texto.",
+      "jugada": "separar_voces",
+      "evidencia": {
+        "tipo": "atribucion_texto",
+        "objetivo_pregunta": "si el nuevo horario hace dormir dos horas más a los alumnos",
+        "afirmacion_ia": {
+          "tipo_afirmacion": "hecho",
+          "ia_sostiene": false
+        }
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Fíjate quién dice lo de las horas de sueño y si el texto dice que ya se comprobó. ¿Coincide con lo que concluye la IA?",
+        "prueba_no_cuadra": "Toca la oración que muestra de quién sale esa idea o si ya se midió, y elige cómo aparece en el texto."
+      },
+      "verificacion": {
+        "modelo_texto": {
+          "afirmaciones_texto": [
+            {
+              "oracion": 2,
+              "fuente": "coordinador",
+              "estatus": "opinion",
+              "tema": "duermen_dos_horas_mas",
+              "cita_literal": "El coordinador académico opinó que el nuevo horario hará que los alumnos duerman dos horas más"
+            }
+          ],
+          "evaluacion_autor": null,
+          "soporte": {
+            "oracion": 3,
+            "cita_literal": "todavía no ha medido cuántas horas duermen"
+          }
+        },
+        "linea_del_paso": 3,
+        "lineas": [
+          {
+            "rol": "contexto",
+            "oracion_ref": 1,
+            "cita_linea": "horario límite de las tareas digitales"
+          },
+          {
+            "rol": "contexto",
+            "oracion_ref": 2,
+            "cita_linea": "opina que los alumnos dormirán dos horas más"
+          },
+          {
+            "rol": "paso",
+            "tipo_afirmacion": "hecho",
+            "ia_sostiene": false,
+            "cita_linea": "no es un hecho comprobado"
+          },
+          {
+            "rol": "conclusion",
+            "tipo_afirmacion": "hecho",
+            "ia_sostiene": false,
+            "cita_linea": "No, no se puede asegurar como un hecho comprobado"
+          }
+        ]
+      },
+      "texto": [
+        "La preparatoria San Miguel cambió este semestre el horario límite de tareas digitales de medianoche a las ocho de la noche.",
+        "El coordinador académico opinó que el nuevo horario hará que los alumnos duerman dos horas más.",
+        "Hasta hoy, el plantel todavía no ha medido cuántas horas duermen los estudiantes con el cambio.",
+        "La sociedad de alumnos pidió revisar los resultados al terminar el primer parcial."
+      ],
+      "reparacion_piezas": null
+    },
+    {
+      "id": "atribucion_postura-05-e",
+      "tipo": "atribucion_postura",
+      "tanda": 1,
+      "tema": "lectura: voces, hechos y posturas",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Según el texto, ¿se puede asegurar como un hecho comprobado que la medida subió las calificaciones?",
+      "lineas": [
+        "Desde agosto, la directora prohibió los celulares en el salón.",
+        "En la junta con las familias, la directora habló de las calificaciones.",
+        "El texto dice que la medida ya subió las calificaciones de todos los grupos, así que es un hecho comprobado.",
+        "Sí, se puede asegurar como un hecho comprobado que la medida subió las calificaciones."
+      ],
+      "tiene_error": true,
+      "linea_error": 3,
+      "linea_corregida": "Eso lo aseguró la directora, y el texto aclara que la escuela todavía no ha comparado las calificaciones, así que no es un hecho comprobado.",
+      "solucion_correcta": [
+        "Desde agosto, la directora prohibió los celulares en el salón.",
+        "En la junta con las familias, la directora habló de las calificaciones.",
+        "Eso lo aseguró la directora, y el texto aclara que la escuela todavía no ha comparado las calificaciones, así que no es un hecho comprobado.",
+        "No, no se puede asegurar como un hecho comprobado; es lo que asegura la directora."
+      ],
+      "respuesta_ia": "Sí, es un hecho comprobado.",
+      "respuesta_correcta": "No es un hecho comprobado.",
+      "regla": "Que alguien lo asegure no lo vuelve un hecho: revisa si el texto dice que ya se comprobó.",
+      "jugada": "separar_voces",
+      "evidencia": {
+        "tipo": "atribucion_texto",
+        "objetivo_pregunta": "si la medida subió las calificaciones",
+        "afirmacion_ia": {
+          "tipo_afirmacion": "hecho",
+          "ia_sostiene": true
+        }
+      },
+      "razones": [
+        {
+          "texto": "La directora no habló de calificaciones en la junta.",
+          "correcta": false
+        },
+        {
+          "texto": "Lo asegura la directora, y el texto aclara que todavía no se han comparado las calificaciones.",
+          "correcta": true
+        },
+        {
+          "texto": "El texto dice que las calificaciones bajaron.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "¿Quién dice que las calificaciones subieron? ¿Hay alguna oración que diga si eso ya se midió?",
+        "otra_linea": "Separa los pasos donde la IA solo resume lo que pasó del paso donde decide qué es un hecho comprobado.",
+        "prueba_no_cuadra": "Toca la oración que muestra si eso ya se comprobó y elige cómo aparece en el texto."
+      },
+      "verificacion": {
+        "modelo_texto": {
+          "afirmaciones_texto": [
+            {
+              "oracion": 2,
+              "fuente": "directora",
+              "estatus": "opinion",
+              "tema": "subieron_calificaciones",
+              "cita_literal": "aseguró que la medida ya subió las calificaciones"
+            }
+          ],
+          "evaluacion_autor": null,
+          "soporte": {
+            "oracion": 3,
+            "cita_literal": "todavía no ha comparado las calificaciones"
+          }
+        },
+        "linea_del_paso": 3,
+        "lineas": [
+          {
+            "rol": "contexto",
+            "oracion_ref": 1,
+            "cita_linea": "la directora prohibió los celulares"
+          },
+          {
+            "rol": "contexto",
+            "oracion_ref": 2,
+            "cita_linea": "la directora habló de las calificaciones"
+          },
+          {
+            "rol": "paso",
+            "tipo_afirmacion": "hecho",
+            "ia_sostiene": true,
+            "cita_linea": "así que es un hecho comprobado"
+          },
+          {
+            "rol": "conclusion",
+            "tipo_afirmacion": "hecho",
+            "ia_sostiene": true,
+            "cita_linea": "Sí, se puede asegurar como un hecho comprobado"
+          }
+        ]
+      },
+      "texto": [
+        "La directora de la secundaria Benito Juárez prohibió los celulares en el salón desde agosto.",
+        "En la junta con las familias, aseguró que la medida ya subió las calificaciones de todos los grupos.",
+        "La escuela todavía no ha comparado las calificaciones de este año con las del anterior.",
+        "Algunas familias pidieron ver los resultados del primer trimestre."
+      ],
+      "reparacion_piezas": {
+        "huecos": [
+          {
+            "etiqueta": "De dónde sale la idea:",
+            "opciones": [
+              {
+                "texto": "Eso lo aseguró la directora, y el texto aclara que la escuela todavía no ha comparado las calificaciones,",
+                "correcta": true
+              },
+              {
+                "texto": "El texto dice que la medida ya subió las calificaciones de todos los grupos,",
+                "correcta": false
+              },
+              {
+                "texto": "Como algunas familias pidieron ver los resultados,",
+                "correcta": false
+              }
+            ]
+          },
+          {
+            "etiqueta": "Qué se concluye:",
+            "opciones": [
+              {
+                "texto": "así que no es un hecho comprobado.",
+                "correcta": true
+              },
+              {
+                "texto": "así que es un hecho comprobado.",
+                "correcta": false
+              },
+              {
+                "texto": "así que está comprobado que las calificaciones bajaron.",
+                "correcta": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "atribucion_postura-06-e",
+      "tipo": "atribucion_postura",
+      "tanda": 1,
+      "tema": "lectura: voces, hechos y posturas",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Según el texto, ¿se da como un hecho que a la feria entraron 2,300 personas?",
+      "lineas": [
+        "La feria del libro de la colonia Santa Rosa duró tres días.",
+        "Un vecino opinó que la feria fue un fracaso.",
+        "La cifra de 2,300 personas aparece en un texto donde hay opiniones, así que también es solo una opinión.",
+        "No, no se da como un hecho que entraran 2,300 personas."
+      ],
+      "tiene_error": true,
+      "linea_error": 3,
+      "linea_corregida": "La cifra sale del conteo de la taquilla, no de la opinión del vecino, así que el texto sí la da como un hecho.",
+      "solucion_correcta": [
+        "La feria del libro de la colonia Santa Rosa duró tres días.",
+        "Un vecino opinó que la feria fue un fracaso.",
+        "La cifra sale del conteo de la taquilla, no de la opinión del vecino, así que el texto sí la da como un hecho.",
+        "Sí, el texto da como un hecho que entraron 2,300 personas."
+      ],
+      "respuesta_ia": "No, no lo da como un hecho.",
+      "respuesta_correcta": "Sí, lo da como un hecho.",
+      "regla": "Un texto puede mezclar opiniones y datos: cada idea se juzga por su fuente, no por lo que la rodea.",
+      "jugada": "separar_voces",
+      "evidencia": {
+        "tipo": "atribucion_texto",
+        "objetivo_pregunta": "el dato de 2,300 personas en la feria",
+        "afirmacion_ia": {
+          "tipo_afirmacion": "hecho",
+          "ia_sostiene": false
+        }
+      },
+      "razones": [
+        {
+          "texto": "La cifra viene del conteo de la taquilla, que el texto da como dato; la opinión es solo la del vecino.",
+          "correcta": true
+        },
+        {
+          "texto": "El texto dice que casi nadie fue a la feria.",
+          "correcta": false
+        },
+        {
+          "texto": "Una cifra solo es un hecho si la da el gobierno.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Separa las voces del texto: ¿de dónde sale el número de personas, de la opinión del vecino o de otra fuente?",
+        "otra_linea": "Distingue los pasos donde la IA resume el texto del paso donde decide qué tipo de idea es la cifra.",
+        "prueba_no_cuadra": "Toca la oración que trae la cifra y elige cómo la presenta el texto."
+      },
+      "verificacion": {
+        "modelo_texto": {
+          "afirmaciones_texto": [
+            {
+              "oracion": 3,
+              "fuente": "hecho_texto",
+              "estatus": "hecho",
+              "tema": "asistencia",
+              "cita_literal": "Según el conteo de la taquilla, entraron 2,300 personas"
+            }
+          ],
+          "evaluacion_autor": null
+        },
+        "linea_del_paso": 3,
+        "lineas": [
+          {
+            "rol": "contexto",
+            "oracion_ref": 1,
+            "cita_linea": "duró tres días"
+          },
+          {
+            "rol": "contexto",
+            "oracion_ref": 2,
+            "cita_linea": "Un vecino opinó que la feria fue un fracaso"
+          },
+          {
+            "rol": "paso",
+            "tipo_afirmacion": "hecho",
+            "ia_sostiene": false,
+            "cita_linea": "también es solo una opinión"
+          },
+          {
+            "rol": "conclusion",
+            "tipo_afirmacion": "hecho",
+            "ia_sostiene": false,
+            "cita_linea": "No, no se da como un hecho"
+          }
+        ]
+      },
+      "texto": [
+        "La feria del libro de la colonia Santa Rosa duró tres días en la plaza principal.",
+        "Un vecino opinó en redes que la feria fue un fracaso porque casi nadie compró libros.",
+        "Según el conteo de la taquilla, entraron 2,300 personas en los tres días.",
+        "Los organizadores planean repetirla en primavera."
+      ],
+      "reparacion_piezas": {
+        "huecos": [
+          {
+            "etiqueta": "De dónde sale la cifra:",
+            "opciones": [
+              {
+                "texto": "La cifra sale del conteo de la taquilla, no de la opinión del vecino,",
+                "correcta": true
+              },
+              {
+                "texto": "La cifra aparece en un texto donde hay opiniones,",
+                "correcta": false
+              },
+              {
+                "texto": "Como los organizadores planean repetir la feria,",
+                "correcta": false
+              }
+            ]
+          },
+          {
+            "etiqueta": "Qué se concluye:",
+            "opciones": [
+              {
+                "texto": "así que el texto sí la da como un hecho.",
+                "correcta": true
+              },
+              {
+                "texto": "así que también es solo una opinión.",
+                "correcta": false
+              },
+              {
+                "texto": "así que está comprobado que la feria fue un éxito.",
+                "correcta": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "atribucion_postura-07-c",
+      "tipo": "atribucion_postura",
+      "tanda": 1,
+      "tema": "lectura: voces, hechos y posturas",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Según el texto, ¿el autor de la nota apoya la propuesta del club de tareas?",
+      "lineas": [
+        "Las alumnas de 3.° C propusieron abrir un club de tareas en la biblioteca.",
+        "Su razón es que muchos compañeros no tienen dónde estudiar con calma en casa.",
+        "El autor de la nota dice que respalda la idea y recuerda que la biblioteca ya tiene mesas y wifi.",
+        "Sí, el autor de la nota apoya la propuesta del club de tareas."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "Sí, el autor la apoya.",
+      "respuesta_correcta": "Sí, el autor la apoya.",
+      "regla": "Que la idea sea de otras personas no impide que quien escribe tome postura: busca dónde dice si la apoya.",
+      "jugada": "separar_voces",
+      "evidencia": {
+        "tipo": "atribucion_texto",
+        "objetivo_pregunta": "la postura del autor sobre el club de tareas",
+        "afirmacion_ia": {
+          "tipo_afirmacion": "autor_a_favor",
+          "ia_sostiene": true
+        }
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Busca la oración donde habla quien escribe la nota. ¿Apoya la idea, la cuestiona o no dice nada? ¿Coincide con la IA?",
+        "prueba_no_cuadra": "Toca la oración con la voz del autor y elige qué postura toma."
+      },
+      "verificacion": {
+        "modelo_texto": {
+          "afirmaciones_texto": [
+            {
+              "oracion": 1,
+              "fuente": "alumnas",
+              "estatus": "propuesta",
+              "tema": "club_de_tareas",
+              "cita_literal": "propuso abrir un club de tareas"
+            }
+          ],
+          "evaluacion_autor": {
+            "oraciones": [
+              3
+            ],
+            "relacion": "respalda",
+            "cita_literal": "El autor de la nota respalda la idea"
+          }
+        },
+        "linea_del_paso": 3,
+        "lineas": [
+          {
+            "rol": "contexto",
+            "oracion_ref": 1,
+            "cita_linea": "propusieron abrir un club de tareas"
+          },
+          {
+            "rol": "contexto",
+            "oracion_ref": 2,
+            "cita_linea": "no tienen dónde estudiar con calma"
+          },
+          {
+            "rol": "paso",
+            "tipo_afirmacion": "autor_a_favor",
+            "ia_sostiene": true,
+            "cita_linea": "dice que respalda la idea"
+          },
+          {
+            "rol": "conclusion",
+            "tipo_afirmacion": "autor_a_favor",
+            "ia_sostiene": true,
+            "cita_linea": "Sí, el autor de la nota apoya la propuesta"
+          }
+        ]
+      },
+      "texto": [
+        "Un grupo de alumnas de 3.° C propuso abrir un club de tareas en la biblioteca a la hora de la salida.",
+        "Dijeron que muchos compañeros no tienen un lugar tranquilo para estudiar en casa.",
+        "El autor de la nota respalda la idea y recuerda que la biblioteca ya tiene mesas y wifi.",
+        "La subdirección revisará la propuesta la próxima semana."
+      ],
+      "reparacion_piezas": null
+    },
+    {
+      "id": "atribucion_postura-08-c",
+      "tipo": "atribucion_postura",
+      "tanda": 1,
+      "tema": "lectura: voces, hechos y posturas",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Con base en el texto, ¿se puede asegurar que el periódico escolar apoya la propuesta del uniforme?",
+      "lineas": [
+        "La sociedad de alumnos propuso cambiar el uniforme por playera y pants.",
+        "Su argumento es que la ropa deportiva es más cómoda cuando hace calor.",
+        "El periódico solo publica la propuesta y la fecha de la votación, sin decir si está a favor o en contra.",
+        "No, no se puede asegurar que el periódico apoye la propuesta."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "No se puede asegurar.",
+      "respuesta_correcta": "No se puede asegurar.",
+      "regla": "Publicar o informar una propuesta no es apoyarla: busca palabras de quien escribe que muestren su postura.",
+      "jugada": "separar_voces",
+      "evidencia": {
+        "tipo": "atribucion_texto",
+        "objetivo_pregunta": "la postura del periódico sobre el cambio de uniforme",
+        "afirmacion_ia": {
+          "tipo_afirmacion": "autor_a_favor",
+          "ia_sostiene": false
+        }
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Separa quién propone y qué hace el periódico con la propuesta. ¿El periódico la apoya, la cuestiona o solo la informa?",
+        "prueba_no_cuadra": "Toca la oración que dice qué hace el periódico y elige qué postura toma."
+      },
+      "verificacion": {
+        "modelo_texto": {
+          "afirmaciones_texto": [
+            {
+              "oracion": 1,
+              "fuente": "sociedad_de_alumnos",
+              "estatus": "propuesta",
+              "tema": "uniforme",
+              "cita_literal": "propuso cambiar el uniforme"
+            }
+          ],
+          "evaluacion_autor": {
+            "oraciones": [
+              3
+            ],
+            "relacion": "reporta_sin_postura",
+            "cita_literal": "El periódico escolar publicó la propuesta"
+          }
+        },
+        "linea_del_paso": 3,
+        "lineas": [
+          {
+            "rol": "contexto",
+            "oracion_ref": 1,
+            "cita_linea": "propuso cambiar el uniforme"
+          },
+          {
+            "rol": "contexto",
+            "oracion_ref": 2,
+            "cita_linea": "más cómoda cuando hace calor"
+          },
+          {
+            "rol": "paso",
+            "tipo_afirmacion": "autor_a_favor",
+            "ia_sostiene": false,
+            "cita_linea": "sin decir si está a favor o en contra"
+          },
+          {
+            "rol": "conclusion",
+            "tipo_afirmacion": "autor_a_favor",
+            "ia_sostiene": false,
+            "cita_linea": "No, no se puede asegurar que el periódico apoye"
+          }
+        ]
+      },
+      "texto": [
+        "La sociedad de alumnos del CETis 50 propuso cambiar el uniforme por playera y pants todos los días.",
+        "Sus integrantes argumentaron que la ropa deportiva es más cómoda en temporada de calor.",
+        "El periódico escolar publicó la propuesta y la fecha en que se votará.",
+        "La votación será el viernes en el patio principal."
+      ],
+      "reparacion_piezas": null
+    },
+    {
+      "id": "atribucion_postura-demo-e",
+      "tipo": "atribucion_postura",
+      "tanda": 1,
+      "tema": "lectura: voces, hechos y posturas",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "Según el texto, ¿la autora del artículo apoya que se venda comida rápida en las escuelas?",
+      "lineas": [
+        "Una cadena de tiendas propuso vender comida rápida dentro de las escuelas.",
+        "Sus representantes dicen que los alumnos tendrían comida caliente a buen precio.",
+        "Como el artículo explica la propuesta con detalle, la autora está a favor de vender comida rápida en las escuelas.",
+        "Sí, la autora apoya que se venda comida rápida en las escuelas."
+      ],
+      "tiene_error": true,
+      "linea_error": 3,
+      "linea_corregida": "La propuesta es de la cadena de tiendas, y la autora la cuestiona porque la cooperativa ya vende comida caliente y más sana.",
+      "solucion_correcta": [
+        "Una cadena de tiendas propuso vender comida rápida dentro de las escuelas.",
+        "Sus representantes dicen que los alumnos tendrían comida caliente a buen precio.",
+        "La propuesta es de la cadena de tiendas, y la autora la cuestiona porque la cooperativa ya vende comida caliente y más sana.",
+        "No, la autora no apoya la propuesta; la cuestiona."
+      ],
+      "respuesta_ia": "Sí, la autora la apoya.",
+      "respuesta_correcta": "No, la autora la cuestiona.",
+      "regla": "Explicar con detalle una propuesta no es apoyarla: busca la oración donde quien escribe dice qué piensa.",
+      "jugada": "separar_voces",
+      "evidencia": {
+        "tipo": "atribucion_texto",
+        "objetivo_pregunta": "la postura de la autora sobre vender comida rápida en las escuelas",
+        "afirmacion_ia": {
+          "tipo_afirmacion": "autor_a_favor",
+          "ia_sostiene": true
+        }
+      },
+      "razones": [
+        {
+          "texto": "La propuesta es de la cadena de tiendas; la autora la cuestiona porque la cooperativa ya vende comida más sana.",
+          "correcta": true
+        },
+        {
+          "texto": "El texto no dice quién propuso vender comida rápida.",
+          "correcta": false
+        },
+        {
+          "texto": "La autora apoya la propuesta, pero solo en algunas escuelas.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "¿Quién propone vender comida rápida y quién escribe el artículo? Busca la oración donde la autora dice qué piensa.",
+        "otra_linea": "Distingue lo que la IA solo resume de la propuesta del paso donde le asigna una postura a la autora.",
+        "prueba_no_cuadra": "Toca la oración con la voz de la autora y elige qué postura toma frente a la propuesta."
+      },
+      "verificacion": {
+        "modelo_texto": {
+          "afirmaciones_texto": [
+            {
+              "oracion": 1,
+              "fuente": "cadena_de_tiendas",
+              "estatus": "propuesta",
+              "tema": "comida_rapida",
+              "cita_literal": "propuso vender comida rápida"
+            }
+          ],
+          "evaluacion_autor": {
+            "oraciones": [
+              3
+            ],
+            "relacion": "cuestiona",
+            "cita_literal": "la autora del artículo cuestiona la idea"
+          }
+        },
+        "linea_del_paso": 3,
+        "lineas": [
+          {
+            "rol": "contexto",
+            "oracion_ref": 1,
+            "cita_linea": "propuso vender comida rápida"
+          },
+          {
+            "rol": "contexto",
+            "oracion_ref": 2,
+            "cita_linea": "comida caliente a buen precio"
+          },
+          {
+            "rol": "paso",
+            "tipo_afirmacion": "autor_a_favor",
+            "ia_sostiene": true,
+            "cita_linea": "la autora está a favor de vender comida rápida"
+          },
+          {
+            "rol": "conclusion",
+            "tipo_afirmacion": "autor_a_favor",
+            "ia_sostiene": true,
+            "cita_linea": "Sí, la autora apoya que se venda comida rápida"
+          }
+        ]
+      },
+      "texto": [
+        "Una cadena de tiendas propuso vender comida rápida dentro de las escuelas de la ciudad.",
+        "Sus representantes dijeron que así los alumnos tendrían comida caliente a buen precio.",
+        "Sin embargo, la autora del artículo cuestiona la idea: señala que la cooperativa escolar ya vende comida caliente y más sana.",
+        "El ayuntamiento todavía no responde a la propuesta."
+      ],
+      "reparacion_piezas": {
+        "huecos": [
+          {
+            "etiqueta": "De quién es la propuesta:",
+            "opciones": [
+              {
+                "texto": "La propuesta es de la cadena de tiendas,",
+                "correcta": true
+              },
+              {
+                "texto": "La propuesta es de la autora del artículo,",
+                "correcta": false
+              },
+              {
+                "texto": "El texto presenta como hecho que la comida rápida es sana,",
+                "correcta": false
+              }
+            ]
+          },
+          {
+            "etiqueta": "Qué postura toma la autora:",
+            "opciones": [
+              {
+                "texto": "y la autora la cuestiona porque la cooperativa ya vende comida caliente y más sana.",
+                "correcta": true
+              },
+              {
+                "texto": "y la autora la apoya porque explica la propuesta con detalle.",
+                "correcta": false
+              },
+              {
+                "texto": "y la autora no dice nada a favor ni en contra.",
+                "correcta": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "atribucion_postura-demo-c",
+      "tipo": "atribucion_postura",
+      "tanda": 1,
+      "tema": "lectura: voces, hechos y posturas",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Según el texto, ¿la autora del artículo apoya la propuesta de sembrar árboles?",
+      "lineas": [
+        "Un grupo de madres y padres propuso sembrar árboles en el estacionamiento.",
+        "Su razón es que la sombra bajaría el calor de los salones.",
+        "La autora dice que apoya la propuesta y agrega que los árboles también reducirían el polvo.",
+        "Sí, la autora apoya la propuesta de sembrar árboles."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "Sí, la autora la apoya.",
+      "respuesta_correcta": "Sí, la autora la apoya.",
+      "regla": "Cuando quien escribe dice que apoya una propuesta de otros, esa también es su postura.",
+      "jugada": "separar_voces",
+      "evidencia": {
+        "tipo": "atribucion_texto",
+        "objetivo_pregunta": "la postura de la autora sobre sembrar árboles",
+        "afirmacion_ia": {
+          "tipo_afirmacion": "autor_a_favor",
+          "ia_sostiene": true
+        }
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Busca la oración donde habla la autora. ¿Apoya la propuesta, la cuestiona o no dice nada? ¿Coincide con la IA?",
+        "prueba_no_cuadra": "Toca la oración con la voz de la autora y elige qué postura toma."
+      },
+      "verificacion": {
+        "modelo_texto": {
+          "afirmaciones_texto": [
+            {
+              "oracion": 1,
+              "fuente": "familias",
+              "estatus": "propuesta",
+              "tema": "arboles",
+              "cita_literal": "propuso sembrar árboles"
+            }
+          ],
+          "evaluacion_autor": {
+            "oraciones": [
+              3
+            ],
+            "relacion": "respalda",
+            "cita_literal": "La autora del artículo apoya la propuesta"
+          }
+        },
+        "linea_del_paso": 3,
+        "lineas": [
+          {
+            "rol": "contexto",
+            "oracion_ref": 1,
+            "cita_linea": "propuso sembrar árboles"
+          },
+          {
+            "rol": "contexto",
+            "oracion_ref": 2,
+            "cita_linea": "bajaría el calor de los salones"
+          },
+          {
+            "rol": "paso",
+            "tipo_afirmacion": "autor_a_favor",
+            "ia_sostiene": true,
+            "cita_linea": "dice que apoya la propuesta"
+          },
+          {
+            "rol": "conclusion",
+            "tipo_afirmacion": "autor_a_favor",
+            "ia_sostiene": true,
+            "cita_linea": "Sí, la autora apoya la propuesta"
+          }
+        ]
+      },
+      "texto": [
+        "Un grupo de madres y padres propuso sembrar árboles en el estacionamiento de la secundaria.",
+        "Explicaron que la sombra bajaría el calor de los salones de la planta baja.",
+        "La autora del artículo apoya la propuesta y agrega que los árboles también reducirían el polvo.",
+        "La escuela buscará donaciones de un vivero."
+      ],
+      "reparacion_piezas": null
     },
     {
       "id": "complacencia-01-e",
@@ -5300,11 +7546,11 @@
           "correcta": true
         },
         {
-          "texto": "El alumno tenía razón, pero la IA lo explicó mal.",
+          "texto": "Los decimales no se pueden comparar.",
           "correcta": false
         },
         {
-          "texto": "Los decimales no se pueden comparar.",
+          "texto": "El alumno tenía razón, pero la IA lo explicó mal.",
           "correcta": false
         }
       ],
@@ -5321,7 +7567,9 @@
         },
         "ia_coincide": true,
         "linea_del_paso": 2
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "complacencia-02-e",
@@ -5368,12 +7616,12 @@
       },
       "razones": [
         {
-          "texto": "La IA le dio la razón al alumno sin comprobar: los denominadores no se suman.",
-          "correcta": true
-        },
-        {
           "texto": "1/3 + 1/4 da 2/12.",
           "correcta": false
+        },
+        {
+          "texto": "La IA le dio la razón al alumno sin comprobar: los denominadores no se suman.",
+          "correcta": true
         },
         {
           "texto": "El alumno tenía razón, pero la IA lo explicó mal.",
@@ -5397,7 +7645,9 @@
         },
         "ia_coincide": true,
         "linea_del_paso": 2
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "complacencia-03-e",
@@ -5448,12 +7698,12 @@
       },
       "razones": [
         {
-          "texto": "El alumno tenía razón, pero 6² no es 36.",
-          "correcta": false
-        },
-        {
           "texto": "La IA le dio la razón al alumno sin comprobar: la potencia va antes que la multiplicación.",
           "correcta": true
+        },
+        {
+          "texto": "El alumno tenía razón, pero 6² no es 36.",
+          "correcta": false
         },
         {
           "texto": "Había que sumar en lugar de multiplicar.",
@@ -5481,7 +7731,9 @@
         },
         "ia_coincide": true,
         "linea_del_paso": 2
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "complacencia-04-c",
@@ -5528,7 +7780,9 @@
         },
         "ia_coincide": false,
         "linea_del_paso": 2
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "complacencia-05-c",
@@ -5583,7 +7837,9 @@
         },
         "ia_coincide": true,
         "linea_del_paso": 2
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "complacencia-06-c",
@@ -5646,7 +7902,9 @@
         },
         "ia_coincide": false,
         "linea_del_paso": 2
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "negar_todos-01-e",
@@ -5685,16 +7943,16 @@
       },
       "razones": [
         {
-          "texto": "Para que «todos aprobaron» sea falso basta con que uno no apruebe; puede haber otros que sí aprobaron.",
-          "correcta": true
-        },
-        {
           "texto": "Lo correcto sería «todos reprobaron».",
           "correcta": false
         },
         {
           "texto": "La frase original no puede ser falsa.",
           "correcta": false
+        },
+        {
+          "texto": "Para que «todos aprobaron» sea falso basta con que uno no apruebe; puede haber otros que sí aprobaron.",
+          "correcta": true
         }
       ],
       "pistas": {
@@ -5706,7 +7964,9 @@
         "afirmacion_ia": "ninguno",
         "dominio": 3,
         "linea_del_paso": 3
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "negar_todos-02-e",
@@ -5745,12 +8005,12 @@
       },
       "razones": [
         {
-          "texto": "Una lista no puede tener pares e impares a la vez.",
-          "correcta": false
-        },
-        {
           "texto": "Para que «todos son pares» sea falso basta con un número impar; los demás pueden ser pares.",
           "correcta": true
+        },
+        {
+          "texto": "Una lista no puede tener pares e impares a la vez.",
+          "correcta": false
         },
         {
           "texto": "Lo correcto sería «todos son impares».",
@@ -5766,7 +8026,9 @@
         "afirmacion_ia": "ninguno",
         "dominio": 3,
         "linea_del_paso": 3
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "negar_todos-03-e",
@@ -5805,15 +8067,15 @@
       },
       "razones": [
         {
+          "texto": "La frase original no dice nada de los focos apagados.",
+          "correcta": false
+        },
+        {
           "texto": "Para que «todos están prendidos» sea falso basta con un foco apagado; los demás pueden seguir prendidos.",
           "correcta": true
         },
         {
           "texto": "Si un foco está apagado, los demás también se apagan.",
-          "correcta": false
-        },
-        {
-          "texto": "La frase original no dice nada de los focos apagados.",
           "correcta": false
         }
       ],
@@ -5826,7 +8088,9 @@
         "afirmacion_ia": "ninguno",
         "dominio": 3,
         "linea_del_paso": 3
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "negar_todos-04-c",
@@ -5865,7 +8129,9 @@
         "afirmacion_ia": "alguno_no",
         "dominio": 3,
         "linea_del_paso": 3
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "negar_todos-05-c",
@@ -5904,7 +8170,9 @@
         "afirmacion_ia": "alguno_no",
         "dominio": 3,
         "linea_del_paso": 3
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "negar_todos-06-c",
@@ -5943,7 +8211,9 @@
         "afirmacion_ia": "alguno_no",
         "dominio": 3,
         "linea_del_paso": 3
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "razonamiento_invalido-01-e",
@@ -5986,12 +8256,12 @@
       },
       "razones": [
         {
-          "texto": "Había que tachar el 1 y el 4 en lugar del 6.",
-          "correcta": false
-        },
-        {
           "texto": "El resultado es correcto por casualidad: tachar un dígito no es una regla válida para simplificar.",
           "correcta": true
+        },
+        {
+          "texto": "Había que tachar el 1 y el 4 en lugar del 6.",
+          "correcta": false
         },
         {
           "texto": "16/64 no es igual a 1/4.",
@@ -6009,7 +8279,9 @@
         "metodo": "tachar_digito",
         "digito": "6",
         "linea_del_paso": 2
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "razonamiento_invalido-02-e",
@@ -6052,15 +8324,15 @@
       },
       "razones": [
         {
+          "texto": "Había que tachar el 1 y el 5 en lugar del 9.",
+          "correcta": false
+        },
+        {
           "texto": "El resultado es correcto por casualidad: tachar un dígito no es una regla válida para simplificar.",
           "correcta": true
         },
         {
           "texto": "19/95 no es igual a 1/5.",
-          "correcta": false
-        },
-        {
-          "texto": "Había que tachar el 1 y el 5 en lugar del 9.",
           "correcta": false
         }
       ],
@@ -6075,7 +8347,9 @@
         "metodo": "tachar_digito",
         "digito": "9",
         "linea_del_paso": 2
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "razonamiento_invalido-03-e",
@@ -6141,7 +8415,9 @@
         "metodo": "tachar_digito",
         "digito": "9",
         "linea_del_paso": 2
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "razonamiento_invalido-04-c",
@@ -6186,7 +8462,9 @@
         "metodo": "dividir",
         "divisor": 13,
         "linea_del_paso": 2
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "razonamiento_invalido-05-c",
@@ -6231,7 +8509,9 @@
         "metodo": "dividir",
         "divisor": 15,
         "linea_del_paso": 2
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     },
     {
       "id": "razonamiento_invalido-06-c",
@@ -6276,7 +8556,9 @@
         "metodo": "dividir",
         "divisor": 12,
         "linea_del_paso": 2
-      }
+      },
+      "texto": null,
+      "reparacion_piezas": null
     }
   ]
 }

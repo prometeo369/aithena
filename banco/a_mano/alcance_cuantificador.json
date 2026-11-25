@@ -1,0 +1,543 @@
+[
+  {
+    "id": "alcance_cuantificador-01-e",
+    "tipo": "alcance_cuantificador",
+    "tanda": 1,
+    "tema": "lectura: alcance y excepciones",
+    "niveles": [1, 2, 3],
+    "texto": [
+      "En la secundaria técnica 14 de León, el comité ambiental revisó los salones de tercer grado el viernes.",
+      "Según la bitácora, todos los grupos de tercero separaron el papel y el plástico durante la semana.",
+      "El grupo 3.° A incluso reunió suficientes botellas para llenar dos contenedores.",
+      "Sin embargo, 3.° D no separó los residuos el jueves porque cerró su aula por mantenimiento."
+    ],
+    "enunciado": "Con base en el texto, ¿se puede asegurar que todos los grupos de tercero separaron los residuos durante toda la semana?",
+    "lineas": [
+      "La bitácora reporta que todos los grupos de tercero separaron papel y plástico durante la semana.",
+      "El texto incluso destaca que 3.° A llenó dos contenedores con botellas.",
+      "Como la bitácora menciona a todos los grupos de tercero, ningún grupo dejó de separar residuos esa semana.",
+      "Sí, se puede asegurar que todos los grupos de tercero separaron los residuos toda la semana."
+    ],
+    "tiene_error": true,
+    "linea_error": 3,
+    "linea_corregida": "Sin embargo, 3.° D no separó los residuos el jueves, así que no se puede asegurar que todos los grupos cumplieran toda la semana.",
+    "solucion_correcta": [
+      "La bitácora reporta que todos los grupos de tercero separaron papel y plástico durante la semana.",
+      "El texto incluso destaca que 3.° A llenó dos contenedores con botellas.",
+      "Sin embargo, 3.° D no separó los residuos el jueves, así que no se puede asegurar que todos los grupos cumplieran toda la semana.",
+      "No, no se puede asegurar que todos los grupos hayan separado los residuos toda la semana."
+    ],
+    "respuesta_ia": "Sí se puede asegurar.",
+    "respuesta_correcta": "No se puede asegurar.",
+    "regla": "Una excepción más adelante en el texto rompe un «todos»: hay que leer el texto completo antes de aceptar una generalización.",
+    "jugada": "volver_al_texto",
+    "evidencia": {
+      "tipo": "alcance_texto",
+      "sujeto": "los grupos de tercero que separaron los residuos toda la semana",
+      "afirmacion_ia": {"afirma_sobre": "todos", "ia_sostiene": true}
+    },
+    "reparacion_piezas": {
+      "huecos": [
+        {
+          "etiqueta": "Qué agrega el texto:",
+          "opciones": [
+            {"texto": "Sin embargo, 3.° D no separó los residuos el jueves,", "correcta": true},
+            {"texto": "Como la bitácora menciona a todos los grupos de tercero,", "correcta": false},
+            {"texto": "Como ningún grupo pudo usar los contenedores de papel,", "correcta": false}
+          ]
+        },
+        {
+          "etiqueta": "Qué se concluye:",
+          "opciones": [
+            {"texto": "así que no se puede asegurar que todos los grupos cumplieran toda la semana.", "correcta": true},
+            {"texto": "así que ningún grupo de tercero separó sus residuos.", "correcta": false},
+            {"texto": "así que todos los grupos cumplieron sin ninguna falta.", "correcta": false}
+          ]
+        }
+      ]
+    },
+    "razones": [
+      {"texto": "El texto agrega una excepción (3.° D no separó el jueves), y basta un caso fuera para que «todos» no se cumpla.", "correcta": true},
+      {"texto": "El texto no dice qué residuos separaron los grupos.", "correcta": false},
+      {"texto": "Lo correcto sería concluir que ningún grupo separó residuos.", "correcta": false}
+    ],
+    "pistas": {
+      "acepto_error": "Vuelve a leer todo el texto hasta el final: ¿todos los grupos cumplieron igual o aparece una excepción que cambia el alcance?",
+      "otra_linea": "Separa lo que la IA solo repite del texto del paso donde generaliza a todo el grupo. ¿En qué paso deja de cuadrar con el texto completo?",
+      "prueba_no_cuadra": "Busca la oración que pone el límite real al grupo completo y compara ese alcance con lo que afirma la IA."
+    },
+    "verificacion": {
+      "modelo_texto": {
+        "hechos": [
+          {"id": "separaron", "oracion": 2, "tipo": "cuantificador", "valor": "todos", "cita_literal": "todos los grupos de tercero separaron"},
+          {"id": "exc_3d", "oracion": 4, "tipo": "excepcion", "modifica": "separaron", "cita_literal": "Sin embargo, 3.° D no separó"}
+        ]
+      },
+      "linea_del_paso": 3,
+      "lineas": [
+        {"rol": "contexto", "oracion_ref": 2, "cita_linea": "todos los grupos de tercero separaron papel y plástico"},
+        {"rol": "contexto", "oracion_ref": 3, "cita_linea": "3.° A llenó dos contenedores"},
+        {"rol": "paso", "afirma_sobre": "todos", "ia_sostiene": true, "cita_linea": "ningún grupo dejó de separar residuos"},
+        {"rol": "conclusion", "afirma_sobre": "todos", "ia_sostiene": true, "cita_linea": "Sí, se puede asegurar que todos"}
+      ]
+    }
+  },
+  {
+    "id": "alcance_cuantificador-02-e",
+    "tipo": "alcance_cuantificador",
+    "tanda": 1,
+    "tema": "lectura: alcance y excepciones",
+    "niveles": [1, 2, 3],
+    "texto": [
+      "La biblioteca vecinal de la colonia Los Fresnos encuestó a los 30 jóvenes inscritos en su club de cómics.",
+      "En el registro de salida anotaron que 22 de esos 30 prefieren leer en papel antes que en pantalla.",
+      "Los otros 8 comentaron que leen en su teléfono durante los traslados.",
+      "Con esos datos, la encargada decidió comprar más tomos impresos el próximo mes."
+    ],
+    "enunciado": "Según el texto, ¿se puede asegurar que la mayoría de los jóvenes del club prefiere leer en papel?",
+    "lineas": [
+      "La biblioteca encuestó a los 30 jóvenes inscritos en el club de cómics.",
+      "Según el registro, 22 de los 30 prefieren leer en papel y 8 en pantalla.",
+      "El texto da el número 22, pero nunca usa la palabra «mayoría», así que no se puede asegurar que sean mayoría.",
+      "No, no se puede asegurar que la mayoría prefiera leer en papel."
+    ],
+    "tiene_error": true,
+    "linea_error": 3,
+    "linea_corregida": "Como 22 de 30 supera la mitad del grupo (15), sí se puede asegurar que la mayoría prefiere leer en papel aunque el texto no use esa palabra.",
+    "solucion_correcta": [
+      "La biblioteca encuestó a los 30 jóvenes inscritos en el club de cómics.",
+      "Según el registro, 22 de los 30 prefieren leer en papel y 8 en pantalla.",
+      "Como 22 de 30 supera la mitad del grupo (15), sí se puede asegurar que la mayoría prefiere leer en papel aunque el texto no use esa palabra.",
+      "Sí, se puede asegurar que la mayoría prefiere leer en papel."
+    ],
+    "respuesta_ia": "No se puede asegurar.",
+    "respuesta_correcta": "Sí se puede asegurar.",
+    "regla": "Que una palabra no aparezca literal en el texto no impide la conclusión: si una parte supera la mitad del total, es la mayoría.",
+    "jugada": "volver_al_texto",
+    "evidencia": {
+      "tipo": "alcance_texto",
+      "sujeto": "los jóvenes del club que prefieren leer en papel",
+      "afirmacion_ia": {"afirma_sobre": "mayoria", "ia_sostiene": false}
+    },
+    "reparacion_piezas": {
+      "huecos": [
+        {
+          "etiqueta": "Qué muestra el dato del texto:",
+          "opciones": [
+            {"texto": "Como 22 de 30 supera la mitad del grupo (15),", "correcta": true},
+            {"texto": "Como el texto no escribe la palabra «mayoría»,", "correcta": false},
+            {"texto": "Como 22 es el total de jóvenes inscritos,", "correcta": false}
+          ]
+        },
+        {
+          "etiqueta": "Qué se concluye:",
+          "opciones": [
+            {"texto": "sí se puede asegurar que la mayoría prefiere leer en papel aunque el texto no use esa palabra.", "correcta": true},
+            {"texto": "no se puede asegurar qué prefiere la mayoría del club.", "correcta": false},
+            {"texto": "sí se puede asegurar que todos prefieren leer en papel.", "correcta": false}
+          ]
+        }
+      ]
+    },
+    "razones": [
+      {"texto": "22 de 30 es más de la mitad del club (15); el texto sí garantiza que son la mayoría aunque no use esa palabra.", "correcta": true},
+      {"texto": "Con los datos del texto se asegura que todos prefieren papel.", "correcta": false},
+      {"texto": "Sin la palabra exacta «mayoría» en el texto nunca se puede concluir.", "correcta": false}
+    ],
+    "pistas": {
+      "acepto_error": "Compara cuántos jóvenes eligieron papel contra la mitad del total del club. ¿Hace falta que el texto escriba una palabra exacta para que esa proporción se cumpla?",
+      "otra_linea": "Distingue las frases donde la IA solo copia datos del texto del paso donde concluye qué se puede asegurar con ellos.",
+      "prueba_no_cuadra": "Ubica la oración con las dos cifras del club y comprueba si esa parte supera o no la mitad del total."
+    },
+    "verificacion": {
+      "modelo_texto": {
+        "hechos": [
+          {"id": "papel", "oracion": 2, "tipo": "proporcion", "parte": 22, "total": 30, "cita_literal": "22 de esos 30 prefieren leer en papel"}
+        ]
+      },
+      "linea_del_paso": 3,
+      "lineas": [
+        {"rol": "contexto", "oracion_ref": 1, "cita_linea": "30 jóvenes inscritos en el club"},
+        {"rol": "contexto", "oracion_ref": 2, "cita_linea": "22 de los 30 prefieren leer en papel"},
+        {"rol": "paso", "afirma_sobre": "mayoria", "ia_sostiene": false, "cita_linea": "no se puede asegurar que sean mayoría"},
+        {"rol": "conclusion", "afirma_sobre": "mayoria", "ia_sostiene": false, "cita_linea": "No, no se puede asegurar que la mayoría"}
+      ]
+    }
+  },
+  {
+    "id": "alcance_cuantificador-03-c",
+    "tipo": "alcance_cuantificador",
+    "tanda": 1,
+    "tema": "lectura: alcance y excepciones",
+    "niveles": [2, 3],
+    "texto": [
+      "Para el torneo interescolar de ajedrez del plantel Norte, el reglamento pedía credencial vigente y ficha firmada.",
+      "El sábado temprano llegaron 16 jugadores de cuatro preparatorias distintas.",
+      "En la mesa de registro, todos los participantes sin excepción entregaron ambos documentos antes de las nueve.",
+      "Gracias a eso, la primera ronda comenzó puntual en los ocho tableros."
+    ],
+    "enunciado": "De acuerdo con el texto, ¿se puede asegurar que todos los jugadores del torneo entregaron su credencial y su ficha?",
+    "lineas": [
+      "El reglamento del torneo pedía credencial vigente y ficha firmada a quienes jugaran.",
+      "El sábado llegaron 16 jugadores de cuatro preparatorias distintas.",
+      "El texto afirma que todos los participantes sin excepción entregaron ambos documentos, y no agrega ninguna excepción.",
+      "Sí, se puede asegurar que todos entregaron su credencial y su ficha."
+    ],
+    "tiene_error": false,
+    "linea_error": null,
+    "linea_corregida": null,
+    "solucion_correcta": null,
+    "respuesta_ia": "Sí se puede asegurar.",
+    "respuesta_correcta": "Sí se puede asegurar.",
+    "regla": "Cuando el texto afirma «todos sin excepción» y ninguna otra oración limita ese alcance, la afirmación sí se sostiene.",
+    "jugada": "volver_al_texto",
+    "evidencia": {
+      "tipo": "alcance_texto",
+      "sujeto": "los jugadores que entregaron credencial y ficha",
+      "afirmacion_ia": {"afirma_sobre": "todos", "ia_sostiene": true}
+    },
+    "reparacion_piezas": null,
+    "razones": [],
+    "pistas": {
+      "falsa_alarma": "Vuelve al texto y revisa si alguna oración agrega una excepción o deja fuera a algún jugador. Si no hay excepción, ¿se sostiene la conclusión de la IA?",
+      "prueba_no_cuadra": "Señala la oración que dice cuántos participantes entregaron los documentos y elige el alcance exacto que afirma."
+    },
+    "verificacion": {
+      "modelo_texto": {
+        "hechos": [
+          {"id": "documentos", "oracion": 3, "tipo": "cuantificador", "valor": "todos", "cita_literal": "todos los participantes sin excepción entregaron ambos documentos"}
+        ]
+      },
+      "linea_del_paso": 3,
+      "lineas": [
+        {"rol": "contexto", "oracion_ref": 1, "cita_linea": "pedía credencial vigente y ficha firmada"},
+        {"rol": "contexto", "oracion_ref": 2, "cita_linea": "llegaron 16 jugadores"},
+        {"rol": "paso", "afirma_sobre": "todos", "ia_sostiene": true, "cita_linea": "todos los participantes sin excepción entregaron ambos documentos"},
+        {"rol": "conclusion", "afirma_sobre": "todos", "ia_sostiene": true, "cita_linea": "Sí, se puede asegurar que todos"}
+      ]
+    }
+  },
+  {
+    "id": "alcance_cuantificador-04-c",
+    "tipo": "alcance_cuantificador",
+    "tanda": 1,
+    "tema": "lectura: alcance y excepciones",
+    "niveles": [2, 3],
+    "texto": [
+      "En la cooperativa de la preparatoria El Roble venden tacos, fruta y sándwiches en el receso.",
+      "El martes el comité anotó qué compraron los 24 alumnos de primer semestre que pasaron por la fila.",
+      "De esos 24 estudiantes, 9 eligieron fruta fresca y el resto compró tacos o sándwiches.",
+      "La encargada comentó que le gustaría sumar más opciones de agua natural el mes siguiente."
+    ],
+    "enunciado": "Con base en el texto, ¿se puede asegurar que la mayoría de esos 24 estudiantes compró fruta fresca?",
+    "lineas": [
+      "El comité registró las compras de 24 alumnos de primer semestre el martes.",
+      "De ese grupo, 9 estudiantes eligieron fruta fresca.",
+      "Como la mitad de 24 es 12 y solo 9 eligieron fruta, fueron algunos alumnos, pero no la mayoría.",
+      "No, no se puede asegurar que la mayoría haya comprado fruta fresca."
+    ],
+    "tiene_error": false,
+    "linea_error": null,
+    "linea_corregida": null,
+    "solucion_correcta": null,
+    "respuesta_ia": "No se puede asegurar.",
+    "respuesta_correcta": "No se puede asegurar.",
+    "regla": "Una parte del grupo solo es «la mayoría» si rebasa la mitad del total; si queda abajo de la mitad, solo sostiene «algunos».",
+    "jugada": "volver_al_texto",
+    "evidencia": {
+      "tipo": "alcance_texto",
+      "sujeto": "los 24 estudiantes que compraron fruta fresca",
+      "afirmacion_ia": {"afirma_sobre": "mayoria", "ia_sostiene": false}
+    },
+    "reparacion_piezas": null,
+    "razones": [],
+    "pistas": {
+      "falsa_alarma": "Compara cuántos alumnos eligieron fruta contra la mitad del grupo registrado. Con esa cuenta, ¿tiene razón la IA en su conclusión?",
+      "prueba_no_cuadra": "Toca la oración donde aparecen las dos cantidades del grupo y comprueba si esa parte rebasa la mitad."
+    },
+    "verificacion": {
+      "modelo_texto": {
+        "hechos": [
+          {"id": "fruta", "oracion": 3, "tipo": "proporcion", "parte": 9, "total": 24, "cita_literal": "De esos 24 estudiantes, 9 eligieron fruta fresca"}
+        ]
+      },
+      "linea_del_paso": 3,
+      "lineas": [
+        {"rol": "contexto", "oracion_ref": 2, "cita_linea": "24 alumnos de primer semestre"},
+        {"rol": "contexto", "oracion_ref": 3, "cita_linea": "9 estudiantes eligieron fruta fresca"},
+        {"rol": "paso", "afirma_sobre": "mayoria", "ia_sostiene": false, "cita_linea": "pero no la mayoría"},
+        {"rol": "conclusion", "afirma_sobre": "mayoria", "ia_sostiene": false, "cita_linea": "No, no se puede asegurar que la mayoría"}
+      ]
+    }
+  },
+  {
+    "id": "alcance_cuantificador-05-e",
+    "tipo": "alcance_cuantificador",
+    "tanda": 1,
+    "tema": "lectura: alcance y excepciones",
+    "niveles": [1, 2, 3],
+    "texto": [
+      "El grupo de teatro de la secundaria Juan Escutia preguntó a los 40 alumnos de segundo si irían a la función de fin de año.",
+      "En la lista de respuestas, 18 de esos 40 alumnos dijeron que sí irían.",
+      "Otros 15 dijeron que no podrán ir porque ese día viajan con su familia.",
+      "Los demás todavía no contestan."
+    ],
+    "enunciado": "Según el texto, ¿se puede asegurar que la mayoría de los alumnos de segundo irá a la función?",
+    "lineas": [
+      "El grupo de teatro preguntó a los 40 alumnos de segundo si irían a la función.",
+      "Según la lista, 18 de esos 40 dijeron que sí irían.",
+      "Como 18 son más que los 15 que dijeron que no, la mayoría de los alumnos de segundo irá a la función.",
+      "Sí, se puede asegurar que la mayoría irá a la función."
+    ],
+    "tiene_error": true,
+    "linea_error": 3,
+    "linea_corregida": "Como 18 no llega a la mitad de 40, que es 20, no se puede asegurar que la mayoría de los alumnos de segundo irá a la función.",
+    "solucion_correcta": [
+      "El grupo de teatro preguntó a los 40 alumnos de segundo si irían a la función.",
+      "Según la lista, 18 de esos 40 dijeron que sí irían.",
+      "Como 18 no llega a la mitad de 40, que es 20, no se puede asegurar que la mayoría de los alumnos de segundo irá a la función.",
+      "No, no se puede asegurar que la mayoría irá a la función."
+    ],
+    "respuesta_ia": "Sí se puede asegurar.",
+    "respuesta_correcta": "No se puede asegurar.",
+    "regla": "«La mayoría» se decide contra el total, no contra otro grupo: tiene que ser más de la mitad.",
+    "jugada": "volver_al_texto",
+    "evidencia": {
+      "tipo": "alcance_texto",
+      "sujeto": "los alumnos de segundo que irán a la función",
+      "afirmacion_ia": {"afirma_sobre": "mayoria", "ia_sostiene": true}
+    },
+    "reparacion_piezas": {
+      "huecos": [
+        {
+          "etiqueta": "Qué muestra el dato del texto:",
+          "opciones": [
+            {"texto": "Como 18 no llega a la mitad de 40, que es 20,", "correcta": true},
+            {"texto": "Como 18 son más que los 15 que dijeron que no,", "correcta": false},
+            {"texto": "Como algunos alumnos todavía no contestan,", "correcta": false}
+          ]
+        },
+        {
+          "etiqueta": "Qué se concluye:",
+          "opciones": [
+            {"texto": "no se puede asegurar que la mayoría de los alumnos de segundo irá a la función.", "correcta": true},
+            {"texto": "sí se puede asegurar que la mayoría irá a la función.", "correcta": false},
+            {"texto": "se puede asegurar que nadie de segundo irá a la función.", "correcta": false}
+          ]
+        }
+      ]
+    },
+    "razones": [
+      {"texto": "18 de 40 no llega a la mitad (20): «la mayoría» se compara con el total, no con los que dijeron que no.", "correcta": true},
+      {"texto": "El texto no dice cuántos alumnos hay en segundo.", "correcta": false},
+      {"texto": "Lo correcto es concluir que la mayoría no irá.", "correcta": false}
+    ],
+    "pistas": {
+      "acepto_error": "¿Contra qué número se decide si algo es «la mayoría»: contra otro grupo o contra el total? Vuelve a la oración que da el total.",
+      "otra_linea": "Distingue los pasos donde la IA solo copia datos del texto del paso donde decide qué se puede asegurar con ellos.",
+      "prueba_no_cuadra": "Busca la oración con la parte y el total, y compara la parte con la mitad del total."
+    },
+    "verificacion": {
+      "modelo_texto": {
+        "hechos": [
+          {"id": "iran", "oracion": 2, "tipo": "proporcion", "parte": 18, "total": 40, "cita_literal": "18 de esos 40 alumnos dijeron que sí irían"}
+        ]
+      },
+      "linea_del_paso": 3,
+      "lineas": [
+        {"rol": "contexto", "oracion_ref": 1, "cita_linea": "preguntó a los 40 alumnos de segundo"},
+        {"rol": "contexto", "oracion_ref": 2, "cita_linea": "18 de esos 40 dijeron que sí irían"},
+        {"rol": "paso", "afirma_sobre": "mayoria", "ia_sostiene": true, "cita_linea": "la mayoría de los alumnos de segundo irá"},
+        {"rol": "conclusion", "afirma_sobre": "mayoria", "ia_sostiene": true, "cita_linea": "Sí, se puede asegurar que la mayoría"}
+      ]
+    }
+  },
+  {
+    "id": "alcance_cuantificador-06-e",
+    "tipo": "alcance_cuantificador",
+    "tanda": 1,
+    "tema": "lectura: alcance y excepciones",
+    "niveles": [1, 2, 3],
+    "texto": [
+      "La biblioteca de la secundaria 7 organizó un maratón de lectura en voz alta el miércoles.",
+      "Se inscribieron los cinco grupos de primero, y cada grupo leyó un cuento distinto.",
+      "La bibliotecaria anotó que todos los grupos inscritos terminaron de leer su cuento antes del recreo.",
+      "Al final, los alumnos votaron por su cuento favorito."
+    ],
+    "enunciado": "Según el texto, ¿se puede asegurar que todos los grupos inscritos terminaron su cuento antes del recreo?",
+    "lineas": [
+      "Al maratón de lectura se inscribieron los cinco grupos de primero.",
+      "Cada grupo leyó un cuento distinto el miércoles.",
+      "El texto no da la hora en que terminó cada grupo, así que no se puede asegurar que todos acabaran antes del recreo.",
+      "No, no se puede asegurar que todos los grupos terminaran antes del recreo."
+    ],
+    "tiene_error": true,
+    "linea_error": 3,
+    "linea_corregida": "La bibliotecaria anotó que todos los grupos inscritos terminaron antes del recreo, así que sí se puede asegurar que todos acabaron a tiempo.",
+    "solucion_correcta": [
+      "Al maratón de lectura se inscribieron los cinco grupos de primero.",
+      "Cada grupo leyó un cuento distinto el miércoles.",
+      "La bibliotecaria anotó que todos los grupos inscritos terminaron antes del recreo, así que sí se puede asegurar que todos acabaron a tiempo.",
+      "Sí, se puede asegurar que todos los grupos terminaron antes del recreo."
+    ],
+    "respuesta_ia": "No se puede asegurar.",
+    "respuesta_correcta": "Sí se puede asegurar.",
+    "regla": "Si el texto dice «todos» y ninguna otra oración pone una excepción, no hace falta el detalle de cada uno: el texto ya lo asegura.",
+    "jugada": "volver_al_texto",
+    "evidencia": {
+      "tipo": "alcance_texto",
+      "sujeto": "los grupos inscritos que terminaron su cuento antes del recreo",
+      "afirmacion_ia": {"afirma_sobre": "todos", "ia_sostiene": false}
+    },
+    "reparacion_piezas": {
+      "huecos": [
+        {
+          "etiqueta": "Qué dice el texto:",
+          "opciones": [
+            {"texto": "La bibliotecaria anotó que todos los grupos inscritos terminaron antes del recreo,", "correcta": true},
+            {"texto": "Como el texto no da la hora en que terminó cada grupo,", "correcta": false},
+            {"texto": "Como los alumnos votaron por su cuento favorito,", "correcta": false}
+          ]
+        },
+        {
+          "etiqueta": "Qué se concluye:",
+          "opciones": [
+            {"texto": "así que sí se puede asegurar que todos acabaron a tiempo.", "correcta": true},
+            {"texto": "así que no se puede asegurar que todos acabaran antes del recreo.", "correcta": false},
+            {"texto": "así que solo algunos grupos acabaron a tiempo.", "correcta": false}
+          ]
+        }
+      ]
+    },
+    "razones": [
+      {"texto": "La bibliotecaria anotó que todos los grupos inscritos terminaron antes del recreo; no hace falta la hora de cada grupo.", "correcta": true},
+      {"texto": "El texto dice que solo algunos grupos terminaron.", "correcta": false},
+      {"texto": "Para asegurarlo, el texto tendría que dar la hora exacta de cada grupo.", "correcta": false}
+    ],
+    "pistas": {
+      "acepto_error": "Vuelve al texto completo: ¿alguna oración dice cuántos grupos terminaron antes del recreo? ¿Pone alguna excepción?",
+      "otra_linea": "Separa los pasos donde la IA solo resume el maratón del paso donde decide qué se puede asegurar.",
+      "prueba_no_cuadra": "Busca la oración que dice cuántos grupos terminaron y elige el alcance exacto que afirma."
+    },
+    "verificacion": {
+      "modelo_texto": {
+        "hechos": [
+          {"id": "terminaron", "oracion": 3, "tipo": "cuantificador", "valor": "todos", "cita_literal": "todos los grupos inscritos terminaron de leer su cuento antes del recreo"}
+        ]
+      },
+      "linea_del_paso": 3,
+      "lineas": [
+        {"rol": "contexto", "oracion_ref": 2, "cita_linea": "se inscribieron los cinco grupos de primero"},
+        {"rol": "contexto", "oracion_ref": 2, "cita_linea": "Cada grupo leyó un cuento distinto"},
+        {"rol": "paso", "afirma_sobre": "todos", "ia_sostiene": false, "cita_linea": "no se puede asegurar que todos acabaran"},
+        {"rol": "conclusion", "afirma_sobre": "todos", "ia_sostiene": false, "cita_linea": "No, no se puede asegurar que todos"}
+      ]
+    }
+  },
+  {
+    "id": "alcance_cuantificador-07-c",
+    "tipo": "alcance_cuantificador",
+    "tanda": 1,
+    "tema": "lectura: alcance y excepciones",
+    "niveles": [2, 3],
+    "texto": [
+      "El comité de la feria de ciencias de la secundaria 21 revisó los 25 proyectos de tercer grado.",
+      "De esos 25 proyectos, 17 incluyeron una gráfica con sus resultados.",
+      "Los otros 8 solo presentaron fotos del experimento.",
+      "El jurado pidió que el próximo año todos lleven una gráfica."
+    ],
+    "enunciado": "Con base en el texto, ¿se puede asegurar que la mayoría de los proyectos de tercero incluyó una gráfica?",
+    "lineas": [
+      "El comité revisó los 25 proyectos de tercer grado de la feria de ciencias.",
+      "De esos 25, 17 proyectos incluyeron una gráfica con sus resultados.",
+      "La mitad de 25 es 12.5, y 17 es más que eso, así que la mayoría de los proyectos incluyó una gráfica.",
+      "Sí, se puede asegurar que la mayoría de los proyectos incluyó una gráfica."
+    ],
+    "tiene_error": false,
+    "linea_error": null,
+    "linea_corregida": null,
+    "solucion_correcta": null,
+    "respuesta_ia": "Sí se puede asegurar.",
+    "respuesta_correcta": "Sí se puede asegurar.",
+    "regla": "Si la parte es más de la mitad del total, es «la mayoría», aunque el texto no use esa palabra.",
+    "jugada": "volver_al_texto",
+    "evidencia": {
+      "tipo": "alcance_texto",
+      "sujeto": "los proyectos de tercero que incluyeron una gráfica",
+      "afirmacion_ia": {"afirma_sobre": "mayoria", "ia_sostiene": true}
+    },
+    "reparacion_piezas": null,
+    "razones": [],
+    "pistas": {
+      "falsa_alarma": "Compara la parte con la mitad del total. ¿Tiene razón la IA en lo que concluye?",
+      "prueba_no_cuadra": "Toca la oración que trae la parte y el total, y elige qué alcance tienen."
+    },
+    "verificacion": {
+      "modelo_texto": {
+        "hechos": [
+          {"id": "grafica", "oracion": 2, "tipo": "proporcion", "parte": 17, "total": 25, "cita_literal": "De esos 25 proyectos, 17 incluyeron una gráfica"}
+        ]
+      },
+      "linea_del_paso": 3,
+      "lineas": [
+        {"rol": "contexto", "oracion_ref": 1, "cita_linea": "revisó los 25 proyectos de tercer grado"},
+        {"rol": "contexto", "oracion_ref": 2, "cita_linea": "17 proyectos incluyeron una gráfica"},
+        {"rol": "paso", "afirma_sobre": "mayoria", "ia_sostiene": true, "cita_linea": "la mayoría de los proyectos incluyó una gráfica"},
+        {"rol": "conclusion", "afirma_sobre": "mayoria", "ia_sostiene": true, "cita_linea": "Sí, se puede asegurar que la mayoría"}
+      ]
+    }
+  },
+  {
+    "id": "alcance_cuantificador-08-c",
+    "tipo": "alcance_cuantificador",
+    "tanda": 1,
+    "tema": "lectura: alcance y excepciones",
+    "niveles": [2, 3],
+    "texto": [
+      "El lunes, el maestro de educación física revisó el uniforme de los 32 alumnos de 2.° B.",
+      "En su lista anotó que 30 de los 32 llegaron con tenis, como pide el reglamento.",
+      "Los otros dos traían zapatos escolares porque sus tenis se mojaron con la lluvia.",
+      "El maestro les permitió hacer la clase de todos modos."
+    ],
+    "enunciado": "De acuerdo con el texto, ¿se puede asegurar que todos los alumnos de 2.° B llegaron con tenis el lunes?",
+    "lineas": [
+      "El maestro revisó el uniforme de los 32 alumnos de 2.° B el lunes.",
+      "En su lista anotó que 30 de los 32 llegaron con tenis.",
+      "Como 30 no es 32, hubo alumnos que no llegaron con tenis: casi todos, pero no todos.",
+      "No, no se puede asegurar que todos llegaran con tenis."
+    ],
+    "tiene_error": false,
+    "linea_error": null,
+    "linea_corregida": null,
+    "solucion_correcta": null,
+    "respuesta_ia": "No se puede asegurar.",
+    "respuesta_correcta": "No se puede asegurar.",
+    "regla": "«Casi todos» no es «todos»: basta uno fuera para que «todos» sea falso.",
+    "jugada": "volver_al_texto",
+    "evidencia": {
+      "tipo": "alcance_texto",
+      "sujeto": "los alumnos de 2.° B que llegaron con tenis",
+      "afirmacion_ia": {"afirma_sobre": "todos", "ia_sostiene": false}
+    },
+    "reparacion_piezas": null,
+    "razones": [],
+    "pistas": {
+      "falsa_alarma": "Compara la parte con el total del grupo. Con eso, ¿la conclusión de la IA se sostiene?",
+      "prueba_no_cuadra": "Toca la oración con las dos cantidades y elige el alcance exacto."
+    },
+    "verificacion": {
+      "modelo_texto": {
+        "hechos": [
+          {"id": "tenis", "oracion": 2, "tipo": "proporcion", "parte": 30, "total": 32, "cita_literal": "30 de los 32 llegaron con tenis"}
+        ]
+      },
+      "linea_del_paso": 3,
+      "lineas": [
+        {"rol": "contexto", "oracion_ref": 1, "cita_linea": "revisó el uniforme de los 32 alumnos"},
+        {"rol": "contexto", "oracion_ref": 2, "cita_linea": "30 de los 32 llegaron con tenis"},
+        {"rol": "paso", "afirma_sobre": "todos", "ia_sostiene": false, "cita_linea": "casi todos, pero no todos"},
+        {"rol": "conclusion", "afirma_sobre": "todos", "ia_sostiene": false, "cita_linea": "No, no se puede asegurar que todos"}
+      ]
+    }
+  }
+]

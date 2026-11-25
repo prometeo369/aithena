@@ -78,7 +78,7 @@ def _revision_comun(c: Caso) -> list[str]:
             p.append("falta la solución correcta de cuatro líneas")
         elif isinstance(c.linea_error, int) and 1 <= c.linea_error <= 4:
             k = c.linea_error - 1
-            if c.linea_corregida not in c.solucion_correcta[k]:
+            if c.linea_corregida != c.solucion_correcta[k]:
                 p.append("la línea corregida no es la línea correspondiente de la solución correcta")
             if c.solucion_correcta[k] == c.lineas[k]:
                 p.append("la solución correcta repite la línea del error")
@@ -558,7 +558,232 @@ def _v_complacencia(c: Caso) -> list[str]:
     return p
 
 
+# ---------------------------------------------------------------------------
+# Tipos de lectura (español): el texto anotado decide la verdad
+# ---------------------------------------------------------------------------
+#
+# Cada hecho del texto que importa trae su oración y su cita literal; el verificador exige que la cita
+# esté en esa oración y que contenga una marca que corresponde a su etiqueta (una tabla cerrada de
+# palabras, sin modelos de lenguaje). La verdad de cada línea de la IA se deriva de las etiquetas con
+# reglas exactas: monotonía de los cuantificadores, aritmética de proporciones y quién sostiene la idea.
+
+_MARCAS = {
+    "todos": r"\b(todos|todas|cada|sin excepci[oó]n)\b",
+    "mayoria": r"\b(mayor[ií]a|la mayor parte)\b",
+    "algunos": r"\b(algunos|algunas|varios|varias)\b",
+    "ninguno": r"\b(ninguno|ninguna|ning[uú]n|nadie)\b",
+    "excepcion": r"\b(sin embargo|excepto|salvo|pero|no obstante|aunque)\b",
+    "opinion": r"\b(opin[oó]|opinaron|cree|creen|sostiene|argument[oó]|argumentaron|consider[aó]|asegur[oó]|dijo|dijeron)\b",
+    "propuesta": r"\b(propuso|propusieron|pidi[oó]|pidieron|plante[oó])\b",
+    "hecho": r"(\d|\b(registro|cont[oó]|conteo|midi[oó]|report[oó])\b)",
+    "cuestiona": r"\b(sin embargo|pero|no obstante|en cambio|contradice|cuestiona|ignora|aunque)\b",
+    "respalda": r"\b(coincide|respalda|apoya|confirma)\b",
+    "reporta_sin_postura": r"\b(public[oó]|inform[oó]|report[oó]|anunci[oó])\b",
+    "soporte": r"\b(no ha|todav[ií]a no|a[uú]n no|no se ha)\b",
+}
+_DELATA_ORACION = re.compile(r"oraci[oó]n\s+([A-F]|\d)\b", re.IGNORECASE)
+
+# Lo que el texto sostiene según su alcance efectivo. Una inferencia más débil se sigue (si 22 de 30,
+# entonces «la mayoría» y «algunos»); una más fuerte no.
+SE_SIGUE_ALCANCE = {
+    "todos": {"todos", "mayoria", "algunos"},
+    "todos_con_excepcion": {"mayoria", "algunos", "alguno_no"},
+    "mayoria_exacta": {"mayoria", "algunos", "alguno_no"},
+    "mayoria": {"mayoria", "algunos"},
+    "algunos_exacta": {"algunos", "alguno_no"},
+    "algunos": {"algunos"},
+    "ninguno": {"ninguno", "alguno_no"},
+}
+OPCION_ALCANCE = {"todos": "todos", "todos_con_excepcion": "mayoria", "mayoria_exacta": "mayoria",
+                  "mayoria": "mayoria", "algunos_exacta": "algunos", "algunos": "algunos", "ninguno": "ninguno"}
+
+
+def alcance_efectivo(modelo: dict) -> str:
+    hechos = modelo["hechos"]
+    principales = [h for h in hechos if h["tipo"] != "excepcion"]
+    if len(principales) != 1:
+        raise ValueError("el modelo de alcance lleva un solo hecho principal")
+    h = principales[0]
+    if h["tipo"] == "proporcion":
+        k, n = h["parte"], h["total"]
+        if not (0 <= k <= n and n > 0):
+            raise ValueError("proporción imposible")
+        if k == n:
+            return "todos"
+        if k == 0:
+            return "ninguno"
+        return "mayoria_exacta" if 2 * k > n else "algunos_exacta"
+    if any(e["tipo"] == "excepcion" and e.get("modifica") == h["id"] for e in hechos):
+        if h["valor"] != "todos":
+            raise ValueError("solo se modela una excepción a «todos»")
+        return "todos_con_excepcion"
+    return h["valor"]
+
+
+def oraciones_clave_alcance(modelo: dict) -> set[int]:
+    exc = {e["oracion"] for e in modelo["hechos"] if e["tipo"] == "excepcion"}
+    return exc or {h["oracion"] for h in modelo["hechos"]}
+
+
+def respaldo_texto(modelo: dict) -> str:
+    if any(a["fuente"] == "hecho_texto" and a["estatus"] == "hecho" for a in modelo["afirmaciones_texto"]):
+        return "hecho_texto"
+    ev = modelo.get("evaluacion_autor")
+    if ev and ev["relacion"] == "respalda":
+        return "autor_a_favor"
+    if ev and ev["relacion"] == "cuestiona":
+        return "autor_en_contra"
+    return "solo_tercero"
+
+
+def oraciones_clave_atribucion(modelo: dict) -> set[int]:
+    resp = respaldo_texto(modelo)
+    afs = modelo["afirmaciones_texto"]
+    ev = modelo.get("evaluacion_autor")
+    if resp == "hecho_texto":
+        return {a["oracion"] for a in afs if a["fuente"] == "hecho_texto"}
+    if resp in ("autor_a_favor", "autor_en_contra"):
+        return set(ev["oraciones"])
+    claves = {a["oracion"] for a in afs}
+    if modelo.get("soporte"):
+        claves.add(modelo["soporte"]["oracion"])
+    if ev:
+        claves |= set(ev["oraciones"])
+    return claves
+
+
+def _se_sigue(c: Caso, afirmacion: dict) -> bool:
+    modelo = c.verificacion["modelo_texto"]
+    if c.evidencia["tipo"] == "alcance_texto":
+        return afirmacion["afirma_sobre"] in SE_SIGUE_ALCANCE[alcance_efectivo(modelo)]
+    resp = respaldo_texto(modelo)
+    tipo = afirmacion["tipo_afirmacion"]
+    return resp == "hecho_texto" if tipo == "hecho" else resp == tipo
+
+
+def _cita_en(texto: str, cita: str) -> bool:
+    return cita in texto or (cita[:1].lower() + cita[1:]) in texto or (cita[:1].upper() + cita[1:]) in texto
+
+
+def _marca(etiqueta: str, cita: str) -> bool:
+    return re.search(_MARCAS[etiqueta], cita, re.IGNORECASE) is not None
+
+
+def _v_lectura(c: Caso) -> list[str]:
+    p = []
+    t = c.texto or []
+    if not 3 <= len(t) <= 6:
+        return ["el texto debe tener de 3 a 6 oraciones"]
+    for i, o in enumerate(t):
+        if len(o.split()) > 32:
+            p.append(f"la oración {i + 1} es demasiado larga para teléfono")
+    modelo = c.verificacion["modelo_texto"]
+    citas = []
+    if c.evidencia["tipo"] == "alcance_texto":
+        if c.jugada != "volver_al_texto":
+            p.append("el alcance se revisa con «volver al texto»")
+        for h in modelo["hechos"]:
+            citas.append((h["oracion"], h["cita_literal"]))
+            if h["tipo"] == "proporcion":
+                if not (_contiene(h["cita_literal"], str(h["parte"])) and _contiene(h["cita_literal"], str(h["total"]))):
+                    p.append(f"la cita de la proporción no trae {h['parte']} y {h['total']}")
+            elif not _marca(h["tipo"] if h["tipo"] == "excepcion" else h["valor"], h["cita_literal"]):
+                p.append(f"la cita «{h['cita_literal']}» no tiene la marca de «{h.get('valor', h['tipo'])}»")
+        alcance_efectivo(modelo)
+    else:
+        if c.jugada != "separar_voces":
+            p.append("las voces se revisan con «separar voces»")
+        for a in modelo["afirmaciones_texto"]:
+            citas.append((a["oracion"], a["cita_literal"]))
+            if not _marca(a["estatus"], a["cita_literal"]):
+                p.append(f"la cita «{a['cita_literal']}» no tiene la marca de «{a['estatus']}»")
+            if (a["fuente"] == "hecho_texto") != (a["estatus"] == "hecho"):
+                p.append("solo un dato del texto lleva estatus «hecho»")
+        ev = modelo.get("evaluacion_autor")
+        if ev:
+            for o in ev["oraciones"]:
+                if not 1 <= o <= len(t):
+                    p.append(f"oración fuera del texto: {o}")
+            citas.append((ev["oraciones"][0], ev["cita_literal"]))
+            if not _marca(ev["relacion"], ev["cita_literal"]):
+                p.append(f"la cita «{ev['cita_literal']}» no tiene la marca de «{ev['relacion']}»")
+        if modelo.get("soporte"):
+            s = modelo["soporte"]
+            citas.append((s["oracion"], s["cita_literal"]))
+            if not _marca("soporte", s["cita_literal"]):
+                p.append(f"la cita «{s['cita_literal']}» no dice que falte comprobarlo")
+    for o, cita in citas:
+        if not 1 <= o <= len(t):
+            p.append(f"oración fuera del texto: {o}")
+        elif not _cita_en(t[o - 1], cita):
+            p.append(f"la oración {o} no dice «{cita}»")
+    # Las cuatro líneas: las de contexto citan el texto; las que afirman algo se juzgan con el modelo.
+    anot = c.verificacion["lineas"]
+    if len(anot) != 4:
+        return p + ["la verificación anota las cuatro líneas"]
+    ok = []
+    afirmaciones = []
+    for i, a in enumerate(anot):
+        if not _contiene(c.lineas[i], a["cita_linea"]) and a["cita_linea"] not in c.lineas[i]:
+            p.append(f"la línea {i + 1} no dice «{a['cita_linea']}»")
+        if a["rol"] == "contexto":
+            if not 1 <= a["oracion_ref"] <= len(t):
+                p.append(f"la línea {i + 1} se refiere a una oración que no existe")
+            ok.append(True)
+            afirmaciones.append(None)
+        else:
+            clave = "afirma_sobre" if c.evidencia["tipo"] == "alcance_texto" else "tipo_afirmacion"
+            afirmacion = {clave: a[clave], "ia_sostiene": a["ia_sostiene"]}
+            ok.append(_se_sigue(c, afirmacion) == a["ia_sostiene"])
+            afirmaciones.append(afirmacion)
+    if anot[3]["rol"] != "conclusion":
+        p.append("la línea 4 es la conclusión")
+    elif afirmaciones[3] != c.evidencia["afirmacion_ia"]:
+        p.append("la evidencia no dice lo que concluye la IA en la línea 4")
+    p += _quiebre(ok, c.linea_error if c.tiene_error else None)
+    if c.tiene_error:
+        k = c.linea_error
+        if c.verificacion["linea_del_paso"] != k:
+            p.append("el error debe estar en el paso declarado")
+        for i in range(k, 4):
+            if afirmaciones[i] is not None and afirmaciones[i] != afirmaciones[k - 1]:
+                p.append(f"la línea {i + 1} no sigue coherente con el error")
+            if afirmaciones[i] is None:
+                p.append(f"después del error, la línea {i + 1} debe seguir el error, no resumir el texto")
+    afirma = c.evidencia["afirmacion_ia"]
+    se_sigue = _se_sigue(c, afirma)
+    if c.tiene_error == (se_sigue == afirma["ia_sostiene"]):
+        p.append("tiene_error no coincide con lo que el texto sostiene")
+    si = lambda s: s.strip().lower().startswith("sí")
+    if si(c.respuesta_ia) != afirma["ia_sostiene"] or si(c.lineas[3]) != afirma["ia_sostiene"]:
+        p.append("la respuesta de la IA no dice «sí» o «no» según lo que sostiene")
+    if si(c.respuesta_correcta) != se_sigue:
+        p.append("la respuesta correcta no dice lo que el texto sostiene")
+    if c.tiene_error and si(c.solucion_correcta[3]) != se_sigue:
+        p.append("la solución correcta no llega a lo que el texto sostiene")
+    # La reparación se arma con dos huecos: una opción correcta en cada uno y ninguna igual a la línea mala.
+    rp = c.reparacion_piezas
+    if c.tiene_error:
+        huecos = (rp or {}).get("huecos", [])
+        if len(huecos) != 2 or any(len(h["opciones"]) != 3 or sum(o["correcta"] for o in h["opciones"]) != 1 for h in huecos):
+            p.append("la reparación lleva dos huecos de tres opciones con una sola correcta")
+        else:
+            armada = " ".join(next(o["texto"] for o in h["opciones"] if o["correcta"]) for h in huecos)
+            if armada != c.linea_corregida:
+                p.append("las piezas correctas no arman la línea corregida")
+            if any(o["texto"] == c.lineas[c.linea_error - 1] for h in huecos for o in h["opciones"]):
+                p.append("una opción de la reparación repite la línea del error")
+    elif rp is not None:
+        p.append("un control no lleva reparación")
+    for forma, texto in c.pistas.items():
+        if _DELATA_ORACION.search(texto):
+            p.append(f"la pista «{forma}» señala una oración")
+    return p
+
+
 VERIFICADORES = {
+    "alcance_cuantificador": _v_lectura,
+    "atribucion_postura": _v_lectura,
     "signo_distribuir": _v_signo_distribuir,
     "desigualdad_negativo": _v_desigualdad_negativo,
     "porcentajes_sucesivos": _v_porcentajes_sucesivos,
