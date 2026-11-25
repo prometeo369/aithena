@@ -190,7 +190,7 @@ Ese comentario nunca cambia puntos, nivel ni diagnóstico, que salen del formula
 |---|---|
 | Banco: 10 tipos, 114 casos (56 con error, 56 controles y 2 ejemplos resueltos), de ellos 20 de lectura (9 de alcance y 11 de voces, contando los dos de la demo y los dos ejemplos) | Hecho; pasa el verificador |
 | Pruebas: 223 de Python (banco y verificador) y 72 de Node (motor, flujo simulado, calificación con Claude simulada) | En verde |
-| Flujo del alumno con lectura, argumento escrito, reparación por piezas y patrones | Hecho. Recorrido en un navegador real a 390 px con un guion que pulsa los botones de la página (ver «Cómo se probó»). Falta probarlo en un teléfono real y con alumnos. |
+| Flujo del alumno con lectura, argumento escrito, reparación por piezas y patrones | Hecho. Recorrido en un navegador real a 375 px con un guion que pulsa los botones de la página (ver «Cómo se probó»). Falta probarlo en un teléfono real y con alumnos. |
 | Tablero del docente con grupo simulado y modo proyector | Hecho; el grupo es simulado y se dice |
 | Calificación de la explicación con Claude | Código y pruebas con respuesta simulada hechos, incluido un intento de cerrar la etiqueta que delimita el texto del alumno. **No está activa ni probada contra la API:** falta desplegar la función con su paquete y poner la clave en el servidor. |
 | Prueba con alumnos reales | **Por hacer.** Ningún nivel de AIthena está probado con alumnos de 15 años. |
