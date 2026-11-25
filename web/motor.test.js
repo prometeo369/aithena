@@ -885,3 +885,13 @@ test("la comparación de fracciones es exacta aun con nueve cifras", () => {
   assert.ok(leerNumero("0,125").igual(new Q(1, 8)));
   assert.ok(leerNumero("1,980").igual(new Q(1980)));
 });
+
+test("los menús de lógica no dejan la opción correcta siempre en el mismo lugar", () => {
+  const posiciones = new Set();
+  for (const c of CONTROLES.filter((x) => x.evidencia.tipo === "modelo_minimo")) {
+    const f = formulario(c, "bien");
+    posiciones.add(f.campos[0].opciones.findIndex((o) => o.id === "alguno_no"));
+    assert.deepEqual(f, formulario(c, "bien"), "el orden cambia entre llamadas");
+  }
+  assert.ok(posiciones.size > 1, `siempre en la posición ${[...posiciones]}`);
+});

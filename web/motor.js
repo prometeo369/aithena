@@ -435,6 +435,20 @@ const OPCIONES_NEGACION = [
   { id: "alguno_si", texto: "Basta con que al menos uno sí cumpla." },
 ];
 
+/**
+ * Las opciones de un menú, en un orden que depende del caso y no cambia al recargar: antes la
+ * opción correcta de «negar todos» era siempre el primer botón (auditoría de Neon, 24-nov).
+ */
+function barajarPorCaso(opciones, id) {
+  const lista = [...opciones];
+  const rng = generador(parseInt(codigoCaso(id), 36));
+  for (let i = lista.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [lista[i], lista[j]] = [lista[j], lista[i]];
+  }
+  return lista;
+}
+
 /** En «si..., entonces...», ¿el alumno sostiene que la conclusión sí se puede asegurar? */
 function sostieneQueSi(caso, veredicto) {
   return (veredicto === "bien") === caso.verificacion.ia_concluye;
@@ -501,7 +515,7 @@ export function formulario(caso, veredicto) {
       if (sostieneQueSi(caso, veredicto)) {
         return {
           instruccion: "Sostienes que la conclusión sí se puede asegurar. ¿Por qué se sigue de la regla?",
-          campos: [{ id: "forma", tipo: "opcion", etiqueta: "La conclusión se sigue porque", opciones: OPCIONES_FORMA }],
+          campos: [{ id: "forma", tipo: "opcion", etiqueta: "La conclusión se sigue porque", opciones: barajarPorCaso(OPCIONES_FORMA, caso.id) }],
         };
       }
       return {
@@ -519,7 +533,7 @@ export function formulario(caso, veredicto) {
       }
       return {
         instruccion: "Para que una frase con «todos» sea falsa, ¿qué tiene que pasar?",
-        campos: [{ id: "negacion", tipo: "opcion", etiqueta: "Para que sea falsa", opciones: OPCIONES_NEGACION }],
+        campos: [{ id: "negacion", tipo: "opcion", etiqueta: "Para que sea falsa", opciones: barajarPorCaso(OPCIONES_NEGACION, caso.id) }],
       };
     case "recalculo": {
       const af = ev.afirmacion;

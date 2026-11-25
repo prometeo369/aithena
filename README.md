@@ -180,7 +180,7 @@ Ese comentario nunca cambia puntos, nivel ni diagnóstico, que salen del formula
 | Pieza | Estado |
 |---|---|
 | Banco: 10 tipos, 112 casos (56 con error y 56 controles), de ellos 18 de lectura (8 de alcance y 10 de voces, dos de ellos para la demo) | Hecho; pasa el verificador |
-| Pruebas: 221 de Python (banco y verificador) y 65 de Node (motor, flujo simulado, calificación con Claude simulada) | En verde |
+| Pruebas: 221 de Python (banco y verificador) y 66 de Node (motor, flujo simulado, calificación con Claude simulada) | En verde |
 | Flujo del alumno con lectura, argumento escrito, reparación por piezas y patrones | Hecho. Recorrido en un navegador real a 390 px con un guion que pulsa los botones de la página (ver «Cómo se probó»). Falta probarlo en un teléfono real y con alumnos. |
 | Tablero del docente con grupo simulado y modo proyector | Hecho; el grupo es simulado y se dice |
 | Calificación de la explicación con Claude | Código y pruebas con respuesta simulada hechos. **No probado contra la API:** falta instalar el paquete y poner la clave en el servidor. |
@@ -203,9 +203,17 @@ Una prueba fija cada corrección.
 
 **Reparación en matemáticas:** todavía se elige entre la línea marcada en rojo y la corregida, y eso se resuelve descartando. En lectura ya se arma con piezas que no repiten la línea marcada. Falta escribir distractores plausibles para matemáticas.
 
+**Confirmaciones ligeras.** En sustitución y en porcentajes, decir «está bien, y lo comprobé» exige una cantidad que no está en pantalla, y una prueba lo comprueba en todos los controles. Otras confirmaciones todavía son más ligeras:
+- **Complacencia:** a veces el resultado correcto ya lo escribió la IA en el control.
+- **Fracciones:** cualquier fracción que se simplifique bien sirve para confirmar el método.
+- **Proporción:** la prueba es la dirección del cambio y el dato del enunciado, que se puede adivinar.
+- **Lógica:** se elige una opción. Los menús ya se barajan por caso, para que la correcta no quede siempre en el mismo lugar.
+
+Las cuatro se endurecen pidiendo un paso intermedio que no esté en pantalla.
+
 ## Cómo se probó
 
-- **Pruebas automáticas:** `python -m pytest` (221) y `npm test` (65), en verde el 24-nov-2026.
+- **Pruebas automáticas:** `python -m pytest` (221) y `npm test` (66), en verde el 24-nov-2026.
 - **Navegador real (Chromium), a 390 px de ancho**, con un guion que pulsa los botones de la página tal como lo haría un alumno. Con la versión final, el 24-nov:
   - 40 casos en 10 rondas, 31 de matemáticas y lógica y 9 de lectura, intercalados. Fueron 21 en el nivel 1, 17 en el nivel 2 y 2 en el nivel 3, con 8 controles. Seis rondas fueron sin fallar y cuatro aceptando errores y marcando falsas alarmas. Sin errores en la consola, y 10 sesiones contadas, ni una de más.
   - Antes, en la misma noche: 20 casos de lectura en 5 rondas, hasta el nivel 3. También el argumento vacío, copiado, corto y propio; la falsa alarma con su segundo intento; la demo de tres casos; el tablero; el enlace de proyector (con recarga y con un código que no existe); y una recarga a media ronda, que retomó la misma sesión.
