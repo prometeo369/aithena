@@ -126,13 +126,15 @@ def desigualdad_negativo(rng: random.Random, con_error: bool, i: int) -> Caso:
     b = rng.randint(1, 12)
     v = rng.randint(-3, 5)
     op = rng.choice([">", "<"])
-    # Uno de cada tres controles divide entre un positivo. Todos los casos usan la misma
-    # frase («Divido ambos lados entre…»): ninguna frase delata cuál está mal.
-    positivo = (not con_error) and i % 3 == 2
+    # Uno de cada tres casos divide entre un positivo, con error y sin error: en los errores con
+    # positivo la IA invierte el signo sin deber hacerlo. Así el signo del coeficiente no delata la
+    # verdad (auditoría de Neon, 24-nov). Todos los casos usan la misma frase («Divido ambos lados
+    # entre…»): ninguna frase delata cuál está mal.
+    positivo = i % 3 == 2
     coef = a if positivo else -a
     c = coef * v + b               # coef·x + b op c  ⇔  x op' v
     op_ok = op if positivo else _VOLTEAR[op]
-    op_ia = op if con_error else op_ok
+    op_ia = _VOLTEAR[op_ok] if con_error else op_ok
     t_coef = f"{a}x" if positivo else f"{MENOS}{a}x"
     divisor = f"{a}" if positivo else f"({MENOS}{a})"
     cociente = f"{num(c - b)} ÷ {divisor}"
@@ -158,7 +160,9 @@ def desigualdad_negativo(rng: random.Random, con_error: bool, i: int) -> Caso:
         tipo="desigualdad_negativo",
         tanda=1,
         tema="desigualdades",
-        niveles=_niveles(con_error),
+        # Invertir sin deber hacerlo no va en el nivel 1: ahí el ejemplo resuelto enseña a invertir
+        # con un negativo, y el error avisado tiene que ser ese.
+        niveles=[2, 3] if (con_error and positivo) else _niveles(con_error),
         enunciado=f"Resuelve la desigualdad {t_coef} + {b} {op} {num(c)}.",
         lineas=lineas,
         tiene_error=con_error,
@@ -177,7 +181,8 @@ def desigualdad_negativo(rng: random.Random, con_error: bool, i: int) -> Caso:
     )
     if con_error:
         caso.razones = [
-            {"texto": "Al dividir una desigualdad entre un número negativo hay que invertir el signo.",
+            {"texto": ("Al dividir entre un número positivo el signo se queda igual: solo se invierte con un negativo."
+                       if positivo else "Al dividir una desigualdad entre un número negativo hay que invertir el signo."),
              "correcta": True},
             {"texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
              "correcta": False},

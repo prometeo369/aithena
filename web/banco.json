@@ -1585,46 +1585,45 @@
       "tanda": 1,
       "tema": "desigualdades",
       "niveles": [
-        1,
         2,
         3
       ],
-      "enunciado": "Resuelve la desigualdad −6x + 7 > −17.",
+      "enunciado": "Resuelve la desigualdad 6x + 7 > 31.",
       "lineas": [
-        "Parto de −6x + 7 > −17.",
-        "Resto 7 en ambos lados: −6x > −24.",
-        "Divido ambos lados entre −6: x > −24 ÷ (−6).",
-        "Entonces x > 4."
+        "Parto de 6x + 7 > 31.",
+        "Resto 7 en ambos lados: 6x > 24.",
+        "Divido ambos lados entre 6: x < 24 ÷ 6.",
+        "Entonces x < 4."
       ],
       "tiene_error": true,
       "linea_error": 3,
-      "linea_corregida": "Divido ambos lados entre −6 y, como es negativo, invierto el signo: x < −24 ÷ (−6).",
+      "linea_corregida": "Divido ambos lados entre 6: x > 24 ÷ 6.",
       "solucion_correcta": [
-        "Parto de −6x + 7 > −17.",
-        "Resto 7 en ambos lados: −6x > −24.",
-        "Divido ambos lados entre −6 y, como es negativo, invierto el signo: x < −24 ÷ (−6).",
-        "Entonces x < 4."
+        "Parto de 6x + 7 > 31.",
+        "Resto 7 en ambos lados: 6x > 24.",
+        "Divido ambos lados entre 6: x > 24 ÷ 6.",
+        "Entonces x > 4."
       ],
-      "respuesta_ia": "x > 4",
-      "respuesta_correcta": "x < 4",
+      "respuesta_ia": "x < 4",
+      "respuesta_correcta": "x > 4",
       "regla": "Al dividir una desigualdad entre un número positivo el signo se queda igual; entre un número negativo, el signo se invierte.",
       "jugada": "sustituir",
       "evidencia": {
         "tipo": "valor_de_prueba",
         "desigualdad": {
-          "coef": -6,
+          "coef": 6,
           "b": 7,
           "op": ">",
-          "c": -17
+          "c": 31
         },
         "respuesta_ia": {
-          "op": ">",
+          "op": "<",
           "limite": 4
         }
       },
       "razones": [
         {
-          "texto": "Al dividir una desigualdad entre un número negativo hay que invertir el signo.",
+          "texto": "Al dividir entre un número positivo el signo se queda igual: solo se invierte con un negativo.",
           "correcta": true
         },
         {
@@ -1637,38 +1636,38 @@
         }
       ],
       "pistas": {
-        "acepto_error": "Toma un número que cumpla la respuesta de la IA, como x = 5, y sustitúyelo en la desigualdad original. ¿Se cumple?",
+        "acepto_error": "Toma un número que cumpla la respuesta de la IA, como x = 3, y sustitúyelo en la desigualdad original. ¿Se cumple?",
         "otra_linea": "Prueba un número en la desigualdad original y en cada paso: busca el primer paso donde ese número deja de dar lo mismo.",
         "prueba_no_cuadra": "Elige un número que cumpla la respuesta de la IA, sustitúyelo en la desigualdad original y fíjate si lo de la izquierda queda de verdad mayor o menor que lo de la derecha."
       },
       "verificacion": {
-        "coef": -6,
+        "coef": 6,
         "b": 7,
         "op": ">",
-        "c": -17,
+        "c": 31,
         "desigualdades": [
           [
-            "-6",
+            "6",
             "7",
             ">",
-            "-17"
+            "31"
           ],
           [
-            "-6",
+            "6",
             "0",
             ">",
-            "-24"
+            "24"
           ],
           [
             "1",
             "0",
-            ">",
+            "<",
             "4"
           ],
           [
             "1",
             "0",
-            ">",
+            "<",
             "4"
           ]
         ]
@@ -1876,40 +1875,39 @@
       "tanda": 1,
       "tema": "desigualdades",
       "niveles": [
-        1,
         2,
         3
       ],
-      "enunciado": "Resuelve la desigualdad −6x + 7 < 1.",
+      "enunciado": "Resuelve la desigualdad 6x + 7 < 13.",
       "lineas": [
-        "Parto de −6x + 7 < 1.",
-        "Resto 7 en ambos lados: −6x < −6.",
-        "Divido ambos lados entre −6: x < −6 ÷ (−6).",
-        "Entonces x < 1."
+        "Parto de 6x + 7 < 13.",
+        "Resto 7 en ambos lados: 6x < 6.",
+        "Divido ambos lados entre 6: x > 6 ÷ 6.",
+        "Entonces x > 1."
       ],
       "tiene_error": true,
       "linea_error": 3,
-      "linea_corregida": "Divido ambos lados entre −6 y, como es negativo, invierto el signo: x > −6 ÷ (−6).",
+      "linea_corregida": "Divido ambos lados entre 6: x < 6 ÷ 6.",
       "solucion_correcta": [
-        "Parto de −6x + 7 < 1.",
-        "Resto 7 en ambos lados: −6x < −6.",
-        "Divido ambos lados entre −6 y, como es negativo, invierto el signo: x > −6 ÷ (−6).",
-        "Entonces x > 1."
+        "Parto de 6x + 7 < 13.",
+        "Resto 7 en ambos lados: 6x < 6.",
+        "Divido ambos lados entre 6: x < 6 ÷ 6.",
+        "Entonces x < 1."
       ],
-      "respuesta_ia": "x < 1",
-      "respuesta_correcta": "x > 1",
+      "respuesta_ia": "x > 1",
+      "respuesta_correcta": "x < 1",
       "regla": "Al dividir una desigualdad entre un número positivo el signo se queda igual; entre un número negativo, el signo se invierte.",
       "jugada": "sustituir",
       "evidencia": {
         "tipo": "valor_de_prueba",
         "desigualdad": {
-          "coef": -6,
+          "coef": 6,
           "b": 7,
           "op": "<",
-          "c": 1
+          "c": 13
         },
         "respuesta_ia": {
-          "op": "<",
+          "op": ">",
           "limite": 1
         }
       },
@@ -1923,43 +1921,43 @@
           "correcta": false
         },
         {
-          "texto": "Al dividir una desigualdad entre un número negativo hay que invertir el signo.",
+          "texto": "Al dividir entre un número positivo el signo se queda igual: solo se invierte con un negativo.",
           "correcta": true
         }
       ],
       "pistas": {
-        "acepto_error": "Toma un número que cumpla la respuesta de la IA, como x = 0, y sustitúyelo en la desigualdad original. ¿Se cumple?",
+        "acepto_error": "Toma un número que cumpla la respuesta de la IA, como x = 2, y sustitúyelo en la desigualdad original. ¿Se cumple?",
         "otra_linea": "Prueba un número en la desigualdad original y en cada paso: busca el primer paso donde ese número deja de dar lo mismo.",
         "prueba_no_cuadra": "Elige un número que cumpla la respuesta de la IA, sustitúyelo en la desigualdad original y fíjate si lo de la izquierda queda de verdad mayor o menor que lo de la derecha."
       },
       "verificacion": {
-        "coef": -6,
+        "coef": 6,
         "b": 7,
         "op": "<",
-        "c": 1,
+        "c": 13,
         "desigualdades": [
           [
-            "-6",
+            "6",
             "7",
             "<",
-            "1"
+            "13"
           ],
           [
-            "-6",
+            "6",
             "0",
             "<",
-            "-6"
-          ],
-          [
-            "1",
-            "0",
-            "<",
-            "1"
+            "6"
           ],
           [
             "1",
             "0",
-            "<",
+            ">",
+            "1"
+          ],
+          [
+            "1",
+            "0",
+            ">",
             "1"
           ]
         ]

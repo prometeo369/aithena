@@ -316,3 +316,12 @@ def test_lectura_atrapa_una_marca_que_no_corresponde():
 def test_la_demo_juega_tenis_lectura_y_el_control_de_los_tenis():
     assert a_json(BANCO, SEMILLA)["demo"] == [
         "porcentajes_sucesivos-demo-e", "atribucion_postura-demo-e", "porcentajes_sucesivos-demo-c"]
+
+
+def test_en_desigualdades_el_signo_del_coeficiente_no_delata_la_verdad():
+    # Antes, un coeficiente positivo solo aparecía en controles (auditoría de Neon, 24-nov).
+    casos = [c for c in BANCO if c.tipo == "desigualdad_negativo"]
+    for signo in (True, False):
+        verdades = {c.tiene_error for c in casos if (c.evidencia["desigualdad"]["coef"] > 0) == signo}
+        assert verdades == {True, False}, signo
+    assert all(1 not in c.niveles for c in casos if c.tiene_error and c.evidencia["desigualdad"]["coef"] > 0)

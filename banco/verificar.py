@@ -187,8 +187,8 @@ def _v_desigualdad_negativo(c: Caso) -> list[str]:
     p = _quiebre([s == real for s in conjuntos], c.linea_error)
     if c.tiene_error and len(set(conjuntos[c.linea_error - 1:])) != 1:
         p.append("las líneas posteriores al error no son coherentes con la línea alterada")
-    if c.tiene_error and coef > 0:
-        p.append("un caso con error de este tipo debe dividir entre un negativo")
+    if c.tiene_error and coef > 0 and 1 in c.niveles:
+        p.append("invertir el signo sin deber hacerlo no va en el nivel 1")
     lim, sentido = conjuntos[-1]
     if c.respuesta_correcta != f"x {real[1]} {num(real[0])}":
         p.append("respuesta_correcta no coincide con la solución recalculada")
@@ -204,7 +204,9 @@ def _v_desigualdad_negativo(c: Caso) -> list[str]:
         return [f"{t_coef} + {b} {op} {num(cc)}", f"{t_coef} {op} {num(cc - b)}",
                 [f"entre {entre}", f"x {op3} {num(cc - b)} ÷ {divisor}"], f"x {op3} {num(real[0])}"]
 
-    p += _texto(c.lineas, frags(op if (c.tiene_error and c.linea_error == 3) else real[1]), "la IA")
+    # El único error del tipo es el sentido al dividir: con un negativo la IA no invierte, con un
+    # positivo invierte sin deber. En los dos casos escribe el sentido contrario al real.
+    p += _texto(c.lineas, frags(_VOLTEAR[real[1]] if (c.tiene_error and c.linea_error == 3) else real[1]), "la IA")
     if c.tiene_error:
         p += _texto(c.solucion_correcta, frags(real[1]), "la solución")
     ev = c.evidencia
