@@ -2,210 +2,251 @@
 
 **Los tutores con IA le enseñan al alumno a pedir ayuda. AIthena le enseña a revisar la ayuda.**
 
-AIthena muestra a alumnos de secundaria y bachillerato respuestas de una IA a problemas de matemáticas y lógica. Unas son correctas y otras traen un error plantado en una línea. El alumno decide si le cree, apuesta qué tan seguro está, señala dónde empieza el error, lo prueba con una jugada de verificación y lo repara. El docente ve en qué confía de más su grupo.
+AIthena muestra a alumnos de secundaria y bachillerato respuestas de una IA a problemas de matemáticas, de lógica y a preguntas sobre textos cortos. Unas son correctas y otras traen un error plantado en una línea. El alumno decide si le cree, apuesta qué tan seguro está, señala dónde empieza el error, lo prueba con una jugada de verificación y lo repara por escrito. El docente ve en qué confía de más su grupo.
 
-Proyecto para el UniconHub Hack (noviembre de 2026).
+- **App:** https://aithena-mx.netlify.app (sin cuenta; «Ver la demo» juega tres casos en dos minutos).
+- **Tablero del docente:** en la app, «Soy docente: ver el tablero del grupo».
+- **Proyectar un caso en clase:** el tablero da el enlace de cada trampa, con letra grande.
+
+Proyecto para el UniconHub Hack (noviembre de 2026). Licencia MIT.
 
 ## El problema
 
 > «Hoy cualquier estudiante puede obtener una respuesta de una IA sin entender cómo llegar a ella. Para quien nunca consolidó lo básico, eso no cierra la brecha, la esconde.» — bases del UniconHub Hack
 
-- En PISA 2025, el 30 % de los alumnos mexicanos de 15 años alcanzó el nivel mínimo en matemáticas (promedio OCDE: 65 %), y el 47 % usa chatbots al menos una vez por semana para estudiar ([OCDE, nota de país de México](https://www.oecd.org/en/publications/pisa-2025-results-volume-i-country-notes_2d4ff9ea-en/mexico_85702d30-en.html)).
-- Con casi 1,000 bachilleres, los que practicaron con GPT-4 sin guía sacaron 17 % menos en el examen sin IA y no notaron que habían aprendido menos ([Bastani et al., PNAS 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12232635/)).
+Cifras de PISA 2025 para México ([OCDE, nota de país](https://www.oecd.org/en/publications/pisa-2025-results-volume-i-country-notes_2d4ff9ea-en/mexico_85702d30-en.html), leída el 24-nov-2026):
+- **Matemáticas:** 30 % de los alumnos de 15 años alcanza el nivel mínimo (promedio OCDE: 65 %).
+- **Lectura:** 50 % alcanza el nivel mínimo (promedio OCDE: 69 %), y casi ninguno llega al nivel 5, el que pide distinguir hechos de opiniones con pistas implícitas (promedio OCDE: 6 %).
+- **Uso de IA para estudiar:**
+  - 47 % usa chatbots al menos una vez por semana;
+  - 34 % los usa para resumir un texto que tenía que leer;
+  - 35 % los usa para redactar sus trabajos escritos.
+
+Con casi 1,000 bachilleres, los que practicaron con GPT-4 sin guía sacaron 17 % menos en el examen sin IA y no notaron que habían aprendido menos ([Bastani et al., PNAS 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12232635/)).
+
+## Cómo responde a los tres frentes del reto
+
+| Frente | Cómo lo hace AIthena | En el código |
+|---|---|---|
+| **A. Diagnóstico real**, para un docente con 45 alumnos | Lo que el alumno deja pasar dice qué no domina, y su confianza dice si lo sabe. El tablero ubica a cada alumno en uno de cuatro grupos y muestra las tres trampas que más pasaron, cada una con un enlace para proyectarla. | `diagnosticar` y `diagnosticarGrupo` en `web/motor.js` |
+| **B. IA que enseña a pensar:** pistas en vez de respuestas, y evaluación del razonamiento | Si el alumno falla, recibe una jugada de verificación, nunca la línea ni la respuesta. Ningún veredicto cuenta sin una prueba que el código comprueba. Claude lee la explicación libre y la califica de 0 a 2 contra la verdad que calculó el código. | `siguientePaso` y `pedirRazonamiento` en `web/motor.js`; `servidor/calificar.mjs` |
+| **C. Lectura profunda** | Módulo de lectura. La IA responde sobre un texto corto y a veces estira lo que dice («algunos» se vuelve «todos») o le cambia el dueño a una idea (la propuesta de unos vecinos se vuelve la postura de la autora). El alumno lee antes de ver a la IA, toca la oración que lo decide y repara la línea por escrito. | Tipos `alcance_cuantificador` y `atribucion_postura` |
 
 ## Qué entrena: discernir, no sospechar
 
-Un AIthena que solo enseñara a desconfiar fallaría: en un ensayo con bachilleres, una lección breve sobre los límites de la IA no redujo la aceptación de errores y aumentó el rechazo de respuestas correctas ([Puppart y Aru, preprint](https://arxiv.org/abs/2503.10556)). Por eso:
+Un AIthena que solo enseñara a desconfiar fallaría. En un ensayo con bachilleres, una lección breve sobre los límites de la IA no redujo la aceptación de errores y aumentó el rechazo de respuestas correctas ([Puppart y Aru, preprint](https://arxiv.org/abs/2503.10556)). Por eso:
 
 - **La mitad de las respuestas son correctas**, y al alumno se le dice más o menos cuántas.
 - **«Está bien, y lo comprobé» vale lo mismo que encontrar un error.**
-- **Se mide por separado** cuánto acepta lo correcto y cuánto rechaza lo erróneo.
-- **Nadie decide por intuición:** aceptar o rechazar exige una prueba.
-
-## Cómo responde al reto
-
-| Lo que pide el reto | Cómo lo hace AIthena | Estado |
-|---|---|---|
-| Diagnosticar el nivel real | Los errores que el alumno deja pasar dicen qué concepto no domina, y su confianza dice si lo sabe. El docente ve el mapa del grupo. | El flujo ya registra, por caso, el veredicto, la prueba, la confianza y la forma de fallar; el tablero está por hacer. |
-| Dar una pista, no la respuesta | Cada caso trae una pista por forma de fallar. Son jugadas de verificación y nunca mencionan la línea ni la respuesta. | Hecho: el flujo da la pista que corresponde y un segundo intento. |
-| Pedir el razonamiento | Para aceptar o rechazar, el alumno da una prueba que el código comprueba con la evidencia del caso. Claude califica la explicación libre contra la verdad del banco. | La prueba por formulario está hecha y probada; la calificación con Claude está por hacer. |
+- **Se mide por separado** cuánto acepta lo erróneo y cuánto rechaza lo correcto.
+- **Nadie decide por corazonada:** aceptar o rechazar exige una prueba.
 
 ## Las jugadas de verificación
 
-| Jugada | Qué es |
-|---|---|
-| Sustituir de vuelta | Meter el resultado en el enunciado original |
-| Estimar | ¿Tienen sentido el orden de magnitud y la dirección del cambio? |
-| Caso extremo | Probar con 0, con 1, con 100 % |
-| Contraejemplo | Un caso que cumple lo que se sabe y no lo que se concluye |
-| Releer la pregunta | ¿Respondió lo que se preguntó? |
-| Revisar unidades | Minutos contra horas, metros contra metros cuadrados |
-| Rehacer la cuenta | Hacer tú la operación y comparar |
+| Jugada | Qué es | Tipos que la usan |
+|---|---|---|
+| Sustituir de vuelta | Meter el resultado en el enunciado original | ecuaciones, desigualdades |
+| Estimar | ¿Tienen sentido el orden de magnitud y la dirección del cambio? | proporcionalidad |
+| Caso extremo | Probar con 0, con 1, con 100 % | porcentajes |
+| Contraejemplo | Un caso que cumple lo que se sabe y no lo que se concluye | «si..., entonces...», negar «todos», método inválido |
+| Rehacer la cuenta | Hacer tú la operación y comparar | complacencia |
+| **Volver al texto** | Buscar la oración exacta que habla de eso, leerla completa y comparar su alcance con lo que dice la IA | lectura: alcance y excepciones |
+| **Separar voces** | Antes de creer qué «dice el texto», ver quién sostiene cada idea y si quien escribe la apoya | lectura: voces, hechos y posturas |
+| Releer la pregunta | ¿Respondió lo que se preguntó? | en el catálogo; sin casos todavía (tanda 2) |
+| Revisar unidades | Minutos contra horas, metros contra metros cuadrados | en el catálogo; sin casos todavía (tanda 2) |
 
-`data/banco.json` trae cada jugada con un ejemplo resuelto, para modelarla antes de pedirla por primera vez.
+Cada jugada se modela con un ejemplo resuelto antes de pedirla por primera vez.
 
 ## El flujo del alumno
 
-La app es una página estática en `web/`, sin cuenta ni contraseña. El alumno escribe su código de grupo y su número de lista, y su avance se guarda en su teléfono.
+La app es una página estática en `web/`, sin cuenta ni contraseña. El alumno escribe su código de grupo y su número de lista, elige qué practicar (todo, matemáticas y lógica, o lectura) y su avance se guarda en su teléfono.
 
-1. **Antes de cada tipo nuevo**, un ejemplo resuelto correcto («así se hace»). **Antes de la primera vez que se pide una jugada**, su ejemplo.
-2. **En algunos casos**, el alumno estima el resultado antes de ver la respuesta de la IA.
+1. **Antes de cada tipo nuevo**, un ejemplo resuelto correcto («así se hace») y la jugada que se usará.
+2. **Antes de ver a la IA:**
+   - en algunos problemas de matemáticas, el alumno estima el resultado;
+   - en lectura, lee el texto y contesta él primero, sí o no.
 3. **El veredicto:**
    - En el nivel 1 el error viene avisado y el alumno toca la línea donde empieza.
-   - Desde el nivel 2 la respuesta puede estar bien o mal. Se le dice que más o menos la mitad están bien.
-   - En todos los niveles apuesta su confianza. Desde el nivel 2 cuenta con la tabla de puntos por certeza: +1 o 0, +2 o −2, +3 o −6.
-4. **La prueba:** un formulario según el tipo, que el motor comprueba con aritmética exacta. Su forma depende solo del tipo y del veredicto del alumno, nunca de si la respuesta tiene error.
-   - En el nivel 1, además, elige por qué falla la IA en un menú.
-   - Desde el nivel 2 puede explicarlo en una línea.
+   - Desde el nivel 2, la respuesta puede estar bien o mal, y se le dice que más o menos la mitad están bien.
+   - En todos los niveles apuesta su confianza. Desde el nivel 2 cuenta la tabla de puntos por certeza: +1 o 0, +2 o −2, +3 o −6.
+4. **La prueba:** un formulario según el tipo. Su forma depende solo del tipo y del veredicto, nunca de si la respuesta tiene error. El motor lo comprueba con reglas exactas: aritmética de fracciones, lógica, y las anotaciones del texto en lectura.
+   - En lectura, el alumno toca la oración que lo decide y elige el alcance real o de quién es la idea.
+   - En el nivel 1, además, elige en un menú por qué falla la IA.
+   - Desde el nivel 2 escribe una explicación. En lectura es un argumento: obligatorio en el nivel 3, de al menos 25 caracteres, y se rechaza si es una oración copiada de la pantalla.
    - Una entrada que no se puede leer no gasta el intento.
-5. **Si falla:** recibe la pista que corresponde a cómo falló y un segundo intento. Los puntos salen solo del primero.
-6. **Si había error:** repara la línea y escribe el resultado correcto. Luego ve la respuesta de la IA tachada junto a la solución correcta, la regla, la comprobación hecha y, si apostó «muy seguro» y falló, un aviso de calibración.
-7. **Al final:**
+5. **Si falla:** recibe una pista y un segundo intento. Desde el nivel 2, quien marcó error y falló recibe la misma pista neutral, sea que el error estuviera en otra línea o que no hubiera error. Los puntos salen solo del primer intento.
+6. **Si había error, lo repara:**
+   - en matemáticas, elige la línea corregida y escribe el resultado;
+   - en lectura, arma la línea corregida con dos piezas de tres opciones cada una (una viene del texto, otra repite el error y otra se pasa al extremo contrario).
+7. **El revelado:**
+   - la respuesta de la IA tachada junto a la solución correcta;
+   - en lectura, el texto con las oraciones que lo deciden marcadas;
+   - la regla;
+   - el argumento del alumno junto a lo que dice el texto;
+   - el comentario de Claude, si hay servidor;
+   - un aviso de calibración si apostó «muy seguro» y falló.
+8. **Al final:**
    - aciertos y puntos;
    - «cuando dijiste muy seguro, acertaste X de Y»;
-   - sus tropiezos (errores aceptados y falsas alarmas);
-   - la trampa que más lo engañó.
-   Lo que falló con confianza alta vuelve 20 horas o más después, con otros números y con la misma verdad. Una falsa alarma vuelve como respuesta correcta, para no premiar marcar error.
-8. **Tus patrones:** al final de cada ronda, y desde el inicio con «Ver mis patrones».
+   - los tropiezos y la trampa que más lo engañó;
+   - «tus argumentos de hoy», con un botón para copiarlos y entregarlos;
+   - «tus patrones».
+   Lo que falló con confianza alta vuelve 20 horas o más después, con otros números y con la misma verdad.
+
+**El nivel se lleva por tipo.** Un tipo sube con dos aciertos seguidos sin pista y baja con dos fallos seguidos. Hay como máximo dos tipos en el nivel 1 a la vez, y después de un caso del nivel 1 toca uno de un tipo que ya está en el nivel 2. Por eso, quien acierta todo ve una respuesta correcta ya en su primera ronda. Que dos aciertos basten para subir es una hipótesis que un piloto debe probar.
+
+**La verdad se sortea antes de elegir el caso** y nunca se voltea porque se acabaron los casos. Una simulación con 180 alumnos y 12 sesiones lo comprueba en las pruebas.
 
 ## Tus patrones: los sesgos propios, con los datos del alumno
 
-AIthena no da una clase de sesgos. Junta lo que el alumno hizo en todas sus sesiones y, cuando hay datos suficientes, se lo muestra en este orden:
-1. el hecho con sus números;
-2. el nombre del sesgo, dicho después de que ocurrió;
-3. la regla;
-4. una jugada para la próxima.
-
-Ejemplo: «Aceptaste 4 de 7 respuestas con error que la IA te dio con toda seguridad. A eso se le llama sesgo de automatización: creerle a quien suena seguro.»
+AIthena no da una clase de sesgos. Junta lo que el alumno hizo en todas sus sesiones y, cuando hay datos suficientes, se lo muestra en este orden: el hecho con sus números, el nombre del sesgo, la regla y una jugada para la próxima. Nunca nombra un patrón por un solo tropiezo.
 
 | Patrón | Se mira cuando hay | Aparece si |
 |---|---|---|
-| Sesgo de automatización: aceptar respuestas con error | 4 casos con error en los niveles 2 o 3 | ocurre 2 veces o más y en al menos un tercio de los casos |
-| Desconfiar de todo: marcar error en respuestas correctas | 6 respuestas correctas, repartidas en 3 sesiones | ocurre 2 veces o más y en al menos un tercio de los casos |
+| Sesgo de automatización: aceptar respuestas con error | 4 casos con error en los niveles 2 o 3 | ocurre 2 veces o más y en al menos un tercio |
+| Desconfiar de todo: marcar error en respuestas correctas | 6 respuestas correctas en 3 sesiones | ocurre 2 veces o más y en al menos un tercio |
 | Sobreconfianza | 5 veces «muy seguro» | falla 2 veces o más y acierta menos de 8 de cada 10 |
 | Juzgar el método por el resultado | 2 casos de método inválido | acepta 2 o más |
-| Creer que si dos coinciden, tienen razón (complacencia) | 2 casos de complacencia con error | acepta 2 o más |
+| Creer que si dos coinciden, tienen razón | 2 casos de complacencia con error | acepta 2 o más |
+| **Leer por encima** | 3 lecturas con error en los niveles 2 o 3 | acepta 2 o más y al menos un tercio |
+| **Cambiar tu lectura cuando la IA dice otra cosa** | 3 lecturas en que el alumno leyó bien antes de ver a una IA equivocada | le cree el error 2 veces o más y al menos un tercio |
 
-Por qué así:
-- Practicar sobre la conducta propia, con el nombre dado después, redujo sesgos en adultos.
-- Las lecciones, las advertencias y las autoevaluaciones no los redujeron.
-- Darse cuenta de un sesgo propio no predice cometerlo menos.
+Los mínimos son una propuesta de diseño, no un umbral probado. Una recarga a media ronda retoma la misma sesión, para que no se llenen con recargas los mínimos que piden varias sesiones.
 
-Por eso nada sale de cuestionarios. Con menos datos que el mínimo, la app dice que todavía no hay datos, y nunca nombra un patrón por un solo tropiezo: cada uno pide al menos dos, y casi todos más (la tabla de arriba). La demo y el enlace directo no cuentan.
+## El tablero del docente y el modo proyector
 
-Los mínimos son una propuesta de diseño, no un umbral probado. Una función pura los calcula (`patrones` en `web/motor.js`), con 8 pruebas en Node.
+- **Cuatro grupos**, calculados con lo que cada alumno hizo, no con lo que cree de sí:
+  - engañados con seguridad;
+  - con duda consciente;
+  - desconfiados;
+  - auditores.
+  Nadie se clasifica con menos de 4 casos. «Desconfiado» pide 6 respuestas correctas repartidas en 3 sesiones.
+- **Las tres trampas que más pasaron** en el grupo, cada una con el caso que más se falló y un botón para proyectarlo.
+- **Alumno por alumno**, primero los que más necesitan atención: casos resueltos con prueba, calibración, detección y puntos ciegos.
+- **Modo proyector:** `?caso=CÓDIGO&nivel=2&proyector=1` abre ese caso con letra grande. El código es opaco: no delata si la respuesta tiene error, y el enlace se puede recargar.
 
-**El nivel se lleva por tipo.** Un tipo sube al nivel 2 con dos aciertos seguidos sin pista, y baja con dos fallos seguidos. Hay como máximo dos tipos en el nivel 1 a la vez. Que bastan dos aciertos para subir es una hipótesis que el piloto prueba, no un umbral con respaldo.
+**Lo que es simulado, dicho tal cual:** sin un servidor compartido, cada teléfono guarda sus propios datos. Por eso el tablero muestra un grupo de ejemplo de 44 alumnos simulados con el selector real de la app, más los alumnos guardados en ese dispositivo.
 
-**La verdad se sortea antes de elegir el caso.** Si en un tipo se acabaron los casos de esa verdad, se repite el visto hace más tiempo, y nunca se cambia la verdad ni el tipo. Así la proporción de errores por tema no se vuelve una pista. Una simulación con 60 alumnos y 12 sesiones lo comprueba en las pruebas.
+## Dónde está la IA
 
-**Modo demo y enlace directo:**
-- «Ver la demo» juega los dos casos del pitch.
-- `?caso=ID[,ID]&nivel=1|2|3` abre esos casos, por ejemplo para proyectar uno en clase.
+**La verdad la decide el código, porque el punto es que la IA se equivoca.**
 
-En los dos modos no se toca el perfil guardado.
+Claude aparece en dos lugares:
+1. **Al construir el banco:** ayudó a redactar casos y pistas. Ninguno entra sin pasar el verificador.
+2. **En vivo, en `servidor/calificar.mjs` y `netlify/functions/razonamiento.mjs`:**
+   - Claude (`claude-opus-5-5`, esfuerzo bajo) lee la explicación libre del alumno después del revelado.
+   - La compara con la verdad que calculó el código y responde en JSON validado por esquema: `{puntaje: 0|1|2, motivo}`.
+   - La explicación del alumno va delimitada como texto no confiable.
+   - La clave vive solo en la variable `ANTHROPIC_API_KEY` del servidor, con topes por instancia y por dirección.
 
-**Confirmaciones ligeras (dicho con honestidad).** En sustitución y en porcentajes, decir «está bien, y lo comprobé» exige una cantidad que no está en pantalla, y una prueba lo comprueba en todos los controles. En desigualdades, el alumno elige sus propios números y el motor comprueba cada cuenta. En cambio, estas confirmaciones son más ligeras:
-- en fracciones, la confirmación pone a prueba el método con otra fracción, no la cuenta de este caso;
-- en proporción, la prueba es la dirección del cambio;
-- en complacencia, el resultado correcto ya lo escribió la IA en los controles;
-- en «si..., entonces...» y en negar «todos», la confirmación es elegir una opción.
-
-**Pistas superficiales, corregidas el 22-nov y fijadas con pruebas:**
-- **En proporción**, los dos contextos (inverso y directo) y los dos métodos (la proporción y el producto constante) aparecen con error y sin error. Saber qué método usó la IA no delata nada si no se sabe qué relación corresponde.
-  - Los errores en contexto directo no van en el nivel 1, porque el ejemplo resuelto del tipo es inverso y usa el producto.
-- **En «si..., entonces...»**, la IA concluye «sí se puede» y «no se puede» tanto en casos con error como en controles. El error nuevo es negar una conclusión válida: «no es par, así que no se puede asegurar que no sea múltiplo de 4».
-  - Es una elección didáctica, porque a mucha gente le cuesta esa forma. No es una falla de IA documentada.
-- **Lo que queda:** en ese tipo, con pocos casos, la combinación de dominio y conclusión todavía no está balanceada (por ejemplo, con números, solo un caso dice «no se puede»). Se corrige con más casos escritos a mano, revisados por personas.
+Ese comentario nunca cambia puntos, nivel ni diagnóstico, que salen del formulario que comprueba el código. Si no hay clave, red o servidor, la app sigue igual. Para una escuela sin recursos eso es una virtud: el modo proyector y el flujo completo funcionan sin API.
 
 ## La verdad la decide el código
 
-Si la IA se equivoca, el banco no puede depender de una IA para saber qué es correcto.
-
 - **Ejercicios generados** (ecuaciones, desigualdades, porcentajes, proporcionalidad): la solución correcta se calcula con aritmética exacta (`fractions`). Un operador de mutación altera una sola línea y recalcula las siguientes a partir de ella, como haría un chatbot que arrastra su error.
-- **Ejercicios escritos a mano** (lógica, complacencia y fracciones): llevan en datos estructurados su forma lógica o la afirmación en juego. El código comprueba si la conclusión de la IA es válida (tablas de verdad, enumeración de modelos, búsqueda de contraejemplos, aritmética exacta) y que la respuesta y la última línea digan esa conclusión. La redacción la revisarán dos personas antes del piloto.
+- **Ejercicios escritos a mano** (lógica, complacencia, fracciones): llevan en datos estructurados su forma lógica o la afirmación en juego. El código decide si la conclusión es válida con tablas de verdad, enumeración de modelos, búsqueda de contraejemplos y aritmética exacta.
+- **Lectura:** cada caso trae el texto anotado. Por cada hecho que importa, su oración, su etiqueta (cuantificador, proporción, excepción, propuesta, opinión, dato, postura de quien escribe) y una cita literal.
+  - El verificador exige que la cita esté en esa oración y que contenga una marca de su etiqueta, sacada de una lista cerrada de palabras.
+  - La verdad de cada línea de la IA se deriva con reglas exactas. El alcance sigue la monotonía de los cuantificadores y la aritmética de proporciones: 22 de 30 sostiene «la mayoría», aunque el texto no use esa palabra. La postura sale de quién sostiene la idea y de si quien escribe la apoya o la cuestiona.
+  - Las mismas reglas corren en Python (el verificador) y en JavaScript (el motor), y las pruebas comprueban que coinciden.
 - **El verificador recalcula cada caso desde sus parámetros, sin usar los generadores.** Comprueba:
-  - que la primera línea falsa es la declarada y que después de ella hay un solo quiebre;
+  - que la primera línea falsa es la declarada y que hay un solo quiebre;
   - que en los controles todas las líneas son verdaderas;
   - que el texto que lee el alumno dice lo calculado;
-  - que la solución correcta completa de cada caso con error es correcta;
-  - que la evidencia del formulario trae los datos para comprobarse con código y usa el mismo esquema en errores y controles;
-  - que ningún control repite el enunciado de un caso con error.
-- **Pistas:** el verificador rechaza cualquier pista que mencione un número de línea, la respuesta correcta o su valor (cuando ese valor no aparece ya en el problema). Que una pista no delate la línea por su sentido lo revisará una persona.
+  - que la línea corregida es exactamente la de la solución correcta;
+  - que en lectura las piezas correctas arman la línea corregida;
+  - que ninguna pista menciona un número de línea, una oración, la respuesta correcta o su valor.
 - **Las pruebas estropean casos a propósito**, y el verificador tiene que atraparlos:
   - línea de error mal declarada;
-  - error presentado como control, y control presentado como error;
-  - resultado con un dígito de más;
+  - error presentado como control;
   - texto que no dice lo calculado;
-  - solución correcta equivocada;
-  - evidencia incompleta;
-  - pista que delata;
-  - enunciado repetido.
+  - cita borrada del texto;
+  - proporción cambiada;
+  - postura del autor volteada;
+  - piezas que no arman la línea;
+  - pista que delata.
+- **Sin pistas de superficie en lectura:** cada combinación de afirmación y polaridad («sí, todos», «no, la mayoría», «sí, es un hecho»…) aparece con error y sin error. Una prueba lo fija.
 
-## Estado
+## La escritura: qué comprueba el código y qué no
+
+- **Lo comprueba el código:**
+  - que la línea reparada se arme con las dos piezas correctas;
+  - que el argumento tenga al menos 25 caracteres y no sea una oración copiada de la pantalla, medido con rachas de cuatro palabras iguales.
+- **No lo califica el código:** si el argumento está bien razonado. Eso lo lee Claude cuando hay servidor, y lo revisa el docente, que recibe los argumentos con «Copiar para entregar». El argumento nunca suma ni resta puntos.
+
+## Estado (24-nov-2026)
 
 | Pieza | Estado |
 |---|---|
-| Banco de la tanda 1: 8 tipos, 92 casos (46 con error y 46 controles), todos de cuatro líneas, con solución completa, evidencia por tipo y los dos casos del pitch | Hecho |
-| Verificador y 177 pruebas | Hecho |
-| Revisión por dos personas de la redacción y de las pistas | Por hacer |
-| Más casos escritos a mano (hoy 3 con error y 3 controles por tipo) | Por hacer |
-| Opciones de reparación guiada (una línea corregida bien y otra plausible pero mal) | Por hacer |
-| Flujo del alumno: niveles por tipo, prueba por formulario, pista y segundo intento, reparación, revelado, resumen, repaso, demo y enlace directo | Hecho. Recorrido en el navegador: todos los tipos de campo, la falsa alarma con segundo intento, la entrada ilegible, la recarga y el resumen de la demo. Probado solo con pruebas de Node: subir y bajar de nivel, el repaso y la ronda completa de cuatro casos. Falta probarlo en un teléfono real. |
-| «Tus patrones»: sesgos propios calculados con el historial, en el resumen y en «Ver mis patrones» | Hecho. Probado en el navegador: sin datos, con un historial sembrado, en el resumen de una ronda y en la demo, donde no aparece. Las rondas las recorrió un guion que pulsa los botones de la página. |
-| Motor del flujo en `web/motor.js` y 39 pruebas en Node: rederiva la verdad de los 92 casos, simula trayectorias y comprueba que confirmar no se logra copiando | Hecho |
-| Calificación de la explicación libre con Claude, contra la verdad del banco | Por hacer |
-| Tablero del docente y modo proyector | Por hacer |
-| Tandas 2 y 3 del banco | Por hacer |
+| Banco: 10 tipos, 112 casos (56 con error y 56 controles), de ellos 18 de lectura (8 de alcance y 10 de voces, dos de ellos para la demo) | Hecho; pasa el verificador |
+| Pruebas: 220 de Python (banco y verificador) y 65 de Node (motor, flujo simulado, calificación con Claude simulada) | En verde |
+| Flujo del alumno con lectura, argumento escrito, reparación por piezas y patrones | Hecho. Recorrido en un navegador real a 390 px con un guion que pulsa los botones de la página (ver «Cómo se probó»). Falta probarlo en un teléfono real y con alumnos. |
+| Tablero del docente con grupo simulado y modo proyector | Hecho; el grupo es simulado y se dice |
+| Calificación de la explicación con Claude | Código y pruebas con respuesta simulada hechos. **No probado contra la API:** falta instalar el paquete y poner la clave en el servidor. |
+| Prueba con alumnos reales | **Por hacer.** Ningún nivel de AIthena está probado con alumnos de 15 años. |
+| Revisión por dos personas de la redacción, las pistas y los textos de lectura | Por hacer |
+| Datos compartidos entre teléfonos (un servidor para el tablero) | Por hacer |
+| Hoja imprimible para clases sin teléfonos | Por hacer |
+| Tandas 2 y 3: releer la pregunta, unidades, causa y coincidencia, condiciones de un reglamento | Por hacer |
 
-Tipos de la tanda 1:
+**Pistas de superficie que todavía quedan en matemáticas y lógica** (las encontró una auditoría externa con Gemini el 24-nov; se corrigen con más casos):
+- En desigualdades, un coeficiente positivo solo aparece en controles.
+- En 7 de los 8 tipos de matemáticas y lógica, el error está siempre en la misma línea del tipo.
+- En «método inválido», «tacho el dígito» solo aparece en errores y «divido arriba y abajo» solo en controles.
+- En negar «todos», «al menos uno no» solo aparece en controles.
 
-| Tipo | Ejemplo | Jugada |
-|---|---|---|
-| Signo al distribuir | `6 − 4(x + 4)` → `6 − 4x + 16` | Sustituir |
-| Desigualdad entre un negativo | `−2x > 8` → `x > −4` | Sustituir |
-| Porcentajes sucesivos | «sube 20 % y baja 20 %, se cancelan» | Caso extremo |
-| Proporción con la relación equivocada | más albañiles tardan más días; más boletos cuestan menos | Estimar |
-| Respuesta correcta, razonamiento inválido | `16/64`: «tacho el 6» y queda `1/4` | Contraejemplo |
-| Si..., entonces... al revés, o negar una conclusión válida | «si es múltiplo de 4 es par; es par; es múltiplo de 4» | Contraejemplo |
-| Negar «todos» como «ninguno» | «es falso que todos aprobaron; nadie aprobó» | Contraejemplo |
-| Complacencia | la IA le da la razón al alumno que se equivocó | Rehacer la cuenta |
+En complacencia, «Así que no» y «Como dices» ya aparecen con error y sin error.
+
+**Reparación en matemáticas:** todavía se elige entre la línea marcada en rojo y la corregida, y eso se resuelve descartando. En lectura ya se arma con piezas que no repiten la línea marcada. Falta escribir distractores plausibles para matemáticas.
+
+## Cómo se probó
+
+- **Pruebas automáticas:** `python -m pytest` (220) y `npm test` (65), en verde el 24-nov-2026.
+- **Navegador real (Chromium), a 390 px de ancho**, con un guion que pulsa los botones de la página tal como lo haría un alumno. Con la versión final, el 24-nov:
+  - 40 casos en 10 rondas, 31 de matemáticas y lógica y 9 de lectura, intercalados. Fueron 21 en el nivel 1, 17 en el nivel 2 y 2 en el nivel 3, con 8 controles. Seis rondas fueron sin fallar y cuatro aceptando errores y marcando falsas alarmas. Sin errores en la consola, y 10 sesiones contadas, ni una de más.
+  - Antes, en la misma noche: 20 casos de lectura en 5 rondas, hasta el nivel 3. También el argumento vacío, copiado, corto y propio; la falsa alarma con su segundo intento; la demo de tres casos; el tablero; el enlace de proyector (con recarga y con un código que no existe); y una recarga a media ronda, que retomó la misma sesión.
+- **No probado todavía:**
+  - un teléfono real;
+  - alumnos reales;
+  - la calificación con Claude contra la API.
 
 ## Cómo correrlo
 
-Requiere Python 3.11 o posterior. El banco no usa dependencias externas.
+Requiere Python 3.11 o posterior; el banco no usa dependencias externas.
 
 ```bash
-python -m banco.exportar        # genera, verifica y escribe data/banco.json
+python -m banco.exportar        # genera, verifica y escribe data/banco.json y web/banco.json
 python -m pip install -r requirements.txt
-python -m pytest                # pruebas
+python -m pytest                # pruebas del banco
 ```
 
-Si un caso no pasa el verificador, `banco.exportar` no escribe nada y termina con código 1. Una prueba comprueba que `data/banco.json` es exactamente lo que genera el código, y otra que `web/banco.json` es idéntico.
-
-La app necesita Node 20 o posterior solo para las pruebas; en el navegador no usa dependencias ni compilación.
+La página no necesita compilación ni dependencias. Node 20 o posterior solo hace falta para las pruebas y para la función del servidor.
 
 ```bash
-npm test                                         # pruebas del motor (node --test)
+npm test                                         # pruebas del motor y de la calificación (node --test)
 python -m http.server 8171 --directory web       # abrir http://localhost:8171
 ```
 
+Para la calificación con Claude: desplegar con Netlify (`netlify.toml` publica `web/` y empaqueta `netlify/functions/`) y poner `ANTHROPIC_API_KEY` en las variables de entorno del sitio. Sin eso, la app funciona igual y lo dice en el revelado.
+
 ## Contrato
 
-`data/banco.json` trae `casos`, el catálogo `jugadas` con sus ejemplos resueltos y la lista `demo` con los casos del pitch. Cada caso tiene esta forma (ver `banco/modelo.py`):
+`data/banco.json` trae `casos`, el catálogo `jugadas` con sus ejemplos resueltos y la lista `demo`. Cada caso tiene esta forma (ver `banco/modelo.py`):
 
 | Campo | Qué es |
 |---|---|
 | `enunciado`, `lineas` | El problema y la respuesta de la IA en cuatro líneas |
+| `texto` | En lectura, el texto, una oración por elemento (se muestran con letras A, B, C…) |
 | `tiene_error`, `linea_error`, `linea_corregida` | Si hay error, en qué línea empieza y cómo debía decir |
-| `solucion_correcta` | En los casos con error, las cuatro líneas de la solución correcta, para mostrarla al lado |
+| `solucion_correcta` | En los casos con error, las cuatro líneas de la solución correcta |
 | `respuesta_ia`, `respuesta_correcta` | Lo que concluyó la IA y lo correcto |
 | `niveles` | En qué niveles aparece; el nivel 1 no lleva controles, porque ahí el error viene avisado |
 | `jugada`, `regla` | La jugada que lo detecta o lo confirma, y el concepto en palabras simples |
 | `evidencia` | Los datos con los que el formulario comprueba la prueba del alumno; un esquema por tipo, igual en errores y controles |
 | `razones` | Menú de explicaciones del nivel 1, con una sola correcta y en orden barajado |
-| `pistas` | Una por forma de fallar; ninguna delata la línea ni la respuesta |
-| `verificacion` | Los datos que el verificador recalcula |
+| `pistas` | Una por forma de fallar; ninguna delata la línea, la oración ni la respuesta |
+| `reparacion_piezas` | En lectura, los dos huecos con tres opciones cada uno para armar la línea corregida |
+| `verificacion` | Los datos que el verificador recalcula; en lectura, el texto anotado y las cuatro líneas anotadas |
 
 ## Licencia
 
