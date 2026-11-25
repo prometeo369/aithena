@@ -244,7 +244,8 @@ Las cuatro se endurecen pidiendo un paso intermedio que no esté en pantalla.
   - un teléfono real;
   - alumnos reales;
   - la calificación con Claude contra la API;
-  - la hoja impresa en papel.
+  - la hoja impresa en papel;
+  - el modo proyector en una pantalla ancha; solo se probó a 375 px.
 
 ## Cómo correrlo
 
