@@ -492,11 +492,11 @@
     ],
     "tiene_error": true,
     "linea_error": 3,
-    "linea_corregida": "Eso lo asegura la directora, pero aún no se ha comparado, así que no es un hecho comprobado.",
+    "linea_corregida": "La directora asegura que subieron, pero aún no se han comparado las calificaciones, así que no es un hecho comprobado.",
     "solucion_correcta": [
       "Desde agosto, la directora prohibió los celulares en el salón.",
       "En la junta con las familias, la directora habló de las calificaciones.",
-      "Eso lo asegura la directora, pero aún no se ha comparado, así que no es un hecho comprobado.",
+      "La directora asegura que subieron, pero aún no se han comparado las calificaciones, así que no es un hecho comprobado.",
       "No, no se puede asegurar como un hecho comprobado; es lo que asegura la directora."
     ],
     "respuesta_ia": "Sí, es un hecho comprobado.",
@@ -517,15 +517,15 @@
           "etiqueta": "De dónde sale la idea:",
           "opciones": [
             {
-              "texto": "Eso lo asegura la directora, pero aún no se ha comparado,",
+              "texto": "La directora asegura que subieron, pero aún no se han comparado las calificaciones,",
               "correcta": true
             },
             {
-              "texto": "Eso lo comprobó la escuela al comparar calificaciones,",
+              "texto": "La escuela comprobó que subieron al comparar las calificaciones,",
               "correcta": false
             },
             {
-              "texto": "Eso lo pidieron algunas familias en la junta escolar,",
+              "texto": "Algunas familias aseguraron que subieron en la junta escolar,",
               "correcta": false
             }
           ]
@@ -637,10 +637,10 @@
     ],
     "tiene_error": true,
     "linea_error": 2,
-    "linea_corregida": "La cifra sale del registro de entrada, así que el texto sí la da como un hecho.",
+    "linea_corregida": "La cifra de 2,300 personas sale del registro de entrada, así que el texto sí la da como un hecho.",
     "solucion_correcta": [
       "La feria del libro de la colonia Santa Rosa duró tres días.",
-      "La cifra sale del registro de entrada, así que el texto sí la da como un hecho.",
+      "La cifra de 2,300 personas sale del registro de entrada, así que el texto sí la da como un hecho.",
       "Lo del fracaso es solo la opinión de un vecino sobre la feria.",
       "Sí, el texto da como un hecho que llegaron 2,300 personas."
     ],
@@ -662,15 +662,15 @@
           "etiqueta": "De dónde sale la cifra:",
           "opciones": [
             {
-              "texto": "La cifra sale del registro de entrada,",
+              "texto": "La cifra de 2,300 personas sale del registro de entrada,",
               "correcta": true
             },
             {
-              "texto": "La cifra sale de lo que opinó un vecino,",
+              "texto": "La cifra de 2,300 personas sale de lo que opinó un vecino,",
               "correcta": false
             },
             {
-              "texto": "La cifra sale de lo que planean los organizadores,",
+              "texto": "La cifra de 2,300 personas sale de lo que planean los organizadores,",
               "correcta": false
             }
           ]
@@ -687,7 +687,7 @@
               "correcta": false
             },
             {
-              "texto": "así que el texto la da como un deseo.",
+              "texto": "así que el texto la da como un plan a futuro.",
               "correcta": false
             }
           ]
@@ -771,7 +771,7 @@
     ],
     "enunciado": "Según el texto, ¿el autor de la nota apoya la propuesta del club de tareas?",
     "lineas": [
-      "Las alumnas de 3.° C propusieron abrir un club de tareas en la biblioteca.",
+      "Un grupo de alumnas de 3.° C propuso abrir un club de tareas en la biblioteca.",
       "Su razón es que muchos compañeros no tienen dónde estudiar con calma en casa.",
       "El autor de la nota respalda la idea y recuerda que la biblioteca ya tiene mesas y wifi.",
       "Sí, el autor de la nota apoya la propuesta del club de tareas."
@@ -822,7 +822,7 @@
         {
           "rol": "contexto",
           "oracion_ref": 1,
-          "cita_linea": "propusieron abrir un club de tareas"
+          "cita_linea": "propuso abrir un club de tareas"
         },
         {
           "rol": "contexto",
@@ -959,11 +959,11 @@
     ],
     "tiene_error": true,
     "linea_error": 3,
-    "linea_corregida": "La propuesta es de una cadena de tiendas, y la autora la cuestiona: la cooperativa ya vende comida.",
+    "linea_corregida": "La propuesta es de una cadena de tiendas, y la autora la cuestiona: la cooperativa ya vende comida más sana.",
     "solucion_correcta": [
       "Una cadena de tiendas propuso vender comida rápida dentro de las escuelas.",
       "Sus representantes dicen que los alumnos tendrían comida caliente a buen precio.",
-      "La propuesta es de una cadena de tiendas, y la autora la cuestiona: la cooperativa ya vende comida.",
+      "La propuesta es de una cadena de tiendas, y la autora la cuestiona: la cooperativa ya vende comida más sana.",
       "No, la autora no apoya la propuesta; la cuestiona."
     ],
     "respuesta_ia": "Sí, la autora la apoya.",
@@ -1001,7 +1001,7 @@
           "etiqueta": "Qué hace la autora con ella:",
           "opciones": [
             {
-              "texto": "y la autora la cuestiona: la cooperativa ya vende comida.",
+              "texto": "y la autora la cuestiona: la cooperativa ya vende comida más sana.",
               "correcta": true
             },
             {

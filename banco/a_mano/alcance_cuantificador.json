@@ -57,7 +57,7 @@
               "correcta": false
             },
             {
-              "texto": "Como el comité revisó los salones el viernes,",
+              "texto": "Como la bitácora anotó a los seis grupos de tercero,",
               "correcta": false
             }
           ]
@@ -200,11 +200,11 @@
               "correcta": true
             },
             {
-              "texto": "Como 8 de los 30 leen en su teléfono,",
+              "texto": "Como el texto no escribe «mayoría» en ninguna parte,",
               "correcta": false
             },
             {
-              "texto": "Como 22 es casi el total de los 30 del club,",
+              "texto": "Como los 30 jóvenes del club prefieren el papel,",
               "correcta": false
             }
           ]
@@ -480,15 +480,15 @@
     ],
     "tiene_error": true,
     "linea_error": 3,
-    "linea_corregida": "Como 18 no llega a la mitad de 40, que es 20, el museo ganó, pero no lo eligió la mayoría del grupo.",
+    "linea_corregida": "Como 18 no llega a la mitad de 40, que es 20, la mayoría del grupo no votó por el museo.",
     "solucion_correcta": [
       "Los 40 alumnos de 2.° A votaron a dónde ir de excursión.",
       "Según el conteo, 18 de los 40 votos fueron para el museo de ciencias.",
-      "Como 18 no llega a la mitad de 40, que es 20, el museo ganó, pero no lo eligió la mayoría del grupo.",
-      "No: el museo ganó, pero no lo eligió la mayoría del grupo."
+      "Como 18 no llega a la mitad de 40, que es 20, la mayoría del grupo no votó por el museo.",
+      "No: el museo tuvo más votos, pero no lo eligió la mayoría del grupo."
     ],
     "respuesta_ia": "Sí se puede asegurar.",
-    "respuesta_correcta": "No: el museo ganó sin la mayoría.",
+    "respuesta_correcta": "No: tuvo más votos, pero no la mayoría.",
     "regla": "Ganar no es lo mismo que tener la mayoría: «la mayoría» es más de la mitad del total, no solo más votos que cada uno de los otros.",
     "jugada": "volver_al_texto",
     "evidencia": {
@@ -509,11 +509,11 @@
               "correcta": true
             },
             {
-              "texto": "Como el museo tuvo más votos que el planetario,",
+              "texto": "Como 18 supera la mitad de los 40 votos del grupo,",
               "correcta": false
             },
             {
-              "texto": "Como los 40 alumnos del grupo votaron,",
+              "texto": "Como el museo tuvo más votos que cada otro lugar,",
               "correcta": false
             }
           ]
@@ -522,15 +522,15 @@
           "etiqueta": "Qué se concluye:",
           "opciones": [
             {
-              "texto": "el museo ganó, pero no lo eligió la mayoría del grupo.",
+              "texto": "la mayoría del grupo no votó por el museo.",
               "correcta": true
             },
             {
-              "texto": "el museo ganó y lo eligió la mayoría del grupo.",
+              "texto": "la mayoría del grupo sí votó por el museo.",
               "correcta": false
             },
             {
-              "texto": "ningún alumno del grupo eligió el museo.",
+              "texto": "nadie del grupo votó por el museo.",
               "correcta": false
             }
           ]
@@ -621,12 +621,12 @@
     ],
     "tiene_error": true,
     "linea_error": 4,
-    "linea_corregida": "Sí, se puede asegurar que todos terminaron antes del recreo, porque la bibliotecaria anotó que todos acabaron a tiempo.",
+    "linea_corregida": "Sí, se puede asegurar que todos terminaron antes del recreo, porque así lo anotó la bibliotecaria, sin excepciones.",
     "solucion_correcta": [
       "Al maratón de lectura se inscribieron los cinco grupos de primero.",
       "Cada grupo leyó un cuento distinto el miércoles.",
       "La bibliotecaria anotó que todos los grupos inscritos terminaron de leer antes del recreo.",
-      "Sí, se puede asegurar que todos terminaron antes del recreo, porque la bibliotecaria anotó que todos acabaron a tiempo."
+      "Sí, se puede asegurar que todos terminaron antes del recreo, porque así lo anotó la bibliotecaria, sin excepciones."
     ],
     "respuesta_ia": "No se puede asegurar.",
     "respuesta_correcta": "Sí se puede asegurar.",
@@ -650,7 +650,7 @@
               "correcta": true
             },
             {
-              "texto": "No, el texto no permite asegurar que todos acabaran a tiempo,",
+              "texto": "No, el texto no permite asegurar que todos terminaran antes del recreo,",
               "correcta": false
             },
             {
@@ -663,7 +663,7 @@
           "etiqueta": "Por qué:",
           "opciones": [
             {
-              "texto": "porque la bibliotecaria anotó que todos acabaron a tiempo.",
+              "texto": "porque así lo anotó la bibliotecaria, sin excepciones.",
               "correcta": true
             },
             {

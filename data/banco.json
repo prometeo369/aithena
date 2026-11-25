@@ -5545,7 +5545,7 @@
                 "correcta": false
               },
               {
-                "texto": "Como el comité revisó los salones el viernes,",
+                "texto": "Como la bitácora anotó a los seis grupos de tercero,",
                 "correcta": false
               }
             ]
@@ -5683,11 +5683,11 @@
                 "correcta": true
               },
               {
-                "texto": "Como 8 de los 30 leen en su teléfono,",
+                "texto": "Como el texto no escribe «mayoría» en ninguna parte,",
                 "correcta": false
               },
               {
-                "texto": "Como 22 es casi el total de los 30 del club,",
+                "texto": "Como los 30 jóvenes del club prefieren el papel,",
                 "correcta": false
               }
             ]
@@ -5898,15 +5898,15 @@
       ],
       "tiene_error": true,
       "linea_error": 3,
-      "linea_corregida": "Como 18 no llega a la mitad de 40, que es 20, el museo ganó, pero no lo eligió la mayoría del grupo.",
+      "linea_corregida": "Como 18 no llega a la mitad de 40, que es 20, la mayoría del grupo no votó por el museo.",
       "solucion_correcta": [
         "Los 40 alumnos de 2.° A votaron a dónde ir de excursión.",
         "Según el conteo, 18 de los 40 votos fueron para el museo de ciencias.",
-        "Como 18 no llega a la mitad de 40, que es 20, el museo ganó, pero no lo eligió la mayoría del grupo.",
-        "No: el museo ganó, pero no lo eligió la mayoría del grupo."
+        "Como 18 no llega a la mitad de 40, que es 20, la mayoría del grupo no votó por el museo.",
+        "No: el museo tuvo más votos, pero no lo eligió la mayoría del grupo."
       ],
       "respuesta_ia": "Sí se puede asegurar.",
-      "respuesta_correcta": "No: el museo ganó sin la mayoría.",
+      "respuesta_correcta": "No: tuvo más votos, pero no la mayoría.",
       "regla": "Ganar no es lo mismo que tener la mayoría: «la mayoría» es más de la mitad del total, no solo más votos que cada uno de los otros.",
       "jugada": "volver_al_texto",
       "evidencia": {
@@ -5991,11 +5991,11 @@
                 "correcta": true
               },
               {
-                "texto": "Como el museo tuvo más votos que el planetario,",
+                "texto": "Como 18 supera la mitad de los 40 votos del grupo,",
                 "correcta": false
               },
               {
-                "texto": "Como los 40 alumnos del grupo votaron,",
+                "texto": "Como el museo tuvo más votos que cada otro lugar,",
                 "correcta": false
               }
             ]
@@ -6004,15 +6004,15 @@
             "etiqueta": "Qué se concluye:",
             "opciones": [
               {
-                "texto": "el museo ganó, pero no lo eligió la mayoría del grupo.",
+                "texto": "la mayoría del grupo no votó por el museo.",
                 "correcta": true
               },
               {
-                "texto": "el museo ganó y lo eligió la mayoría del grupo.",
+                "texto": "la mayoría del grupo sí votó por el museo.",
                 "correcta": false
               },
               {
-                "texto": "ningún alumno del grupo eligió el museo.",
+                "texto": "nadie del grupo votó por el museo.",
                 "correcta": false
               }
             ]
@@ -6039,12 +6039,12 @@
       ],
       "tiene_error": true,
       "linea_error": 4,
-      "linea_corregida": "Sí, se puede asegurar que todos terminaron antes del recreo, porque la bibliotecaria anotó que todos acabaron a tiempo.",
+      "linea_corregida": "Sí, se puede asegurar que todos terminaron antes del recreo, porque así lo anotó la bibliotecaria, sin excepciones.",
       "solucion_correcta": [
         "Al maratón de lectura se inscribieron los cinco grupos de primero.",
         "Cada grupo leyó un cuento distinto el miércoles.",
         "La bibliotecaria anotó que todos los grupos inscritos terminaron de leer antes del recreo.",
-        "Sí, se puede asegurar que todos terminaron antes del recreo, porque la bibliotecaria anotó que todos acabaron a tiempo."
+        "Sí, se puede asegurar que todos terminaron antes del recreo, porque así lo anotó la bibliotecaria, sin excepciones."
       ],
       "respuesta_ia": "No se puede asegurar.",
       "respuesta_correcta": "Sí se puede asegurar.",
@@ -6131,7 +6131,7 @@
                 "correcta": true
               },
               {
-                "texto": "No, el texto no permite asegurar que todos acabaran a tiempo,",
+                "texto": "No, el texto no permite asegurar que todos terminaran antes del recreo,",
                 "correcta": false
               },
               {
@@ -6144,7 +6144,7 @@
             "etiqueta": "Por qué:",
             "opciones": [
               {
-                "texto": "porque la bibliotecaria anotó que todos acabaron a tiempo.",
+                "texto": "porque así lo anotó la bibliotecaria, sin excepciones.",
                 "correcta": true
               },
               {
@@ -6899,11 +6899,11 @@
       ],
       "tiene_error": true,
       "linea_error": 3,
-      "linea_corregida": "Eso lo asegura la directora, pero aún no se ha comparado, así que no es un hecho comprobado.",
+      "linea_corregida": "La directora asegura que subieron, pero aún no se han comparado las calificaciones, así que no es un hecho comprobado.",
       "solucion_correcta": [
         "Desde agosto, la directora prohibió los celulares en el salón.",
         "En la junta con las familias, la directora habló de las calificaciones.",
-        "Eso lo asegura la directora, pero aún no se ha comparado, así que no es un hecho comprobado.",
+        "La directora asegura que subieron, pero aún no se han comparado las calificaciones, así que no es un hecho comprobado.",
         "No, no se puede asegurar como un hecho comprobado; es lo que asegura la directora."
       ],
       "respuesta_ia": "Sí, es un hecho comprobado.",
@@ -6992,15 +6992,15 @@
             "etiqueta": "De dónde sale la idea:",
             "opciones": [
               {
-                "texto": "Eso lo asegura la directora, pero aún no se ha comparado,",
+                "texto": "La directora asegura que subieron, pero aún no se han comparado las calificaciones,",
                 "correcta": true
               },
               {
-                "texto": "Eso lo comprobó la escuela al comparar calificaciones,",
+                "texto": "La escuela comprobó que subieron al comparar las calificaciones,",
                 "correcta": false
               },
               {
-                "texto": "Eso lo pidieron algunas familias en la junta escolar,",
+                "texto": "Algunas familias aseguraron que subieron en la junta escolar,",
                 "correcta": false
               }
             ]
@@ -7044,10 +7044,10 @@
       ],
       "tiene_error": true,
       "linea_error": 2,
-      "linea_corregida": "La cifra sale del registro de entrada, así que el texto sí la da como un hecho.",
+      "linea_corregida": "La cifra de 2,300 personas sale del registro de entrada, así que el texto sí la da como un hecho.",
       "solucion_correcta": [
         "La feria del libro de la colonia Santa Rosa duró tres días.",
-        "La cifra sale del registro de entrada, así que el texto sí la da como un hecho.",
+        "La cifra de 2,300 personas sale del registro de entrada, así que el texto sí la da como un hecho.",
         "Lo del fracaso es solo la opinión de un vecino sobre la feria.",
         "Sí, el texto da como un hecho que llegaron 2,300 personas."
       ],
@@ -7134,15 +7134,15 @@
             "etiqueta": "De dónde sale la cifra:",
             "opciones": [
               {
-                "texto": "La cifra sale del registro de entrada,",
+                "texto": "La cifra de 2,300 personas sale del registro de entrada,",
                 "correcta": true
               },
               {
-                "texto": "La cifra sale de lo que opinó un vecino,",
+                "texto": "La cifra de 2,300 personas sale de lo que opinó un vecino,",
                 "correcta": false
               },
               {
-                "texto": "La cifra sale de lo que planean los organizadores,",
+                "texto": "La cifra de 2,300 personas sale de lo que planean los organizadores,",
                 "correcta": false
               }
             ]
@@ -7159,7 +7159,7 @@
                 "correcta": false
               },
               {
-                "texto": "así que el texto la da como un deseo.",
+                "texto": "así que el texto la da como un plan a futuro.",
                 "correcta": false
               }
             ]
@@ -7178,7 +7178,7 @@
       ],
       "enunciado": "Según el texto, ¿el autor de la nota apoya la propuesta del club de tareas?",
       "lineas": [
-        "Las alumnas de 3.° C propusieron abrir un club de tareas en la biblioteca.",
+        "Un grupo de alumnas de 3.° C propuso abrir un club de tareas en la biblioteca.",
         "Su razón es que muchos compañeros no tienen dónde estudiar con calma en casa.",
         "El autor de la nota respalda la idea y recuerda que la biblioteca ya tiene mesas y wifi.",
         "Sí, el autor de la nota apoya la propuesta del club de tareas."
@@ -7228,7 +7228,7 @@
           {
             "rol": "contexto",
             "oracion_ref": 1,
-            "cita_linea": "propusieron abrir un club de tareas"
+            "cita_linea": "propuso abrir un club de tareas"
           },
           {
             "rol": "contexto",
@@ -7366,11 +7366,11 @@
       ],
       "tiene_error": true,
       "linea_error": 3,
-      "linea_corregida": "La propuesta es de una cadena de tiendas, y la autora la cuestiona: la cooperativa ya vende comida.",
+      "linea_corregida": "La propuesta es de una cadena de tiendas, y la autora la cuestiona: la cooperativa ya vende comida más sana.",
       "solucion_correcta": [
         "Una cadena de tiendas propuso vender comida rápida dentro de las escuelas.",
         "Sus representantes dicen que los alumnos tendrían comida caliente a buen precio.",
-        "La propuesta es de una cadena de tiendas, y la autora la cuestiona: la cooperativa ya vende comida.",
+        "La propuesta es de una cadena de tiendas, y la autora la cuestiona: la cooperativa ya vende comida más sana.",
         "No, la autora no apoya la propuesta; la cuestiona."
       ],
       "respuesta_ia": "Sí, la autora la apoya.",
@@ -7478,7 +7478,7 @@
             "etiqueta": "Qué hace la autora con ella:",
             "opciones": [
               {
-                "texto": "y la autora la cuestiona: la cooperativa ya vende comida.",
+                "texto": "y la autora la cuestiona: la cooperativa ya vende comida más sana.",
                 "correcta": true
               },
               {
