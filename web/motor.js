@@ -798,13 +798,35 @@ export function siguientePaso(caso, forma, { nivel = 1, banco = null } = {}) {
  */
 export function pedirRazonamiento(caso, veredicto, nivel) {
   const forma = formulario(caso, veredicto);
+  const lectura = esLectura(caso);
   return {
     ...forma,
     razones: nivel === 1 && veredicto === "error" ? caso.razones : [],
     explicacionLibre: nivel >= 2,
-    preguntaLibre: veredicto === "bien" ? "¿qué comprobaste?" : "¿por qué falla la IA?",
+    // En lectura, la explicación es un argumento escrito: obligatorio en el nivel 3, con un mínimo de
+    // largo y sin copiar de la pantalla. Nunca suma ni resta puntos.
+    preguntaLibre: lectura
+      ? (veredicto === "bien" ? "con tus palabras, por qué el texto sí sostiene lo que dice la IA" : "con tus palabras, por qué esa línea no se sostiene con el texto")
+      : (veredicto === "bien" ? "¿qué comprobaste?" : "¿por qué falla la IA?"),
+    tituloLibre: lectura ? "Tu argumento" : "En una línea",
+    obligatorioLibre: lectura && nivel >= 3,
+    minimoLibre: lectura ? AJUSTES.MIN_ARGUMENTO : 0,
     maxExplicacion: AJUSTES.MAX_EXPLICACION,
   };
+}
+
+/**
+ * Revisa el argumento escrito antes de aceptar el intento: devuelve null si está bien, o el aviso.
+ * Un aviso no gasta el intento.
+ */
+export function revisarArgumento(caso, veredicto, nivel, texto) {
+  const pide = pedirRazonamiento(caso, veredicto, nivel);
+  const t = String(texto ?? "").trim();
+  if (!pide.explicacionLibre) return null;
+  if (!t) return pide.obligatorioLibre ? "En este nivel escribes tu argumento antes de revisar tu prueba." : null;
+  if (pide.minimoLibre && t.length < pide.minimoLibre) return `Escribe al menos ${pide.minimoLibre} caracteres: una idea completa.`;
+  if (esCopiadoDePantalla(t, caso)) return "Reescribe la idea con tus propias palabras en lugar de copiar una oración de la pantalla.";
+  return null;
 }
 
 /** Pista que se puede pedir antes de intentar: la jugada del tipo, igual para errores y controles. */
@@ -1068,7 +1090,27 @@ export const AJUSTES = {
   HORAS_PARA_REPASO: 20,
   NIVEL_MAX: 3,
   MAX_EXPLICACION: 240,
+  MIN_ARGUMENTO: 25,
 };
+
+/**
+ * Código corto y opaco de un caso, para enlaces y para proyectar: el id termina en -e o -c y
+ * delataba la verdad en la barra de direcciones o en un QR (auditoría de Neon, 24-nov). FNV-1a.
+ */
+export function codigoCaso(id) {
+  let h = 0x811c9dc5;
+  for (const ch of String(id)) {
+    h ^= ch.codePointAt(0);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(36).padStart(7, "0").slice(-7);
+}
+
+/** Lee una lista de ids o de códigos y devuelve los ids que existen en el banco. */
+export function idsDelEnlace(banco, lista) {
+  const porCodigo = new Map(banco.casos.map((c) => [codigoCaso(c.id), c.id]));
+  return lista.map((x) => (banco.casos.some((c) => c.id === x) ? x : porCodigo.get(x) ?? null)).filter(Boolean);
+}
 
 /** Orden en que se presentan los tipos nuevos. */
 export const CURRICULO = [

@@ -65,9 +65,12 @@ function casoNuevo() {
     faltan: [],
     rep: null,
     repEleccion: null,
+    repPiezas: [null, null],
     repFinal: null,
     repResultado: null,
     registro: null,
+    primeraLectura: null,
+    avisoArgumento: null,
   };
 }
 
@@ -92,7 +95,10 @@ function claveDelFormulario() {
 }
 
 function historial() {
-  if (E.clave) return almacen.leer(`${E.clave}:registros`) ?? [];
+  if (E.clave) {
+    const h = almacen.leer(`${E.clave}:registros`);
+    return Array.isArray(h) ? h : [];
+  }
   return E.sesion?.registros ?? [];
 }
 
@@ -121,7 +127,8 @@ function empezar(demo) {
     E.perfil = M.perfilNuevo();
   } else {
     E.clave = claveDelFormulario();
-    E.perfil = almacen.leer(E.clave) ?? M.perfilNuevo();
+    E.perfil = M.normalizarPerfil(almacen.leer(E.clave), E.banco);
+    almacen.escribir("aithena:ultimo", { grupo: E.grupo, lista: E.lista });
   }
   E.sesion = M.crearSesion(E.banco, E.perfil, { demo, semilla: Date.now() >>> 0, ahora: Date.now(), areas: areasElegidas() });
   avanzar();
@@ -140,26 +147,34 @@ function avanzar() {
 }
 
 function entrarAlCaso() {
-  if (ESQUEMAS_CON_ESTIMACION.has(E.paso.caso.evidencia.tipo) && E.c.intentos.length === 0) ir("estimacion");
+  // En lectura, el alumno lee y contesta él primero, antes de ver la respuesta de la IA.
+  if (M.esLectura(E.paso.caso) && E.c.intentos.length === 0 && E.c.primeraLectura === null) ir("leer");
+  else if (ESQUEMAS_CON_ESTIMACION.has(E.paso.caso.evidencia.tipo) && E.c.intentos.length === 0) ir("estimacion");
   else ir("caso");
 }
 
 function revisarPrueba() {
   const { caso, nivel } = E.paso;
   const c = E.c;
-  for (const campo of M.formulario(caso, c.veredicto).campos) {
-    if (campo.tipo === "modelo" && !c.respuestas[campo.id]) c.respuestas[campo.id] = Array(campo.n).fill(true);
-  }
-  const ev = M.evaluarIntento(caso, { veredicto: c.veredicto, linea: c.linea, prueba: c.respuestas });
+  // Un modelo que no se tocó no se rellena solo: falta completarlo y el intento no cuenta.
+  const ev = M.evaluarIntento(caso, { veredicto: c.veredicto, linea: c.linea, prueba: c.respuestas }, { nivel, banco: E.banco });
   if (!ev.completo) {
     c.faltan = ev.faltan;
     render(false);
     document.querySelector(".campo.invalido input, .campo.invalido button")?.focus();
     return;
   }
-  if (nivel === 1 && c.veredicto === "error" && c.razon === null) {
+  const pide = M.pedirRazonamiento(caso, c.veredicto, nivel);
+  if (pide.razones.length && c.razon === null) {
     c.faltan = ["razon"];
     render(false);
+    return;
+  }
+  c.avisoArgumento = M.revisarArgumento(caso, c.veredicto, nivel, c.explicacion);
+  if (c.avisoArgumento) {
+    c.faltan = ["explicacion"];
+    render(false);
+    document.getElementById("explicacion")?.focus();
     return;
   }
   c.faltan = [];
@@ -176,8 +191,22 @@ function otroIntento() {
   c.linea = null;
   c.respuestas = {};
   c.razon = null;
+  c.explicacion = "";
+  c.avisoArgumento = null;
   c.faltan = [];
   ir("caso");
+}
+
+/** Cambiar de «está bien» a «tiene error» (o al revés) borra la prueba y el argumento del otro veredicto. */
+function fijarVeredicto(veredicto, linea) {
+  const c = E.c;
+  if (c.veredicto && c.veredicto !== veredicto) {
+    c.respuestas = {};
+    c.explicacion = "";
+    c.razon = null;
+  }
+  c.veredicto = veredicto;
+  c.linea = linea;
 }
 
 function despuesDeIntentos() {
@@ -198,10 +227,12 @@ function cerrar() {
     razonCorrecta: c.razonCorrecta,
     explicacion: c.explicacion,
     reparacion: c.repResultado ? { linea: c.repResultado.lineaOk, final: c.repResultado.finalOk } : null,
+    primeraLectura: c.primeraLectura,
   });
   if (E.clave) {
     almacen.escribir(E.clave, E.sesion.perfil);
-    const historial = almacen.leer(`${E.clave}:registros`) ?? [];
+    const previo = almacen.leer(`${E.clave}:registros`);
+    const historial = Array.isArray(previo) ? previo : [];
     historial.push({ ...c.registro, cuando: new Date().toISOString(), estimacion: c.estimacion });
     almacen.escribir(`${E.clave}:registros`, historial.slice(-500));
   }
@@ -228,6 +259,25 @@ function lineasFijas(lineas, { marcar = null, tachar = null, correcta = null, no
     const nota = notas[n] ? `<span class="nota-linea ${notas[n].clase}">${esc(notas[n].texto)}</span>` : "";
     return `<div class="${clases.join(" ")}"><span class="linea-num">${n}</span><span><span class="linea-texto">${esc(t)}</span>${nota}</span></div>`;
   }).join("");
+}
+
+/**
+ * El texto de un caso de lectura, una oración por renglón con su letra. Con `accion`, cada oración es
+ * un botón (para la prueba); `marcada` resalta la elegida y `clave` las que deciden (al revelar).
+ */
+function bloqueTexto(caso, { accion = null, marcada = null, clave = [], titulo = "El texto" } = {}) {
+  if (!M.esLectura(caso)) return "";
+  const filas = caso.texto.map((t, i) => {
+    const n = i + 1;
+    const clases = ["oracion"];
+    if (clave.includes(n)) clases.push("clave");
+    const contenido = `<span class="oracion-letra">${M.letra(n)}</span><span>${esc(t)}</span>`;
+    if (accion) {
+      return `<button type="button" class="${clases.join(" ")}" data-accion="${accion}" data-valor="${n}" aria-pressed="${marcada === n}">${contenido}</button>`;
+    }
+    return `<div class="${clases.join(" ")}">${contenido}</div>`;
+  }).join("");
+  return `<div class="texto-lectura"><div class="burbuja-titulo">${esc(titulo)}</div>${filas}</div>`;
 }
 
 function burbujaIA(lineas, opciones = {}, titulo = "Respuesta de la IA") {
@@ -259,6 +309,10 @@ function campoDeFormulario(campo, valor, invalido) {
   if (campo.tipo === "opcion") {
     const botones = campo.opciones.map((o) => botonOpcion("campo-opcion", o.id, o.texto, valor === o.id, `data-campo="${campo.id}"`)).join("");
     return `<fieldset class="grupo ${invalido ? "campo invalido" : ""}"><legend>${esc(campo.etiqueta)}</legend><div class="opciones">${botones}</div></fieldset>`;
+  }
+  if (campo.tipo === "oracion") {
+    return `<fieldset class="grupo ${invalido ? "campo invalido" : ""}"><legend>${esc(campo.etiqueta)}: tócala en el texto</legend>
+      ${bloqueTexto(E.paso.caso, { accion: "campo-oracion", marcada: Number(valor) || null })}</fieldset>`;
   }
   if (campo.tipo === "modelo") {
     const modelo = valor ?? Array(campo.n).fill(true);
@@ -311,14 +365,15 @@ function bloquePatrones(lista, { conTitulo = true } = {}) {
 const PANTALLAS = {
   inicio() {
     return `
+      ${E.aviso === "enlace" ? '<div class="aviso error" role="alert"><strong>No se encontró el caso del enlace.</strong>Revisa el código o pide a tu docente un enlace nuevo.</div>' : ""}
       <h1>Revisa a la IA antes de creerle</h1>
       <p>Las IA responden con mucha seguridad, también cuando se equivocan. Aquí entrenas a decidir cuándo creerle, a encontrar dónde falla y a comprobarlo tú.</p>
       <div class="acciones">
-        <button type="button" class="boton" data-accion="demo">Ver la demo (2 casos)</button>
+        <button type="button" class="boton" data-accion="demo">Ver la demo (${E.banco.demo.length} casos)</button>
       </div>
       <div class="tarjeta">
         <ul class="lista-plana">
-          <li>Verás respuestas de una IA a problemas de matemáticas y lógica. Unas están bien y otras tienen un error en una línea.</li>
+          <li>Verás respuestas de una IA a problemas de matemáticas y lógica, y a preguntas sobre textos cortos. Unas están bien y otras tienen un error en una línea.</li>
           <li>Para decir que una respuesta está bien o que tiene un error, das una prueba. Aquí nadie decide por corazonada.</li>
           <li>Equivocarte es parte del entrenamiento: cada tropiezo te dice qué revisar.</li>
         </ul>
@@ -348,9 +403,10 @@ const PANTALLAS = {
         <span class="etiqueta">Antes de empezar: así se hace</span>
         <h2>${esc(p.caso.tema[0].toUpperCase() + p.caso.tema.slice(1))}</h2>
         <p class="enunciado">${esc(p.caso.enunciado)}</p>
+        ${bloqueTexto(p.caso, { clave: M.esLectura(p.caso) ? M.lecturaCorrecta(p.caso).oraciones : [] })}
         ${burbujaIA(p.caso.lineas, {}, "Solución correcta")}
         <div class="regla"><strong>La regla:</strong> ${esc(p.caso.regla)}</div>
-        <p class="sub">Enseguida verás una respuesta de la IA sobre lo mismo. Esa sí trae un error.</p>
+        <p class="sub">Enseguida verás una respuesta de la IA del mismo tipo. Esa sí trae un error.</p>
         <button type="button" class="boton principal ancho" data-accion="seguir-previo">${ultimo ? "Ver el caso" : "Seguir"}</button>`;
     }
     return `
@@ -360,6 +416,23 @@ const PANTALLAS = {
       <div class="ejemplo">${p.ejemplo.map((l) => `<p>${esc(l)}</p>`).join("")}</div>
       <p class="sub">Esta jugada te va a servir en el caso que sigue, y con cualquier chatbot.</p>
       <button type="button" class="boton principal ancho" data-accion="seguir-previo">${ultimo ? "Ver el caso" : "Seguir"}</button>`;
+  },
+
+  leer() {
+    const { caso } = E.paso;
+    return `
+      ${progreso()}
+      <span class="etiqueta">Primero lee tú</span>
+      <p class="enunciado">${esc(caso.enunciado)}</p>
+      ${bloqueTexto(caso)}
+      <div class="tarjeta">
+        <p><strong>Antes de ver la respuesta de la IA, ¿qué contestas tú?</strong></p>
+        <div class="opciones tres">
+          ${botonOpcion("leer", "si", "Sí", false)}
+          ${botonOpcion("leer", "no", "No", false)}
+        </div>
+        <p class="sub">No cuenta para tus puntos. Sirve para tener tu propia lectura antes de ver la de la IA.</p>
+      </div>`;
   },
 
   estimacion() {
@@ -416,7 +489,9 @@ const PANTALLAS = {
       ${progreso()}
       ${segundo ? '<span class="etiqueta">Segundo intento</span>' : ""}
       <p class="enunciado">${esc(caso.enunciado)}</p>
+      ${bloqueTexto(caso)}
       ${c.estimacion ? `<p class="sub">Tu estimación: ${esc(c.estimacion)}</p>` : ""}
+      ${c.primeraLectura ? `<p class="sub">Tu lectura antes de ver a la IA: ${c.primeraLectura === "si" ? "sí" : "no"}.</p>` : ""}
       <div class="aviso info">${instruccion}</div>
       <div class="burbuja"><div class="burbuja-titulo">Respuesta de la IA</div>${lineas}</div>
       ${bien}
@@ -436,11 +511,13 @@ const PANTALLAS = {
       ? `<fieldset class="grupo ${c.faltan.includes("razon") ? "campo invalido" : ""}"><legend>¿Por qué falla la IA?</legend><div class="opciones">
           ${forma.razones.map((r, i) => botonOpcion("razon", i, r.texto, c.razon === i)).join("")}</div></fieldset>` : "";
     const explicacion = forma.explicacionLibre ? `
-      <div class="campo"><label for="explicacion">En una línea: ${esc(forma.preguntaLibre)} <span class="sub">(opcional)</span></label>
+      <div class="campo ${c.faltan.includes("explicacion") ? "invalido" : ""}"><label for="explicacion">${esc(forma.tituloLibre)}: ${esc(forma.preguntaLibre)} <span class="sub">(${forma.obligatorioLibre ? "obligatorio en este nivel" : "opcional"}; no suma ni resta puntos)</span></label>
         <textarea id="explicacion" maxlength="${forma.maxExplicacion}" data-campo-texto="explicacion">${esc(c.explicacion)}</textarea>
         <span class="contador" id="contador">${c.explicacion.length}/${forma.maxExplicacion}</span></div>` : "";
-    const faltan = c.faltan.length
-      ? `<div class="aviso error" role="alert"><strong>Falta completar algo</strong>Revisa los campos marcados. Si un número no se pudo leer, escríbelo así: −3, 12, 0.5 o 3/4. Esto no cuenta como intento.</div>` : "";
+    const faltan = c.avisoArgumento
+      ? `<div class="aviso error" role="alert"><strong>Revisa tu argumento</strong>${esc(c.avisoArgumento)} Esto no cuenta como intento.</div>`
+      : c.faltan.length
+        ? `<div class="aviso error" role="alert"><strong>Falta completar algo</strong>Revisa los campos marcados. Si un número no se pudo leer, escríbelo así: −3, 12, 0.5 o 3/4. Esto no cuenta como intento.</div>` : "";
     return `
       ${progreso()}
       <span class="etiqueta">Tu prueba</span>
@@ -486,6 +563,28 @@ const PANTALLAS = {
     const rep = c.rep;
     const r = c.repResultado;
     const cerrada = Boolean(r?.completa);   // si faltó el resultado, todo sigue editable
+    if (rep.piezas) {
+      // Lectura: el alumno arma la línea corregida con dos piezas y la ve armarse mientras elige.
+      const huecos = rep.piezas.map((h, i) => `
+        <fieldset class="grupo"><legend>${esc(h.etiqueta)}</legend><div class="opciones">
+          ${h.opciones.map((o, j) => botonOpcion("rep-pieza", `${i}:${j}`, o.texto, c.repPiezas[i] === j, cerrada ? "disabled" : "")).join("")}
+        </div></fieldset>`).join("");
+      const elegidas = c.repPiezas.map((j, i) => (j === null ? "…" : rep.piezas[i].opciones[j].texto));
+      const lista = c.repPiezas.every((j) => j !== null);
+      const resultado = r && r.completa ? `
+        <div class="aviso ${r.lineaOk ? "bien" : "error"}"><strong>${r.lineaOk ? "Así debía decir la línea." : "Así debía decir la línea:"}</strong>${r.lineaOk ? "" : esc(caso.linea_corregida)}</div>
+        <button type="button" class="boton principal ancho" data-accion="cerrar">Ver la solución completa</button>` : "";
+      return `
+        ${progreso()}
+        <span class="etiqueta">Repárala por escrito</span>
+        ${bloqueTexto(caso)}
+        ${burbujaIA(caso.lineas, { marcar: rep.linea, notas: { [rep.linea]: { clase: "error", texto: "Aquí empieza el error" } } })}
+        <p><strong>Arma cómo debía decir la línea ${rep.linea}:</strong></p>
+        ${huecos}
+        <div class="armada" aria-live="polite">${esc(elegidas.join(" "))}</div>
+        ${cerrada ? "" : `<button type="button" class="boton principal ancho" data-accion="reparar" ${lista ? "" : "disabled"}>Revisar mi reparación</button>`}
+        ${resultado}`;
+    }
     const opciones = rep.opciones.map((o, i) => botonOpcion("rep-linea", i, o.texto, c.repEleccion === i, cerrada ? "disabled" : "")).join("");
     let final = "";
     if (rep.final?.tipo === "numero") {
@@ -535,6 +634,19 @@ const PANTALLAS = {
     } else {
       bloque = `<h2>La respuesta de la IA estaba bien</h2>${burbujaIA(caso.lineas)}`;
     }
+    if (M.esLectura(caso)) {
+      bloque = `${bloqueTexto(caso, { clave: M.lecturaCorrecta(caso).oraciones, titulo: "El texto (en color, las oraciones que lo deciden)" })}${bloque}`;
+      if (c.primeraLectura) {
+        const acerto = (c.primeraLectura === "si") === M.textoSostiene(caso);
+        bloque += `<p class="sub">Antes de ver a la IA contestaste «${c.primeraLectura === "si" ? "sí" : "no"}»: ${acerto ? "tu primera lectura era correcta." : "tu primera lectura no era la correcta."}</p>`;
+      }
+    }
+    const argumento = c.explicacion.trim() ? `
+      <div class="lado-a-lado">
+        <div class="tarjeta"><span class="etiqueta">${M.esLectura(caso) ? "Tu argumento" : "Tu explicación"}</span><p>${esc(c.explicacion.trim())}</p></div>
+        <div class="tarjeta"><span class="etiqueta">Lo que dice el texto</span><p>${esc(M.comprobacion(caso))}</p></div>
+      </div>
+      <p class="sub">Compáralos: ¿nombraste qué dice el texto sin estirarlo? ¿Dejaste claro de quién es la idea? Tu argumento queda guardado para que lo revise tu docente.</p>` : "";
     const aviso = M.avisoCalibracion(caso, c.confianza, primero.forma, primero.acierto);
     const apuesta = nivel === 1
       ? "En el nivel 1, acertar vale 1 punto con cualquier confianza."
@@ -543,14 +655,18 @@ const PANTALLAS = {
     if (reg.cambio_nivel > 0) {
       nivelTexto = `<div class="aviso bien"><strong>Subes al nivel ${nivel + 1} en ${esc(caso.tema)}.</strong>${nivel + 1 === 2 ? "Desde ahora, las respuestas de este tema pueden estar bien o tener un error." : "Desde ahora, la pista llega solo después de tu primer intento."}</div>`;
     } else if (reg.cambio_nivel < 0) {
-      nivelTexto = `<div class="aviso pista"><strong>Vuelves al nivel ${nivel - 1} en ${esc(caso.tema)}.</strong>Repasa la solución correcta de arriba. El siguiente caso de este tema trae el error avisado.</div>`;
+      // Al bajar al nivel 2 el error no viene avisado; solo el nivel 1 lo avisa (auditoría de Neon, 24-nov).
+      const repasa = caso.tiene_error ? "Repasa la solución correcta de arriba. " : "";
+      nivelTexto = nivel - 1 === 1
+        ? `<div class="aviso pista"><strong>Vuelves al nivel 1 en ${esc(caso.tema)}.</strong>${repasa}El siguiente caso de este tema trae el error avisado.</div>`
+        : `<div class="aviso pista"><strong>Vuelves al nivel 2 en ${esc(caso.tema)}.</strong>${repasa}Vuelves a tener la pista antes de intentar; las respuestas todavía pueden estar bien o tener un error.</div>`;
     }
     const ultimo = E.sesion.registros.length >= E.sesion.total;
     return `
       ${progreso()}
       ${bloque}
       <div class="regla"><strong>La regla:</strong> ${esc(caso.regla)}</div>
-      <div class="tarjeta"><span class="etiqueta">La comprobación</span><p>${esc(M.comprobacion(caso))}</p></div>
+      ${argumento || `<div class="tarjeta"><span class="etiqueta">La comprobación</span><p>${esc(M.comprobacion(caso))}</p></div>`}
       ${aviso ? `<div class="aviso info">${esc(aviso)}</div>` : ""}
       <p>Puntos de este caso: <span class="puntos">${conSigno(reg.puntos)}</span>. <span class="sub">${esc(apuesta)}</span></p>
       ${nivelTexto}
@@ -576,7 +692,7 @@ const PANTALLAS = {
       <div class="tarjeta trampa">
         <p><strong>${t.fallaron} de ${t.vieron}</strong> alumnos dejaron pasar o no pudieron probar un error de <strong>${esc(t.tema)}</strong>.</p>
         <p class="sub">${esc(t.regla)}</p>
-        <a class="boton" href="?caso=${encodeURIComponent(t.caso)}&nivel=2&proyector=1" target="_blank" rel="noopener">Proyectar el caso que más se falló</a>
+        <a class="boton" href="?caso=${M.codigoCaso(t.caso)}&nivel=2&proyector=1" target="_blank" rel="noopener">Proyectar el caso que más se falló</a>
       </div>`).join("") || "<p>Sin datos todavía.</p>";
     const prioridad = d.fichas
       .filter((f) => f.diagnostico.cuadrante !== "datos_insuficientes")
@@ -641,6 +757,13 @@ const PANTALLAS = {
         <p class="sub">Jugada para practicar: ${esc(r.trampa.nombre_jugada)}.</p></div>` : "";
     const repaso = !E.sesion.fija && E.sesion.perfil.repasos.length
       ? '<p class="sub">Lo que fallaste estando muy seguro va a volver en unos días, con otros números.</p>' : "";
+    const conArgumento = E.sesion.registros.filter((x) => x.explicacion && x.explicacion.trim());
+    const argumentos = conArgumento.length ? `
+      <div class="tarjeta"><h3>Tus argumentos de hoy</h3>
+        <ul class="lista-plana">${conArgumento.map((x) => `<li>${esc(x.explicacion.trim())}</li>`).join("")}</ul>
+        <button type="button" class="boton" data-accion="copiar-argumentos">Copiar para entregar</button>
+        <span class="sub" id="copiado" aria-live="polite"></span>
+      </div>` : "";
     return `
       <h1>${E.sesion.demo ? "Así funciona AIthena" : E.sesion.fija ? "Caso revisado" : "Tu ronda"}</h1>
       <div class="cifras">
@@ -652,6 +775,7 @@ const PANTALLAS = {
       <div class="tarjeta"><h3>Tu confianza</h3>${r.frases_confianza.map((f) => `<p>${esc(f)}</p>`).join("") || "<p>Sin datos.</p>"}</div>
       <div class="tarjeta"><h3>Tus tropiezos al revisar</h3>${tropiezos}${conPista}</div>
       ${trampa}
+      ${argumentos}
       ${E.sesion.fija ? "" : bloquePatrones(M.patrones(historial(), E.banco))}
       ${repaso}
       <div class="acciones">
@@ -694,7 +818,7 @@ raiz.addEventListener("click", (evento) => {
       ir("patrones");
       break;
     case "empezar-desde-patrones":
-      E.perfil = almacen.leer(E.clave) ?? M.perfilNuevo();
+      E.perfil = M.normalizarPerfil(almacen.leer(E.clave), E.banco);
       E.sesion = M.crearSesion(E.banco, E.perfil, { semilla: Date.now() >>> 0, ahora: Date.now(), areas: areasElegidas() });
       avanzar();
       break;
@@ -712,16 +836,35 @@ raiz.addEventListener("click", (evento) => {
       ir("caso");
       break;
     case "sin-estimar": ir("caso"); break;
+    case "leer":
+      c.primeraLectura = valor === "si" ? "si" : "no";
+      ir("caso");
+      break;
     case "linea":
-      c.veredicto = "error";
-      c.linea = Number(valor);
+      fijarVeredicto("error", Number(valor));
       render(false);
       break;
     case "bien":
-      c.veredicto = "bien";
-      c.linea = null;
+      fijarVeredicto("bien", null);
       render(false);
       break;
+    case "campo-oracion": c.respuestas.oracion = valor; render(false); break;
+    case "rep-pieza": {
+      const [i, j] = valor.split(":").map(Number);
+      c.repPiezas[i] = j;
+      render(false);
+      break;
+    }
+    case "copiar-argumentos": {
+      const texto = E.sesion.registros.filter((x) => x.explicacion && x.explicacion.trim())
+        .map((x, i) => `${i + 1}. ${x.explicacion.trim()}`).join("\n");
+      const marca = document.getElementById("copiado");
+      navigator.clipboard?.writeText(texto).then(
+        () => { if (marca) marca.textContent = " Copiado."; },
+        () => { if (marca) marca.textContent = " No se pudo copiar; selecciónalo y cópialo a mano."; },
+      );
+      break;
+    }
     case "confianza": c.confianza = Number(valor); render(false); break;
     case "pista":
       c.pistaJugada = M.pistaDeJugada(E.banco, E.paso.caso.tipo);
@@ -746,7 +889,9 @@ raiz.addEventListener("click", (evento) => {
     case "despues": despuesDeIntentos(); break;
     case "rep-linea": c.repEleccion = Number(valor); render(false); break;
     case "reparar": {
-      const eleccion = c.rep.opciones[c.repEleccion].texto;
+      const eleccion = c.rep.piezas
+        ? c.repPiezas.map((j, i) => (j === null ? null : c.rep.piezas[i].opciones[j].texto))
+        : c.rep.opciones[c.repEleccion].texto;
       c.repResultado = M.comprobarReparacion(E.paso.caso, eleccion, c.repFinal);
       render(false);
       break;
@@ -811,14 +956,18 @@ raiz.addEventListener("keydown", (evento) => {
 // No usa ni cambia el perfil guardado.
 function colaDelEnlace() {
   const q = new URLSearchParams(location.search);
-  const ids = (q.get("caso") || "").split(",").map((x) => x.trim()).filter(Boolean);
-  if (!ids.length) return null;
+  const pedidos = (q.get("caso") || "").split(",").map((x) => x.trim()).filter(Boolean);
+  if (!pedidos.length) return null;
   // Modo proyector: letra grande para el salón; el flujo es el mismo.
   if (q.get("proyector") === "1") document.body.classList.add("proyector");
-  // Los ids terminan en -e o -c: se borran de la barra de direcciones para no delatar la verdad
-  // si el caso se proyecta.
-  history.replaceState(null, "", location.pathname);
-  return { cola: ids, nivelCola: Number(q.get("nivel")) || 2 };
+  // Se aceptan ids o códigos opacos (M.codigoCaso). Un id termina en -e o -c y delata la verdad:
+  // si llegó un id, se cambia en la barra por su código, que se puede recargar y proyectar.
+  const ids = M.idsDelEnlace(E.banco, pedidos);
+  if (pedidos.some((x) => /-(e|c)$/.test(x)) && ids.length) {
+    q.set("caso", ids.map(M.codigoCaso).join(","));
+    history.replaceState(null, "", `${location.pathname}?${q}`);
+  }
+  return { cola: ids, nivelCola: Number(q.get("nivel")) || 2, pedidos: pedidos.length };
 }
 
 async function cargar() {
@@ -826,12 +975,21 @@ async function cargar() {
     const respuesta = await fetch("banco.json", { cache: "no-cache" });
     if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
     E.banco = await respuesta.json();
+    const ultimo = almacen.leer("aithena:ultimo");
+    if (ultimo && typeof ultimo === "object") {
+      E.grupo = String(ultimo.grupo ?? "");
+      E.lista = String(ultimo.lista ?? "");
+    }
     const enlace = colaDelEnlace();
     if (enlace) {
       E.clave = null;
       E.perfil = M.perfilNuevo();
-      E.sesion = M.crearSesion(E.banco, E.perfil, { ...enlace, semilla: Date.now() >>> 0 });
+      E.sesion = M.crearSesion(E.banco, E.perfil, { cola: enlace.cola, nivelCola: enlace.nivelCola, semilla: Date.now() >>> 0 });
       if (E.sesion.total) { avanzar(); return; }
+      ir("inicio");
+      E.aviso = "enlace";
+      render(false);
+      return;
     }
     ir("inicio");
   } catch (error) {

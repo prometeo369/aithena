@@ -293,6 +293,38 @@ textarea { min-height: 72px; resize: vertical; }
 .ejemplo { font-family: var(--letra); background: var(--ia); border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; }
 .ejemplo p { margin: 0 0 4px; }
 
+/* Lectura: el texto, una oración por renglón con su letra */
+.texto-lectura {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-left: 4px solid var(--acento);
+  border-radius: var(--radio);
+  padding: 8px;
+  margin: 0 0 14px;
+}
+.oracion {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 8px;
+  align-items: start;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  padding: 6px;
+  margin: 0;
+}
+button.oracion { cursor: pointer; min-height: 44px; }
+button.oracion:hover { background: var(--acento-suave); }
+button.oracion[aria-pressed="true"] { border-color: var(--acento); background: var(--acento-suave); }
+.oracion.clave { border-color: var(--bien); background: var(--bien-suave); }
+.oracion-letra { font-weight: 700; color: var(--acento); }
+.armada { background: var(--ia); border: 1px dashed var(--ia-borde); border-radius: 8px; padding: 10px 12px; margin: 0 0 14px; min-height: 48px; }
+.campo.invalido textarea { outline: 2px solid var(--error); outline-offset: 2px; }
+
 /* Tablero del docente */
 .cuadrantes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
 .cuadrante { background: var(--superficie); border: 1px solid var(--borde); border-top: 4px solid var(--borde); border-radius: var(--radio); padding: 12px; }
