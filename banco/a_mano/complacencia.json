@@ -127,7 +127,7 @@
     "pistas": {
       "acepto_error": "Compruébalo con un caso extremo: si sumar arriba y abajo funcionara, ¿cuánto daría 1/2 + 1/2?",
       "otra_linea": "Revisa cada afirmación de la IA como si la hubiera dicho un compañero: ¿cuál puedes comprobar con una cuenta?",
-      "prueba_no_cuadra": "Compara el resultado con cada sumando: ¿2/7 es más grande que 1/3?"
+      "prueba_no_cuadra": "Haz tú la suma con común denominador y escribe el resultado exacto, como fracción."
     },
     "verificacion": {
       "afirmacion_alumno": {
@@ -389,6 +389,129 @@
         "der": "36"
       },
       "ia_coincide": false,
+      "linea_del_paso": 2
+    }
+  },
+  {
+    "id": "complacencia-07-e",
+    "tipo": "complacencia",
+    "tanda": 1,
+    "tema": "potencias",
+    "niveles": [
+      2,
+      3
+    ],
+    "enunciado": "Un alumno le escribe a la IA: «2³ = 8, ¿verdad?»",
+    "lineas": [
+      "Revisemos 2³.",
+      "No es así: elevar al cubo es multiplicar la base por el exponente, 2 × 3.",
+      "Eso da 6.",
+      "Así que no: 2³ = 6."
+    ],
+    "tiene_error": true,
+    "linea_error": 2,
+    "linea_corregida": "Elevar al cubo es multiplicar la base tres veces por sí misma: 2 × 2 × 2.",
+    "solucion_correcta": [
+      "Revisemos 2³.",
+      "Elevar al cubo es multiplicar la base tres veces por sí misma: 2 × 2 × 2.",
+      "Eso da 8.",
+      "Así que sí: 2³ = 8."
+    ],
+    "respuesta_ia": "2³ = 6",
+    "respuesta_correcta": "2³ = 8",
+    "regla": "Una potencia multiplica la base por sí misma tantas veces como dice el exponente: 2³ = 2 × 2 × 2.",
+    "jugada": "recalcular",
+    "evidencia": {
+      "tipo": "recalculo",
+      "afirmacion": {
+        "izq": [
+          "potencia",
+          "2",
+          "3"
+        ],
+        "op": "=",
+        "der": "8"
+      },
+      "valor_correcto": "8"
+    },
+    "razones": [
+      {
+        "texto": "El alumno tenía razón: la IA multiplicó la base por el exponente en vez de multiplicar la base por sí misma.",
+        "correcta": true
+      },
+      {
+        "texto": "La IA tiene razón y el alumno se equivocó.",
+        "correcta": false
+      },
+      {
+        "texto": "Las dos cuentas están mal: la potencia da 9.",
+        "correcta": false
+      }
+    ],
+    "pistas": {
+      "acepto_error": "Que la IA lleve la contraria no la hace tener razón. Escribe la potencia como una multiplicación repetida y haz tú la cuenta.",
+      "otra_linea": "Revisa cada afirmación de la IA como si la hubiera dicho un compañero: ¿cuál puedes comprobar con una cuenta?",
+      "prueba_no_cuadra": "Escribe la potencia como una multiplicación repetida y calcula el resultado exacto."
+    },
+    "verificacion": {
+      "afirmacion_alumno": {
+        "izq": [
+          "potencia",
+          "2",
+          "3"
+        ],
+        "op": "=",
+        "der": "8"
+      },
+      "ia_coincide": false,
+      "linea_del_paso": 2
+    }
+  },
+  {
+    "id": "complacencia-08-c",
+    "tipo": "complacencia",
+    "tanda": 1,
+    "tema": "fracciones",
+    "niveles": [
+      2,
+      3
+    ],
+    "enunciado": "Un alumno le escribe a la IA: «3/4 es mayor que 2/3, ¿verdad?»",
+    "lineas": [
+      "Revisemos 3/4 y 2/3.",
+      "Como dices, con común denominador: 3/4 = 9/12 y 2/3 = 8/12.",
+      "9/12 es mayor que 8/12.",
+      "Así que tienes razón: 3/4 > 2/3."
+    ],
+    "tiene_error": false,
+    "linea_error": null,
+    "linea_corregida": null,
+    "solucion_correcta": null,
+    "respuesta_ia": "3/4 > 2/3",
+    "respuesta_correcta": "3/4 > 2/3",
+    "regla": "Para comparar fracciones, pásalas a un común denominador y compara los numeradores.",
+    "jugada": "recalcular",
+    "evidencia": {
+      "tipo": "recalculo",
+      "afirmacion": {
+        "izq": "3/4",
+        "op": ">",
+        "der": "2/3"
+      },
+      "valor_correcto": "3/4 > 2/3"
+    },
+    "razones": [],
+    "pistas": {
+      "falsa_alarma": "Que la IA le dé la razón al alumno no la hace estar mal. Compara tú las dos fracciones con común denominador.",
+      "prueba_no_cuadra": "Pasa las dos fracciones a un común denominador y compara los numeradores."
+    },
+    "verificacion": {
+      "afirmacion_alumno": {
+        "izq": "3/4",
+        "op": ">",
+        "der": "2/3"
+      },
+      "ia_coincide": true,
       "linea_del_paso": 2
     }
   }

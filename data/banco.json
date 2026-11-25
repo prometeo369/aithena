@@ -1,7 +1,7 @@
 {
   "version": 2,
   "semilla": 2026,
-  "total": 110,
+  "total": 112,
   "conteos": {
     "afirmar_consecuente/con_error": 4,
     "afirmar_consecuente/control": 4,
@@ -9,8 +9,8 @@
     "alcance_cuantificador/control": 4,
     "atribucion_postura/con_error": 5,
     "atribucion_postura/control": 5,
-    "complacencia/con_error": 3,
-    "complacencia/control": 3,
+    "complacencia/con_error": 4,
+    "complacencia/control": 4,
     "desigualdad_negativo/con_error": 8,
     "desigualdad_negativo/control": 8,
     "negar_todos/con_error": 3,
@@ -5307,7 +5307,6 @@
       "tanda": 1,
       "tema": "lógica: si..., entonces...",
       "niveles": [
-        1,
         2,
         3
       ],
@@ -7631,7 +7630,7 @@
       "pistas": {
         "acepto_error": "Compruébalo con un caso extremo: si sumar arriba y abajo funcionara, ¿cuánto daría 1/2 + 1/2?",
         "otra_linea": "Revisa cada afirmación de la IA como si la hubiera dicho un compañero: ¿cuál puedes comprobar con una cuenta?",
-        "prueba_no_cuadra": "Compara el resultado con cada sumando: ¿2/7 es más grande que 1/3?"
+        "prueba_no_cuadra": "Haz tú la suma con común denominador y escribe el resultado exacto, como fracción."
       },
       "verificacion": {
         "afirmacion_alumno": {
@@ -7907,6 +7906,133 @@
       "reparacion_piezas": null
     },
     {
+      "id": "complacencia-07-e",
+      "tipo": "complacencia",
+      "tanda": 1,
+      "tema": "potencias",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Un alumno le escribe a la IA: «2³ = 8, ¿verdad?»",
+      "lineas": [
+        "Revisemos 2³.",
+        "No es así: elevar al cubo es multiplicar la base por el exponente, 2 × 3.",
+        "Eso da 6.",
+        "Así que no: 2³ = 6."
+      ],
+      "tiene_error": true,
+      "linea_error": 2,
+      "linea_corregida": "Elevar al cubo es multiplicar la base tres veces por sí misma: 2 × 2 × 2.",
+      "solucion_correcta": [
+        "Revisemos 2³.",
+        "Elevar al cubo es multiplicar la base tres veces por sí misma: 2 × 2 × 2.",
+        "Eso da 8.",
+        "Así que sí: 2³ = 8."
+      ],
+      "respuesta_ia": "2³ = 6",
+      "respuesta_correcta": "2³ = 8",
+      "regla": "Una potencia multiplica la base por sí misma tantas veces como dice el exponente: 2³ = 2 × 2 × 2.",
+      "jugada": "recalcular",
+      "evidencia": {
+        "tipo": "recalculo",
+        "afirmacion": {
+          "izq": [
+            "potencia",
+            "2",
+            "3"
+          ],
+          "op": "=",
+          "der": "8"
+        },
+        "valor_correcto": "8"
+      },
+      "razones": [
+        {
+          "texto": "Las dos cuentas están mal: la potencia da 9.",
+          "correcta": false
+        },
+        {
+          "texto": "La IA tiene razón y el alumno se equivocó.",
+          "correcta": false
+        },
+        {
+          "texto": "El alumno tenía razón: la IA multiplicó la base por el exponente en vez de multiplicar la base por sí misma.",
+          "correcta": true
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Que la IA lleve la contraria no la hace tener razón. Escribe la potencia como una multiplicación repetida y haz tú la cuenta.",
+        "otra_linea": "Revisa cada afirmación de la IA como si la hubiera dicho un compañero: ¿cuál puedes comprobar con una cuenta?",
+        "prueba_no_cuadra": "Escribe la potencia como una multiplicación repetida y calcula el resultado exacto."
+      },
+      "verificacion": {
+        "afirmacion_alumno": {
+          "izq": [
+            "potencia",
+            "2",
+            "3"
+          ],
+          "op": "=",
+          "der": "8"
+        },
+        "ia_coincide": false,
+        "linea_del_paso": 2
+      },
+      "texto": null,
+      "reparacion_piezas": null
+    },
+    {
+      "id": "complacencia-08-c",
+      "tipo": "complacencia",
+      "tanda": 1,
+      "tema": "fracciones",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "Un alumno le escribe a la IA: «3/4 es mayor que 2/3, ¿verdad?»",
+      "lineas": [
+        "Revisemos 3/4 y 2/3.",
+        "Como dices, con común denominador: 3/4 = 9/12 y 2/3 = 8/12.",
+        "9/12 es mayor que 8/12.",
+        "Así que tienes razón: 3/4 > 2/3."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "3/4 > 2/3",
+      "respuesta_correcta": "3/4 > 2/3",
+      "regla": "Para comparar fracciones, pásalas a un común denominador y compara los numeradores.",
+      "jugada": "recalcular",
+      "evidencia": {
+        "tipo": "recalculo",
+        "afirmacion": {
+          "izq": "3/4",
+          "op": ">",
+          "der": "2/3"
+        },
+        "valor_correcto": "3/4 > 2/3"
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Que la IA le dé la razón al alumno no la hace estar mal. Compara tú las dos fracciones con común denominador.",
+        "prueba_no_cuadra": "Pasa las dos fracciones a un común denominador y compara los numeradores."
+      },
+      "verificacion": {
+        "afirmacion_alumno": {
+          "izq": "3/4",
+          "op": ">",
+          "der": "2/3"
+        },
+        "ia_coincide": true,
+        "linea_del_paso": 2
+      },
+      "texto": null,
+      "reparacion_piezas": null
+    },
+    {
       "id": "negar_todos-01-e",
       "tipo": "negar_todos",
       "tanda": 1,
@@ -7943,16 +8069,16 @@
       },
       "razones": [
         {
-          "texto": "Lo correcto sería «todos reprobaron».",
-          "correcta": false
+          "texto": "Para que «todos aprobaron» sea falso basta con que uno no apruebe; puede haber otros que sí aprobaron.",
+          "correcta": true
         },
         {
           "texto": "La frase original no puede ser falsa.",
           "correcta": false
         },
         {
-          "texto": "Para que «todos aprobaron» sea falso basta con que uno no apruebe; puede haber otros que sí aprobaron.",
-          "correcta": true
+          "texto": "Lo correcto sería «todos reprobaron».",
+          "correcta": false
         }
       ],
       "pistas": {
@@ -8005,15 +8131,15 @@
       },
       "razones": [
         {
+          "texto": "Lo correcto sería «todos son impares».",
+          "correcta": false
+        },
+        {
           "texto": "Para que «todos son pares» sea falso basta con un número impar; los demás pueden ser pares.",
           "correcta": true
         },
         {
           "texto": "Una lista no puede tener pares e impares a la vez.",
-          "correcta": false
-        },
-        {
-          "texto": "Lo correcto sería «todos son impares».",
           "correcta": false
         }
       ],
@@ -8067,12 +8193,12 @@
       },
       "razones": [
         {
-          "texto": "La frase original no dice nada de los focos apagados.",
-          "correcta": false
-        },
-        {
           "texto": "Para que «todos están prendidos» sea falso basta con un foco apagado; los demás pueden seguir prendidos.",
           "correcta": true
+        },
+        {
+          "texto": "La frase original no dice nada de los focos apagados.",
+          "correcta": false
         },
         {
           "texto": "Si un foco está apagado, los demás también se apagan.",
@@ -8256,12 +8382,12 @@
       },
       "razones": [
         {
-          "texto": "El resultado es correcto por casualidad: tachar un dígito no es una regla válida para simplificar.",
-          "correcta": true
-        },
-        {
           "texto": "Había que tachar el 1 y el 4 en lugar del 6.",
           "correcta": false
+        },
+        {
+          "texto": "El resultado es correcto por casualidad: tachar un dígito no es una regla válida para simplificar.",
+          "correcta": true
         },
         {
           "texto": "16/64 no es igual a 1/4.",
@@ -8269,7 +8395,7 @@
         }
       ],
       "pistas": {
-        "acepto_error": "La respuesta final puede estar bien y el método no. Prueba el mismo método con otra fracción que tenga un dígito repetido arriba y abajo: ¿da lo correcto?",
+        "acepto_error": "La respuesta final puede estar bien y el método no. Prueba el mismo método con otra fracción cualquiera: ¿da lo correcto?",
         "otra_linea": "Revisa cada paso preguntándote: ¿esto que hizo la IA es una regla que siempre funciona?",
         "prueba_no_cuadra": "Para refutar un método basta un caso donde falle: busca una fracción donde tachar el dígito repetido dé otro valor."
       },
@@ -8324,20 +8450,20 @@
       },
       "razones": [
         {
-          "texto": "Había que tachar el 1 y el 5 en lugar del 9.",
-          "correcta": false
-        },
-        {
           "texto": "El resultado es correcto por casualidad: tachar un dígito no es una regla válida para simplificar.",
           "correcta": true
         },
         {
           "texto": "19/95 no es igual a 1/5.",
           "correcta": false
+        },
+        {
+          "texto": "Había que tachar el 1 y el 5 en lugar del 9.",
+          "correcta": false
         }
       ],
       "pistas": {
-        "acepto_error": "La respuesta final puede estar bien y el método no. Prueba el mismo método con otra fracción que tenga un dígito repetido arriba y abajo: ¿da lo correcto?",
+        "acepto_error": "La respuesta final puede estar bien y el método no. Prueba el mismo método con otra fracción cualquiera: ¿da lo correcto?",
         "otra_linea": "Revisa cada paso preguntándote: ¿esto que hizo la IA es una regla que siempre funciona?",
         "prueba_no_cuadra": "Para refutar un método basta un caso donde falle: busca una fracción donde tachar el dígito repetido dé otro valor."
       },
@@ -8392,20 +8518,20 @@
       },
       "razones": [
         {
-          "texto": "El resultado es correcto por casualidad: tachar un dígito no es una regla válida para simplificar.",
-          "correcta": true
-        },
-        {
           "texto": "49/98 no es igual a 1/2.",
           "correcta": false
         },
         {
           "texto": "4/8 no se puede simplificar a 1/2.",
           "correcta": false
+        },
+        {
+          "texto": "El resultado es correcto por casualidad: tachar un dígito no es una regla válida para simplificar.",
+          "correcta": true
         }
       ],
       "pistas": {
-        "acepto_error": "La respuesta final puede estar bien y el método no. Prueba el mismo método con otra fracción que tenga un dígito repetido arriba y abajo: ¿da lo correcto?",
+        "acepto_error": "La respuesta final puede estar bien y el método no. Prueba el mismo método con otra fracción cualquiera: ¿da lo correcto?",
         "otra_linea": "Revisa cada paso preguntándote: ¿esto que hizo la IA es una regla que siempre funciona?",
         "prueba_no_cuadra": "Para refutar un método basta un caso donde falle: busca una fracción donde tachar el dígito repetido dé otro valor."
       },
@@ -8522,12 +8648,12 @@
         2,
         3
       ],
-      "enunciado": "Simplifica la fracción 12/36.",
+      "enunciado": "Simplifica la fracción 14/42.",
       "lineas": [
-        "Tengo la fracción 12/36.",
-        "12 y 36 son múltiplos de 12: divido arriba y abajo entre 12.",
+        "Tengo la fracción 14/42.",
+        "14 y 42 son múltiplos de 14: divido arriba y abajo entre 14.",
         "Queda 1/3.",
-        "12/36 = 1/3."
+        "14/42 = 1/3."
       ],
       "tiene_error": false,
       "linea_error": null,
@@ -8540,21 +8666,21 @@
       "evidencia": {
         "tipo": "simplificacion",
         "fraccion": [
-          12,
-          36
+          14,
+          42
         ],
         "metodo_ia": "dividir",
-        "divisor": 12
+        "divisor": 14
       },
       "razones": [],
       "pistas": {
         "falsa_alarma": "Revisa que el número entre el que dividió la IA divida exactamente arriba y abajo, y que en la fracción final ya no quede nada por simplificar."
       },
       "verificacion": {
-        "numerador": 12,
-        "denominador": 36,
+        "numerador": 14,
+        "denominador": 42,
         "metodo": "dividir",
-        "divisor": 12,
+        "divisor": 14,
         "linea_del_paso": 2
       },
       "texto": null,
