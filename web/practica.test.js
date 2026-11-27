@@ -249,3 +249,23 @@ test("simulación: la comprobación separa un tema confuso de una caída amplia"
   assert.ok(pct(tem, (x) => x.comprobo) > pct(est, (x) => x.comprobo));
   assert.ok(entre(tem, (x) => x.tema) > entre(amp, (x) => x.tema), "«tema» debe salir más con el tema confuso que con la caída amplia");
 });
+
+test("las soluciones de seis temas traen dibujo, sin valores rotos, y el ejemplo resuelto lo lleva", async () => {
+  const { GENERADORES } = await import("./diagnostico.js");
+  for (const k of ["M3", "M6", "M8", "M10", "M11", "M12"]) {
+    for (let s = 1; s <= 200; s++) {
+      const it = GENERADORES[k](azar(s * 53 + k.length));
+      assert.ok(it.dibujoSolucion?.startsWith("<svg"), `${k} sin dibujo`);
+      assert.doesNotMatch(it.dibujoSolucion, /NaN|undefined|Infinity/, `${k} semilla ${s}`);
+    }
+  }
+  const ahora = Date.UTC(2026, 10, 27);
+  const m = modeloCon(1, ahora);
+  const s = sesionNueva(m, { semilla: 21, ahora, preferidos: ["M12"] });
+  s.objetivos = ["M12"];
+  const it = siguienteItem(s, m, ahora);
+  responderItem(s, m, it, mal(it), { ahora });
+  const sig = siguienteItem(s, m, ahora);
+  assert.equal(sig.nodo, "M12");
+  assert.match(sig.ejemplo.dibujo, /^<svg/);
+});

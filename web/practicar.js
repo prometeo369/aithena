@@ -182,7 +182,8 @@ const PANTALLAS = {
       <span class="etiqueta">${CLASE[r.clase]} · ${esc(nombre(r.nodo))}</span>
       <p class="enunciado">${esc(r.enunciado)}</p>
       ${y ? '<div class="aviso bien" role="status"><strong>Bien.</strong></div>'
-        : `<div class="aviso pista" role="status"><strong>La respuesta es ${esc(correcta)}.</strong>${esc(solucion ?? "")}</div>`}
+        : `<div class="aviso pista" role="status"><strong>La respuesta es ${esc(correcta)}.</strong>${esc(solucion ?? "")}</div>
+           ${r.dibujoSolucion ?? r.dibujo ? `<figure class="visual">${r.dibujoSolucion ?? r.dibujo}</figure>` : ""}`}
       ${nota}
       <div class="acciones">
         <button type="button" class="boton principal" data-p="siguiente">Siguiente</button>

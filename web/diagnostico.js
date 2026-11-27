@@ -8,6 +8,7 @@
 // - Sin retroalimentación de acierto durante el diagnóstico: al final, el mapa de por dónde empezar.
 
 import { GRAFO, dificultadSemilla, estimarMV, frontera, modeloNuevo, registrar } from "./modelo.js";
+import { barraPorcentaje, barrasFraccion, dobleRecta, mcm, modeloArea, rectaSalto } from "./explicar.js";
 
 const MENOS = "−";
 const elegir = (rng, l) => l[Math.floor(rng() * l.length)];
@@ -66,7 +67,7 @@ export const GENERADORES = {
   M3(rng, { conTexto = rng() < 0.5, numeros = null } = {}) {
     const [a, b] = numeros ?? [entero(rng, 6, 9), elegir(rng, [12, 14, 15, 16, 18, 24, 25])];
     const solucion = `Son ${a} grupos iguales de ${b}: ${a} × ${b} = ${a * b}. Por partes: ${a} × ${b - (b % 10)} = ${a * (b - (b % 10))} y ${a} × ${b % 10} = ${a * (b % 10)}; juntos, ${a * b}.`;
-    const base = { nodo: "M3", d: dificultadSemilla(4) + (conTexto ? 0.2 : 0), par: conTexto ? "texto" : "sin_texto", numeros: [a, b], solucion };
+    const base = { nodo: "M3", d: dificultadSemilla(4) + (conTexto ? 0.2 : 0), par: conTexto ? "texto" : "sin_texto", numeros: [a, b], solucion, dibujoSolucion: modeloArea(a, b) };
     if (!conTexto) return abierto({ ...base, enunciado: `¿Cuánto es ${a} × ${b}?` }, a * b);
     return abierto({ ...base, enunciado: `En una tortillería empacan ${a} paquetes con ${b} tortillas cada uno. ¿Cuántas tortillas son en total?`, unidad: "tortillas" }, a * b);
   },
@@ -104,8 +105,9 @@ export const GENERADORES = {
     const cosa = elegir(rng, ["de una pizza", "de una barra de amaranto", "de un pastel"]);
     const [p1, p2] = p.split("/").map(Number);
     const [q1, q2] = q.split("/").map(Number);
-    const solucion = `Con el mismo denominador se comparan fácil: ${p} = ${p1 * q2}/${p2 * q2} y ${q} = ${q1 * p2}/${p2 * q2}. Es más ${mayor}.`;
-    return opcion(rng, { nodo: "M6", d: dificultadSemilla(5), enunciado: `¿Qué es más: ${p} o ${q} ${cosa} del mismo tamaño?`, solucion }, mayor, [p, q, "Son iguales"]);
+    const L = mcm(p2, q2);
+    const solucion = `Con piezas del mismo tamaño se comparan fácil: ${p} = ${(p1 * L) / p2}/${L} y ${q} = ${(q1 * L) / q2}/${L}. Es más ${mayor}.`;
+    return opcion(rng, { nodo: "M6", d: dificultadSemilla(5), enunciado: `¿Qué es más: ${p} o ${q} ${cosa} del mismo tamaño?`, solucion, dibujoSolucion: barrasFraccion([[p1, p2], [q1, q2]]) }, mayor, [p, q, "Son iguales"]);
   },
   M7(rng) {
     const [f, pct] = elegir(rng, [["3/4", 75], ["2/5", 40], ["1/4", 25], ["3/5", 60], ["7/10", 70], ["1/8", 12.5]]);
@@ -120,7 +122,7 @@ export const GENERADORES = {
     const g = mcd(n, m);
     const bien = `${n / g}/${m / g}`;
     const solucion = `Primero el mismo denominador, ${m}: ${a}/${b} = ${a * d}/${m} y ${c}/${d} = ${c * b}/${m}. Se suman los de arriba: ${n}/${m}${g > 1 ? `, que simplificado es ${bien}` : ""}. Los de abajo no se suman: dicen el tamaño de cada pieza.`;
-    return opcion(rng, { nodo: "M8", d: dificultadSemilla(6), enunciado: `¿Cuánto es ${a}/${b} + ${c}/${d}?`, solucion }, bien, [`${a + c}/${b + d}`, `${a + c}/${b * d}`, `${a * c}/${b * d}`]);
+    return opcion(rng, { nodo: "M8", d: dificultadSemilla(6), enunciado: `¿Cuánto es ${a}/${b} + ${c}/${d}?`, solucion, dibujoSolucion: barrasFraccion([[a, b], [c, d]], { suma: [n / g, m / g] }) }, bien, [`${a + c}/${b + d}`, `${a + c}/${b * d}`, `${a * c}/${b * d}`]);
   },
   M10(rng) {
     const kg = entero(rng, 2, 4);
@@ -128,12 +130,12 @@ export const GENERADORES = {
     const kg2 = kg + entero(rng, 1, 4);
     const prod = elegir(rng, ["jitomate", "aguacate", "frijol", "limón"]);
     const solucion = `Primero un kilo: ${kg * u} ÷ ${kg} = ${u} pesos. Luego ${kg2} kilos: ${kg2} × ${u} = ${kg2 * u} pesos.`;
-    return abierto({ nodo: "M10", d: dificultadSemilla(6), enunciado: `En el mercado, ${kg} kg de ${prod} cuestan $${kg * u}. ¿Cuánto cuestan ${kg2} kg?`, unidad: "pesos", solucion }, kg2 * u);
+    return abierto({ nodo: "M10", d: dificultadSemilla(6), enunciado: `En el mercado, ${kg} kg de ${prod} cuestan $${kg * u}. ¿Cuánto cuestan ${kg2} kg?`, unidad: "pesos", solucion, dibujoSolucion: dobleRecta(kg, u, kg2) }, kg2 * u);
   },
   M11(rng, { conTexto = rng() < 0.5, numeros = null } = {}) {
     const [precio, p] = numeros ?? [elegir(rng, [400, 600, 800, 1200]), elegir(rng, [15, 20, 25, 30])];
     const solucion = `El ${p} % de ${precio} es ${precio} × ${p} ÷ 100 = ${(precio * p) / 100}. Se resta: ${precio} − ${(precio * p) / 100} = ${(precio * (100 - p)) / 100}. Otra forma: pagas el ${100 - p} %.`;
-    const base = { nodo: "M11", d: dificultadSemilla(7) + (conTexto ? 0.2 : 0), par: conTexto ? "texto" : "sin_texto", numeros: [precio, p], solucion };
+    const base = { nodo: "M11", d: dificultadSemilla(7) + (conTexto ? 0.2 : 0), par: conTexto ? "texto" : "sin_texto", numeros: [precio, p], solucion, dibujoSolucion: barraPorcentaje(precio, p) };
     if (!conTexto) return abierto({ ...base, enunciado: `¿Cuánto es ${precio} menos el ${p} % de ${precio}?` }, (precio * (100 - p)) / 100);
     return abierto({ ...base, enunciado: `Unos tenis de $${precio} tienen ${p} % de descuento. ¿Cuánto pagas?`, unidad: "pesos" }, (precio * (100 - p)) / 100);
   },
@@ -145,7 +147,7 @@ export const GENERADORES = {
     const solucion = sube >= Math.abs(t0)
       ? `En la recta, parte de ${fmt(t0)} y sube ${sube}: ${Math.abs(t0)} te llevan al 0 y sobran ${sube - Math.abs(t0)}. Queda ${fmt(t0 + sube)} °C.`
       : `En la recta, parte de ${fmt(t0)} y sube ${sube}: no alcanza a llegar al 0. Queda ${fmt(t0 + sube)} °C.`;
-    return abierto({ nodo: "M12", d: dificultadSemilla(7), signo: true, enunciado: `En ${lugar} amaneció a ${fmt(t0)} °C y en la mañana la temperatura subió ${sube} °C. ¿Qué temperatura hay ahora?`, unidad: "°C", solucion }, t0 + sube);
+    return abierto({ nodo: "M12", d: dificultadSemilla(7), signo: true, enunciado: `En ${lugar} amaneció a ${fmt(t0)} °C y en la mañana la temperatura subió ${sube} °C. ¿Qué temperatura hay ahora?`, unidad: "°C", solucion, dibujoSolucion: rectaSalto(t0, sube) }, t0 + sube);
   },
   M13(rng) {
     const a = entero(rng, 5, 12);

@@ -150,7 +150,7 @@ export function siguienteItem(s, m, ahora = Date.now()) {
   const ultimaDelTema = [...s.respuestas].reverse().find((r) => r.nodo === k);
   if (s.modo === "corto" || ultimaDelTema?.y === 0) {
     const ej = generar(s, k, "ejemplo", 1);
-    it.ejemplo = { enunciado: ej.enunciado, dibujo: ej.dibujo ?? null, solucion: ej.solucion };
+    it.ejemplo = { enunciado: ej.enunciado, dibujo: ej.dibujoSolucion ?? ej.dibujo ?? null, solucion: ej.solucion };
   }
   return it;
 }
