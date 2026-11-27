@@ -13,9 +13,15 @@ import { TAREAS } from "../web/taller.js";
 // El saneado vive en web/escritura.js: el teléfono valida las citas contra el mismo texto (auditoría de Carbon R-08).
 export { quitarDatosPersonales };
 
-// El modelo se puede cambiar sin tocar el código con la variable CLAUDE_MODELO (por ejemplo, uno más
-// barato para un piloto grande). Por omisión, Opus 5.5 con esfuerzo bajo.
-export const MODELO = process.env.CLAUDE_MODELO || "claude-opus-5-5";
+// Por omisión, Sonnet 5.5 con esfuerzo bajo (decisión del dueño, 27-nov: bajo costo). Se midió con las
+// peticiones exactas de esta ruta, 10 textos × 3 repeticiones por modelo, mandadas con `claude -p`:
+// - Sonnet 5.5 y Opus 5.5: 30 de 30 respuestas pasan el validador al primer intento. Eligen la misma
+//   prioridad en 9 de 10 textos (en el camino a la escuela, Opus pide precisión y Sonnet, 2 de 3 veces,
+//   propósito). Sonnet cuesta cerca de 44 % de lo que cuesta Opus por llamada.
+// - Haiku 5.5: 25 de 30. Además rechaza el reto de la marea roja 3 de 3 veces (clasificador «bio»: habla
+//   de toxinas en mariscos) y no tiene respaldo en el servidor.
+// Se cambia sin tocar el código con la variable CLAUDE_MODELO (por ejemplo, claude-opus-5-5).
+export const MODELO = process.env.CLAUDE_MODELO || "claude-sonnet-5-5";
 export const MAX_TEXTO = 4000;
 
 export function sistema(lector) {

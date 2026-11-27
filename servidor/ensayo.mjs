@@ -1,5 +1,6 @@
 // ensayo.mjs: comprueba con la API real, antes de una demo, que Claude responde por las mismas funciones que
-// usan las rutas. Cuesta unos centavos de dólar (dos llamadas a Opus 5.5 con esfuerzo bajo).
+// usan las rutas. Cuesta alrededor de un centavo de dólar (dos llamadas al modelo configurado, Sonnet 5.5
+// por omisión, con esfuerzo bajo).
 //
 //   ANTHROPIC_API_KEY=... node servidor/ensayo.mjs
 //
@@ -13,8 +14,12 @@ import { pedirAClaude, verificarClave } from "./api.mjs";
 import { construirPeticionEscritura, leerRespuestaEscritura } from "./escritura.mjs";
 import { construirPeticion, leerRespuesta } from "./calificar.mjs";
 
-const PRECIO = { entrada: 4, salida: 20 }; // USD por millón de tokens, Opus 5.5
-const costo = (u) => (((u?.input_tokens ?? 0) * PRECIO.entrada + (u?.output_tokens ?? 0) * PRECIO.salida) / 1e6).toFixed(4);
+// USD por millón de tokens de entrada y de salida (skill claude-api, shared/models.md, leído el 27-nov).
+const PRECIOS = { "claude-opus-5-5": [4, 20], "claude-sonnet-5-5": [2, 10], "claude-haiku-5-5": [0.1, 0.5] };
+const costo = (u, modelo) => {
+  const p = PRECIOS[modelo];
+  return p ? (((u?.input_tokens ?? 0) * p[0] + (u?.output_tokens ?? 0) * p[1]) / 1e6).toFixed(4) : "?";
+};
 const BORRADOR = "Cabe destacar que la propuesta de ampliar a 70 hectáreas es importante para el ejido. Con goteo usaríamos 560,000 metros cúbicos, pero el permiso es de 530,000. En conclusión, no conviene votar a favor porque nos pasaríamos del permiso.";
 
 const clave = await verificarClave();
@@ -33,7 +38,7 @@ if (r1.error) {
 } else {
   const m = r1.mensaje;
   const leido = leerRespuestaEscritura(m, e.texto, e.verificados);
-  console.log(`2. Escritura: ${m.model}, ${Date.now() - t0} ms, ${m.usage?.input_tokens} tokens de entrada y ${m.usage?.output_tokens} de salida (~${costo(m.usage)} USD), stop ${m.stop_reason}`);
+  console.log(`2. Escritura: ${m.model}, ${Date.now() - t0} ms, ${m.usage?.input_tokens} tokens de entrada y ${m.usage?.output_tokens} de salida (~${costo(m.usage, m.model)} USD), stop ${m.stop_reason}`);
   console.log(leido && !leido.rechazo ? `   pasa el validador; pregunta: «${leido.pregunta}»` : `   NO pasa el validador: ${leido?.rechazo ?? "ilegible"} (la ruta pediría otra vez)`);
 }
 
@@ -46,6 +51,6 @@ if (r2.error) {
   console.log(`3. Razonamiento: error ${r2.error.status} ${r2.error.cuerpo.motivo}`);
 } else {
   const leido = leerRespuesta(r2.mensaje);
-  console.log(`3. Razonamiento: ${r2.mensaje.model}, ${Date.now() - t0} ms (~${costo(r2.mensaje.usage)} USD): ${leido ? `puntaje ${leido.puntaje}, «${leido.motivo}»` : "respuesta ilegible"}`);
+  console.log(`3. Razonamiento: ${r2.mensaje.model}, ${Date.now() - t0} ms (~${costo(r2.mensaje.usage, r2.mensaje.model)} USD): ${leido ? `puntaje ${leido.puntaje}, «${leido.motivo}»` : "respuesta ilegible"}`);
 }
 }

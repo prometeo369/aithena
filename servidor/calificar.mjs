@@ -13,8 +13,10 @@
 
 import { comprobacion, esLectura, letra } from "../web/motor.js";
 
-// Se puede cambiar con la variable CLAUDE_MODELO (igual que en servidor/escritura.mjs).
-export const MODELO = process.env.CLAUDE_MODELO || "claude-opus-5-5";
+// Sonnet 5.5 por omisión, como en servidor/escritura.mjs (ahí está la medición). En esta ruta, con tres
+// explicaciones × 3 repeticiones, Sonnet dio los mismos puntajes que Opus en 8 de 9; en la novena puso 2 donde
+// Opus puso 1. El puntaje nunca cambia puntos ni nivel. Se cambia con la variable CLAUDE_MODELO.
+export const MODELO = process.env.CLAUDE_MODELO || "claude-sonnet-5-5";
 export const MAX_EXPLICACION = 240;
 
 export const RUBRICA = `Eres el lector de explicaciones de AIthena, una app donde alumnos de secundaria y bachillerato en México revisan respuestas de una IA a problemas de matemáticas, de lógica y de lectura. Unas respuestas están bien y otras traen un error en una línea. El alumno escribió esta explicación mientras defendía su veredicto, antes de ver la solución; ahora está viendo la solución y va a leer tu comentario.

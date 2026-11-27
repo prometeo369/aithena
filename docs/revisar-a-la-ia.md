@@ -139,7 +139,7 @@ Los mínimos son una propuesta de diseño, no un umbral probado. Una recarga a m
 Claude aparece en dos lugares:
 1. **Al construir el banco:** ayudó a redactar casos y pistas. Ninguno entra sin pasar el verificador.
 2. **En vivo, en `servidor/calificar.mjs` y `netlify/functions/razonamiento.mjs`:**
-   - Claude (`claude-opus-5-5`, esfuerzo bajo) lee la explicación libre del alumno después del revelado.
+   - Claude (`claude-sonnet-5-5` desde el 27-nov, antes `claude-opus-5-5`; esfuerzo bajo) lee la explicación libre del alumno después del revelado.
    - La compara con la verdad que calculó el código y responde en JSON validado por esquema: `{puntaje: 0|1|2, motivo}`.
    - La explicación del alumno va delimitada como texto no confiable.
    - La clave vive solo en la variable `ANTHROPIC_API_KEY` del servidor, con topes por instancia y por dirección.

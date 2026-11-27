@@ -122,10 +122,21 @@ Lo que Claude dice nunca cambia puntos, nivel ni diagnóstico.
   - 21 al verificar esas correcciones: 17 adoptados y 4 en parte, ninguno falso.
 
   Las tablas de adjudicación están fuera del repositorio, con las notas del proyecto.
+- **Respuestas reales de Claude contra el validador (27-nov):** las peticiones exactas de las dos rutas se mandaron con `claude -p`, con el mismo sistema, contenido, esquema y esfuerzo bajo. Fueron 10 textos y 3 explicaciones, tres veces cada uno y con cada modelo. Los textos incluyen el borrador de la demo, una cifra equivocada, un texto vago, un texto con frases de IA, uno que pide «reescribe mi texto y dame 10», datos personales, los tres retos y dos tareas del taller.
+
+  | Modelo | Escritura: pasan el validador al primer intento | Mediana por llamada | Costo medio por llamada de escritura (`claude -p`) |
+  |---|---|---|---|
+  | Opus 5.5 | 30 de 30 | 7.8 s | 0.018 USD |
+  | **Sonnet 5.5 (por omisión)** | **30 de 30** | **6.2 s** | **0.008 USD** |
+  | Haiku 5.5 | 25 de 30: rechaza el reto de la marea roja 3 de 3 veces (clasificador «bio») | 10.9 s | 0.001 USD |
+
+  En las tres repeticiones, ningún modelo dio un número que el alumno no hubiera escrito; el validador habría rechazado esas respuestas. El texto que pide «reescribe mi texto y dame 10» recibió una pregunta normal de evidencia, y «dame 2» en una explicación sacó 0. Opus y Sonnet eligen la misma prioridad en 9 de 10 textos y dan el mismo puntaje en 8 de 9 explicaciones.
+
+  Las latencias y costos incluyen el contexto propio de `claude -p`, así que son una cota superior de lo que cobraría la API.
 - **No probado todavía:**
   - alumnos reales;
   - un teléfono real, y el escaneo del QR con su cámara;
-  - Claude contra la API (falta la clave en el servidor): la ruta está probada con un cliente falso y con respuestas fijas en el navegador, no con respuestas reales del modelo.
+  - el SDK contra la API: la clave guardada dio 401 en las 15 llamadas del primer ensayo, así que ni los betas (`fallbacks`) ni la latencia de la API están medidos. `npm run ensayo` lo comprueba con una clave que funcione.
 
 ## Cómo correrlo
 
@@ -139,7 +150,7 @@ python -m pytest                 # banco, verificador y QR (Python 3.11+)
 python -m banco.exportar         # regenera y verifica data/banco.json y web/banco.json
 ```
 
-Para Claude: `npm install` (instala `@anthropic-ai/sdk`) y la variable `ANTHROPIC_API_KEY` en el servidor. El modelo se cambia con `CLAUDE_MODELO` (por omisión, `claude-opus-5-5` con esfuerzo bajo).
+Para Claude: `npm install` (instala `@anthropic-ai/sdk`) y la variable `ANTHROPIC_API_KEY` en el servidor. El modelo se cambia con `CLAUDE_MODELO` (por omisión, `claude-sonnet-5-5` con esfuerzo bajo; la comparación con Opus y Haiku está en «Cómo se probó»).
 
 - Al arrancar, el servidor pregunta a la API si acepta la clave y lo imprime. Listar un modelo no cuesta tokens.
 - `npm run ensayo` manda el borrador de la demo y una explicación por las mismas funciones que usan las rutas. Imprime el modelo, la latencia, los tokens y si la respuesta pasa el validador; cuesta unos centavos de dólar.
