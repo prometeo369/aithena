@@ -44,6 +44,11 @@ function escribirAlmacen(k, v) {
 
 let semillaFija = null;
 
+/** La app llama esto al cambiar de pantalla: el módulo deja de pintar y de escuchar. */
+export function cerrarRetos() {
+  if (R) R.activo = false;
+}
+
 /**
  * Abre los retos en el nodo dado. `alSalir` regresa a la pantalla de inicio de la app. Con `semilla`, todos
  * los retos salen con los mismos números (para proyectar uno en clase y discutirlo juntos, o para probar).

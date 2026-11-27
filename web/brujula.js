@@ -24,6 +24,11 @@ function escribir(k, v) {
   try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sin almacenamiento: no se guarda */ }
 }
 
+/** La app llama esto al cambiar de pantalla: el módulo deja de pintar y de escuchar. */
+export function cerrarBrujula() {
+  if (B) B.activo = false;
+}
+
 /** Solo lectura, para las pruebas de navegador: el reactivo en pantalla. */
 export const reactivoActual = () => (B?.activo && B.pantalla === "reactivo" ? { ...B.reactivo } : null);
 

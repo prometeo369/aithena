@@ -111,6 +111,11 @@ let salir = null;
 let D = null;
 let montado = false;
 
+/** La app llama esto al cambiar de pantalla: el módulo deja de pintar y de escuchar. */
+export function cerrarDocente() {
+  if (D) D.activo = false;
+}
+
 /** Pantalla del alumno: su código para el docente. */
 export function abrirMiCodigo(nodo, { alSalir } = {}) {
   raiz = nodo; salir = alSalir ?? (() => {});
