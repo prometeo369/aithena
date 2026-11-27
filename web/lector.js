@@ -6,6 +6,8 @@
 import { validarTutor } from "./escritura.js";
 
 export const RUTA = "/api/escritura";
+/** Motivos del servidor que quieren decir «Claude no está encendido aquí» (sin clave, sin paquete o clave rechazada). */
+export const LECTOR_APAGADO = new Set(["sin_clave", "sin_paquete", "clave_rechazada"]);
 const COLA = "aithena:cola-lector";
 const RESP = "aithena:respuestas-lector";
 

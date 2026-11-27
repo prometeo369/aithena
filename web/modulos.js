@@ -15,7 +15,7 @@
 import { RETOS, comprobarCuenta, comprobarLectura, comprobarVeredicto, crearReto, datosDelLector, miles } from "./retos.js";
 import { dibujoAgua, dibujoMarea, dibujoZapatos } from "./retos_visual.js";
 import { DIMENSIONES, NIVELES, analizar, cambioEntreBorradores, preguntasDelLector } from "./escritura.js";
-import { enCola, leerOEncolar, procesarCola, respuestaGuardada } from "./lector.js";
+import { LECTOR_APAGADO, enCola, leerOEncolar, procesarCola, respuestaGuardada } from "./lector.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 const LETRA = (n) => "ABCDEFGH"[n - 1];
@@ -189,6 +189,11 @@ function bloqueLector() {
   }
   if (enCola(R.idTexto)) {
     return '<div class="tarjeta lector-claude"><p class="sub">Sin internet: tu texto quedó guardado y se manda solo cuando haya señal. Mientras, revisa con las preguntas de arriba.</p></div>';
+  }
+  // Sin clave, sin paquete o con la clave rechazada, la lectura no va a llegar nunca en esta computadora:
+  // decirlo así, y no «esta vez no llegó», que sonaba a falla (primera prueba con la API real, 27-nov).
+  if (R.lector?.estado === "no" && LECTOR_APAGADO.has(R.lector.motivo)) {
+    return `<div class="tarjeta lector-claude"><p class="sub">La lectura de ${esc(e.lector)} con Claude está apagada en esta computadora. Las preguntas de arriba salen de tu teléfono y no necesitan internet.</p></div>`;
   }
   // Sin servicio, con una respuesta que el validador rechazó, o mandado desde la cola sin respuesta útil:
   // la tarjeta ya no desaparece ni se queda en «Sin internet» (auditoría de Carbon N-06).
@@ -458,7 +463,7 @@ function entregar1() {
   // Lo que el teléfono protege es lo mismo que protege el servidor (retos.js datosDelLector).
   leerOEncolar(id, envio, { datosVerificados: datosDelLector(R.reto).protegidos }).then((r) => {
     if (!R || R.idTexto !== id) return;
-    R.lector = r.estado === "lista" ? r : { estado: r.estado };
+    R.lector = r.estado === "lista" ? r : { estado: r.estado, motivo: r.motivo };
     actualizarLector();
   });
 }

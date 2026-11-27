@@ -20,12 +20,33 @@ export async function clienteClaude({ timeout = 25_000, maxRetries = 1 } = {}) {
 
 const no = (status, motivo) => ({ status, cuerpo: { disponible: false, motivo } });
 
-/** Traduce un error del SDK a una respuesta sin detalles internos. */
+/**
+ * Traduce un error del SDK a una respuesta sin detalles internos. Una clave que la API rechaza (401 o 403)
+ * es «clave_rechazada»: para el alumno es lo mismo que no tener clave (la app dice que la lectura está
+ * apagada, no que «esta vez no llegó»), y quien corre el servidor lo ve al arrancar (verificarClave).
+ */
 export function respuestaDeError(e, Anthropic) {
+  if (Anthropic && (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError)) return no(503, "clave_rechazada");
   if (Anthropic && e instanceof Anthropic.RateLimitError) return no(429, "limite_api");
   if (Anthropic && e instanceof Anthropic.APIConnectionError) return no(502, "red");
   if (Anthropic && e instanceof Anthropic.APIError) return no(502, `api_${e.status ?? "?"}`);
   return no(500, "interno");
+}
+
+/**
+ * ¿La API acepta la clave? Lista un modelo (no cuesta tokens). Devuelve { ok: true } o { ok: false, motivo }
+ * con el mismo motivo que verían las rutas. Lo usa el servidor local al arrancar, para que una clave vencida
+ * se sepa antes de la demo y no en el escenario (27-nov: la primera prueba real dio 401 en 15 de 15 llamadas).
+ */
+export async function verificarClave({ cliente } = {}) {
+  const c = cliente ?? await clienteClaude({ timeout: 8_000, maxRetries: 0 });
+  if (!c) return { ok: false, motivo: process.env.ANTHROPIC_API_KEY ? "sin_paquete" : "sin_clave" };
+  try {
+    await c.client.models.list({ limit: 1 });
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, motivo: respuestaDeError(e, c.Anthropic).cuerpo.motivo };
+  }
 }
 
 /**

@@ -139,7 +139,11 @@ python -m pytest                 # banco, verificador y QR (Python 3.11+)
 python -m banco.exportar         # regenera y verifica data/banco.json y web/banco.json
 ```
 
-Para Claude: `npm install` (instala `@anthropic-ai/sdk`) y la variable `ANTHROPIC_API_KEY` en el servidor. El modelo se cambia con `CLAUDE_MODELO` (por omisión, `claude-opus-5-5` con esfuerzo bajo). Sin clave, todo funciona y las rutas de Claude responden `{ disponible: false }`.
+Para Claude: `npm install` (instala `@anthropic-ai/sdk`) y la variable `ANTHROPIC_API_KEY` en el servidor. El modelo se cambia con `CLAUDE_MODELO` (por omisión, `claude-opus-5-5` con esfuerzo bajo).
+
+- Al arrancar, el servidor pregunta a la API si acepta la clave y lo imprime. Listar un modelo no cuesta tokens.
+- `npm run ensayo` manda el borrador de la demo y una explicación por las mismas funciones que usan las rutas. Imprime el modelo, la latencia, los tokens y si la respuesta pasa el validador; cuesta unos centavos de dólar.
+- Sin clave, sin paquete o con una clave que la API rechaza (401 o 403), todo lo demás funciona: las rutas responden `{ disponible: false }` y la pantalla de escritura dice que la lectura de Claude está apagada en esa computadora. Antes decía «esta vez no llegó», que sonaba a falla. Las preguntas sin conexión salen igual.
 
 Un reto con números fijos, para proyectarlo y discutirlo con todo el grupo: `http://localhost:8171/?reto=agua&semilla=15851` (también `zapatos` y `marea`).
 

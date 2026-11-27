@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { crearServidor } from "./local.mjs";
-import { razonamiento } from "./api.mjs";
+import { escritura, razonamiento, respuestaDeError, verificarClave } from "./api.mjs";
 
 const BANCO = JSON.parse(readFileSync(new URL("../data/banco.json", import.meta.url), "utf-8"));
 const ERROR = BANCO.casos.find((c) => c.id === "porcentajes_sucesivos-demo-e");
@@ -76,6 +76,33 @@ test("razonamiento: con un cliente falso devuelve la calificación; sin clave lo
     if (antes !== undefined) process.env.ANTHROPIC_API_KEY = antes;
   }
   assert.equal((await razonamiento(BANCO, { caso: "no-existe", veredicto: "bien", explicacion: "x" })).status, 400);
+});
+
+test("una clave rechazada (401/403) es «clave_rechazada», y verificarClave lo dice al arrancar", async () => {
+  // Las mismas clases que exporta el SDK, en miniatura: lo que importa es instanceof.
+  class APIError extends Error {}
+  class AuthenticationError extends APIError { status = 401; }
+  class PermissionDeniedError extends APIError { status = 403; }
+  class RateLimitError extends APIError { status = 429; }
+  class APIConnectionError extends Error {}
+  const Anthropic = { APIError, AuthenticationError, PermissionDeniedError, RateLimitError, APIConnectionError };
+  assert.deepEqual(respuestaDeError(new AuthenticationError(), Anthropic), { status: 503, cuerpo: { disponible: false, motivo: "clave_rechazada" } });
+  assert.equal(respuestaDeError(new PermissionDeniedError(), Anthropic).cuerpo.motivo, "clave_rechazada");
+  assert.equal(respuestaDeError(new RateLimitError(), Anthropic).cuerpo.motivo, "limite_api");
+  const falla = (e) => ({ Anthropic, client: { models: { list: async () => { throw e; } } } });
+  assert.deepEqual(await verificarClave({ cliente: falla(new AuthenticationError()) }), { ok: false, motivo: "clave_rechazada" });
+  assert.deepEqual(await verificarClave({ cliente: falla(new APIConnectionError()) }), { ok: false, motivo: "red" });
+  assert.deepEqual(await verificarClave({ cliente: { Anthropic, client: { models: { list: async () => ({ data: [] }) } } } }), { ok: true });
+  // La ruta de escritura con la clave rechazada responde lo mismo, sin reintentar.
+  let llamadas = 0;
+  const rechaza = { Anthropic, client: { beta: { messages: { create: async () => { llamadas += 1; throw new AuthenticationError(); } } } } };
+  const r = await escritura({ reto: "agua", semilla: 15851, texto: "No conviene ampliar porque con goteo nos pasaríamos del permiso del ejido." }, { cliente: rechaza });
+  assert.deepEqual(r, { status: 503, cuerpo: { disponible: false, motivo: "clave_rechazada" } });
+  assert.equal(llamadas, 1);
+  // El teléfono trata esos motivos como «apagado», no como «esta vez no llegó».
+  const { LECTOR_APAGADO } = await import("../web/lector.js");
+  for (const m of ["sin_clave", "sin_paquete", "clave_rechazada"]) assert.ok(LECTOR_APAGADO.has(m), m);
+  assert.ok(!LECTOR_APAGADO.has("validacion_reescribe"));
 });
 
 test("el service worker guarda todos los archivos de web/ que usa la app", () => {

@@ -14,6 +14,7 @@ import path from "node:path";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { RUTAS } from "./rutas.mjs";
+import { verificarClave } from "./api.mjs";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const WEB = path.resolve(AQUI, "..", "web");
@@ -97,6 +98,15 @@ if (esPrincipal) {
         for (const d of lista ?? []) if (d.family === "IPv4" && !d.internal) console.log(`  en la red local: http://${d.address}:${PUERTO}`);
       }
     }
-    console.log(process.env.ANTHROPIC_API_KEY ? "Claude: clave presente" : "Claude: sin clave (la app funciona igual)");
+    if (!process.env.ANTHROPIC_API_KEY) {
+      console.log("Claude: sin clave (la app funciona igual; la lectura de textos dice que está apagada)");
+      return;
+    }
+    console.log("Claude: clave presente; preguntando a la API si la acepta...");
+    verificarClave().then(({ ok, motivo }) => console.log(ok
+      ? "Claude: la API acepta la clave"
+      : motivo === "clave_rechazada"
+        ? "Claude: LA API RECHAZA LA CLAVE (401/403). La app funciona sin Claude; crea otra clave en platform.claude.com/settings/keys"
+        : `Claude: no se pudo comprobar la clave (${motivo}); la app funciona igual`));
   });
 }
