@@ -347,6 +347,14 @@ const PANTALLAS = {
       <div class="acciones">
         <button type="button" class="boton" data-r="copiar">Copiar para entregar</button><span id="copiado-reto" class="sub" aria-live="polite"></span>
       </div>
+      <div class="tarjeta destacado">
+        <span class="etiqueta">Para platicar en casa</span>
+        <p>${esc(R.reto.casa)}</p>
+        <p class="sub">Enséñale esta pregunta a alguien de tu casa y explícasela sin ver el teléfono. Si se la puedes explicar, la entendiste.</p>
+        <div class="acciones">
+          <a class="boton" href="https://wa.me/?text=${encodeURIComponent(R.reto.casa)}" target="_blank" rel="noopener">Mandarla por WhatsApp</a>
+        </div>
+      </div>
       <div class="acciones">
         <button type="button" class="boton principal" data-r="otro">Otro reto</button>
         <button type="button" class="boton texto" data-r="salir">Volver al inicio</button>

@@ -105,6 +105,7 @@ function retoAgua(rng) {
       nivel: 3,
     },
     visual: { tipo: "agua", ha0, c0, ha1, c1, tope },
+    casa: `Si un riego nuevo gasta ${ah} % menos agua por hectárea, ¿se puede sembrar más sin gastar más agua en total? Pídeme que te explique por qué depende de cuántas hectáreas, con estos números: ${ha0} hectáreas a ${miles(c0)} m³ cada una, o ${ha1} a ${miles(c1)}.`,
   };
 }
 
@@ -182,6 +183,7 @@ function retoZapatos(rng) {
       nivel: 3,
     },
     visual: { tipo: "zapatos", F, cu, pr, N, pen, faltan, conError },
+    casa: `En un contrato, ¿no es lo mismo un descuento de ${pen} % «sobre el total» que «sobre lo que falte»? Pídeme que te explique cuánto cambia con un pedido de ${N} pares a ${pesos(pr)} cuando faltan ${faltan}.`,
   };
 }
 
@@ -247,6 +249,7 @@ function retoMarea(rng) {
       nivel: 3,
     },
     visual: { tipo: "marea", T, c, det, fpn },
+    casa: `Si una prueba rápida acierta ${sens} de cada 10 veces, ¿un resultado positivo quiere decir que hay ${sens * 10} % de probabilidad? Pídeme que te explique por qué no, con ${T} bancos de ostión de los que ${c} tienen toxina.`,
   };
 }
 
