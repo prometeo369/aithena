@@ -75,7 +75,16 @@ export const enCola = (id) => leer(COLA, []).some((x) => x.id === id);
 export const tamanoCola = () => leer(COLA, []).length;
 
 /** Manda lo encolado. Se llama al abrir la app y cuando vuelve la red. */
-export async function procesarCola() {
+// Una sola pasada a la vez: app.js y modulos.js escuchan «online» y cada uno llamaba aquí, así que el mismo
+// texto salía dos veces hacia Claude (medido el 27-nov con la ruta interceptada en Chromium). Una segunda
+// llamada se une a la pasada en curso.
+let enCurso = null;
+export function procesarCola() {
+  if (!enCurso) enCurso = vaciarCola().finally(() => { enCurso = null; });
+  return enCurso;
+}
+
+async function vaciarCola() {
   const cola = leer(COLA, []);
   if (!cola.length) return 0;
   const quedan = [];
@@ -86,6 +95,8 @@ export async function procesarCola() {
     else if (r.estado === "sin_red") quedan.push(x);
     // Un rechazo («no») no se reintenta: la app ya dio las preguntas sin conexión.
   }
-  escribir(COLA, quedan);
+  // Lo que se encoló mientras se mandaba la cola se queda: antes se sobrescribía y se perdía.
+  const nuevos = leer(COLA, []).filter((x) => !cola.some((y) => y.id === x.id && y.desde === x.desde));
+  escribir(COLA, [...quedan, ...nuevos]);
   return enviados;
 }
