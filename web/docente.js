@@ -1,0 +1,201 @@
+// docente.js: el puente del teléfono del alumno al del docente, sin internet ni servidor, y el tablero que
+// dice a quién juntar y con qué.
+//
+// - El alumno muestra un QR con una dirección de la app y su resumen en el fragmento (#docente=...). El
+//   fragmento nunca sale del teléfono hacia un servidor. El docente lo escanea con la cámara de su teléfono;
+//   si ya abrió AIthena antes en ese teléfono, la app se abre desde su copia y guarda el resumen, sin red.
+// - El resumen lleva grupo, número de lista, por dónde empezar y cómo le fue en los retos y en los casos.
+//   Nunca lleva lo que el alumno escribió.
+// - El tablero no ordena alumnos por puntaje (el Plan de Estudio 2022 critica clasificar): propone grupos
+//   de trabajo para la siguiente clase, que es lo que la evidencia dice que hace útiles los datos (nota 06).
+
+import { GRAFO } from "./modelo.js";
+import { RETOS } from "./retos.js";
+import { qrSvg } from "./qr.js";
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+const TABLERO = "aithena:tablero";
+const leer = (k, def) => { try { const t = localStorage.getItem(k); return t ? JSON.parse(t) : def; } catch { return def; } };
+const escribir = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+
+const aB64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const deB64 = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
+
+/** El resumen compacto del alumno guardado en este teléfono. */
+export function resumenAlumno() {
+  const quien = leer("aithena:ultimo", {});
+  const g = String(quien.grupo ?? "").trim().toUpperCase().slice(0, 12);
+  const l = String(quien.lista ?? "").trim().slice(0, 4);
+  const diag = leer("aithena:diagnosticos", []).slice(-1)[0] ?? null;
+  const retos = leer("aithena:retos", []).slice(-3);
+  const clave = `aithena:perfil:${g || "SIN-GRUPO"}:${l || "0"}`;
+  const regs = leer(`${clave}:registros`, []);
+  const casos = Array.isArray(regs) ? regs : [];
+  return {
+    v: 1, g, l, t: Math.floor(Date.now() / 60000),
+    d: diag ? { e: (diag.empezar ?? []).slice(0, 2), h: diag.huecoDeLectura ? 1 : 0, c: diag.cierre === "cansancio" ? 1 : 0 } : null,
+    r: retos.map((x) => [x.reto, x.veredictoOk ? 1 : 0, x.cuentasOk, x.cuentasTotal, x.lecturaOk ? 1 : 0, x.numerosUsados, x.numerosClave]),
+    a: casos.length ? [casos.length, casos.filter((x) => x.acierto).length, casos.filter((x) => x.forma === "acepto_error").length, casos.filter((x) => x.forma === "falsa_alarma").length] : null,
+  };
+}
+
+/** La dirección que lleva el QR. */
+export function urlParaDocente(resumen, base = `${location.origin}${location.pathname}`) {
+  return `${base}#docente=${aB64(JSON.stringify(resumen))}`;
+}
+
+/** Lee un resumen de una dirección (o de su fragmento). Devuelve el resumen validado o null. */
+export function leerResumen(texto) {
+  const m = String(texto ?? "").match(/#docente=([A-Za-z0-9_-]+)/);
+  if (!m) return null;
+  try {
+    const r = JSON.parse(deB64(m[1]));
+    if (r?.v !== 1 || typeof r.g !== "string" || typeof r.l !== "string") return null;
+    return r;
+  } catch {
+    return null;
+  }
+}
+
+/** Guarda en el tablero de este teléfono el resumen de un alumno (el más reciente gana). */
+export function guardarEnTablero(r) {
+  const t = leer(TABLERO, {});
+  const k = `${r.g || "SIN-GRUPO"}:${r.l || "0"}`;
+  if (!t[k] || (t[k].t ?? 0) <= r.t) t[k] = r;
+  return escribir(TABLERO, t);
+}
+
+/** Si la app se abrió desde un QR de alumno, guarda el resumen y limpia la barra. Devuelve el resumen o null. */
+export function recibirDesdeUrl() {
+  const r = leerResumen(location.hash);
+  if (!r) return null;
+  guardarEnTablero(r);
+  history.replaceState(null, "", location.pathname + location.search);
+  return r;
+}
+
+export const alumnosDelTablero = () => Object.values(leer(TABLERO, {}));
+export const borrarTablero = () => escribir(TABLERO, {});
+
+/** Los grupos de trabajo para la siguiente clase. Puro: recibe los resúmenes. */
+export function gruposDeTrabajo(alumnos) {
+  const nombre = (a) => `${a.g ? `${a.g} · ` : ""}lista ${a.l || "?"}`;
+  const porTema = new Map();
+  for (const a of alumnos) {
+    const k = a.d?.e?.[0];
+    if (!k) continue;
+    if (!porTema.has(k)) porTema.set(k, []);
+    porTema.get(k).push(nombre(a));
+  }
+  const temas = [...porTema.entries()]
+    .map(([k, quienes]) => ({ nodo: k, tema: GRAFO[k]?.nombre ?? k, quienes }))
+    .sort((x, y) => (GRAFO[x.nodo]?.grado ?? 9) - (GRAFO[y.nodo]?.grado ?? 9));
+  const lectura = alumnos.filter((a) => a.d?.h).map(nombre);
+  const aceptan = alumnos.filter((a) => a.a && a.a[0] >= 4 && a.a[2] >= 2).map(nombre);
+  const retos = RETOS.map((rt) => {
+    const hechos = alumnos.flatMap((a) => (a.r ?? []).filter((x) => x[0] === rt.id));
+    if (!hechos.length) return null;
+    const pct = (f) => Math.round((100 * hechos.filter(f).length) / hechos.length);
+    return { id: rt.id, titulo: rt.titulo, n: hechos.length, ia: pct((x) => x[1]), cuentas: pct((x) => x[2] === x[3]), lectura: pct((x) => x[4]), numeros: pct((x) => x[5] === x[6]) };
+  }).filter(Boolean);
+  const sinDiagnostico = alumnos.filter((a) => !a.d).map(nombre);
+  return { temas, lectura, aceptan, retos, sinDiagnostico };
+}
+
+// ---------------------------------------------------------------------------
+// Pantallas
+// ---------------------------------------------------------------------------
+
+let raiz = null;
+let salir = null;
+let D = null;
+let montado = false;
+
+/** Pantalla del alumno: su código para el docente. */
+export function abrirMiCodigo(nodo, { alSalir } = {}) {
+  raiz = nodo; salir = alSalir ?? (() => {});
+  D = { activo: true, pantalla: "codigo" };
+  if (!montado) montar();
+  pintar();
+}
+
+/** Pantalla del docente: el tablero, con el aviso del alumno recién recibido si lo hay. */
+export function abrirTablero(nodo, { alSalir, recibido = null } = {}) {
+  raiz = nodo; salir = alSalir ?? (() => {});
+  D = { activo: true, pantalla: "tablero", recibido };
+  if (!montado) montar();
+  pintar();
+}
+
+const PANTALLAS = {
+  codigo() {
+    const r = resumenAlumno();
+    if (!r.g && !r.l) {
+      return `<h1>Mi código para el docente</h1>
+        <div class="aviso pista"><strong>Primero escribe tu grupo y tu número de lista</strong>en el inicio, para que tu docente sepa de quién es.</div>
+        <button type="button" class="boton" data-d="salir">Volver al inicio</button>`;
+    }
+    const url = urlParaDocente(r);
+    let qr;
+    try { qr = qrSvg(url, { ecl: "M", etiqueta: "Código QR con tu avance" }); } catch { qr = '<p class="aviso error">Tu resumen no cabe en un código. Avísale a tu docente.</p>'; }
+    return `
+      <span class="etiqueta">Grupo ${esc(r.g || "sin grupo")} · lista ${esc(r.l || "?")}</span>
+      <h1>Mi código para el docente</h1>
+      <div class="qr-marco">${qr}</div>
+      <p>Tu docente lo escanea con la cámara de su teléfono. No necesita internet si ya abrió AIthena antes en su teléfono.</p>
+      <p class="sub">Solo lleva tu grupo, tu número de lista, por dónde empezar y cómo te fue en los retos y los casos. Nunca lleva lo que escribiste.</p>
+      <div class="acciones">
+        <button type="button" class="boton" data-d="copiar">Copiar el enlace</button><span id="d-copiado" class="sub" aria-live="polite"></span>
+      </div>
+      <button type="button" class="boton texto" data-d="salir">Volver al inicio</button>`;
+  },
+
+  tablero() {
+    const alumnos = alumnosDelTablero();
+    const g = gruposDeTrabajo(alumnos);
+    const recibido = D.recibido ? `<div class="aviso bien"><strong>Recibido: ${esc(D.recibido.g || "sin grupo")}, lista ${esc(D.recibido.l || "?")}.</strong>Ya está en tu tablero.</div>` : "";
+    const lista = (xs) => xs.map(esc).join(", ");
+    return `
+      ${recibido}
+      <span class="etiqueta">Tablero del docente</span>
+      <h1>Tu grupo, para la siguiente clase</h1>
+      <p class="sub">Alumnos recibidos en este teléfono: ${alumnos.length}. Pide a cada alumno que abra «Mi código para el docente» y escanéalo con tu cámara.</p>
+      ${g.temas.length ? `<div class="tarjeta"><span class="etiqueta">Junta a estos alumnos</span>
+        <ul class="lista-plana">${g.temas.map((t) => `<li><strong>${esc(t.tema)}:</strong> ${lista(t.quienes)}. <span class="sub">15 minutos con un ejemplo resuelto de este tema y luego que lo expliquen en voz alta.</span></li>`).join("")}</ul></div>` : ""}
+      ${g.lectura.length ? `<div class="tarjeta"><span class="etiqueta">Resuelven la cuenta, no el problema con texto</span><p>${lista(g.lectura)}.</p><p class="sub">Lean juntos qué se pregunta y qué dato sobra antes de calcular.</p></div>` : ""}
+      ${g.aceptan.length ? `<div class="tarjeta"><span class="etiqueta">Le creen a la IA cuando se equivoca</span><p>${lista(g.aceptan)}.</p><p class="sub">Proyecta un caso con error y pídeles la jugada de verificación antes de decidir.</p></div>` : ""}
+      ${g.retos.length ? `<div class="tarjeta"><span class="etiqueta">Retos integradores</span><ul class="lista-plana">${g.retos.map((r) => `<li><strong>${esc(r.titulo)}</strong> (${r.n}): revisar a la IA ${r.ia} %, cuentas completas ${r.cuentas} %, lectura precisa ${r.lectura} %, escribieron con sus números ${r.numeros} %.</li>`).join("")}</ul></div>` : ""}
+      ${g.sinDiagnostico.length ? `<p class="sub">Sin diagnóstico todavía: ${lista(g.sinDiagnostico)}.</p>` : ""}
+      ${alumnos.length ? "" : '<div class="tarjeta"><p>Todavía no hay alumnos en este teléfono.</p></div>'}
+      <div class="acciones">
+        <button type="button" class="boton texto" data-d="salir">Volver al inicio</button>
+        ${alumnos.length ? '<button type="button" class="boton texto" data-d="borrar">Borrar los datos de este tablero</button>' : ""}
+      </div>`;
+  },
+};
+
+function montar() {
+  montado = true;
+  raiz.addEventListener("click", (ev) => {
+    if (!D?.activo) return;
+    const b = ev.target.closest("[data-d]");
+    if (!b) return;
+    if (b.dataset.d === "salir") { D.activo = false; salir(); }
+    else if (b.dataset.d === "copiar") {
+      const url = urlParaDocente(resumenAlumno());
+      const m = document.getElementById("d-copiado");
+      const mano = () => { if (m) m.textContent = " No se pudo copiar solo."; };
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(() => { if (m) m.textContent = " Copiado."; }, mano); else mano();
+    } else if (b.dataset.d === "borrar") {
+      if (window.confirm("¿Borrar todos los alumnos de este tablero? Solo se borra en este teléfono.")) { borrarTablero(); D.recibido = null; pintar(); }
+    }
+  });
+}
+
+function pintar() {
+  if (!D?.activo || !raiz) return;
+  raiz.innerHTML = PANTALLAS[D.pantalla]();
+  const estado = document.getElementById("estado");
+  if (estado) estado.textContent = D.pantalla === "tablero" ? "Docente" : "Mi código";
+  window.scrollTo(0, 0);
+}

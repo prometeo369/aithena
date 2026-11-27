@@ -3,11 +3,11 @@
 // - Al instalarse guarda en el teléfono todos los archivos de la app (ESENCIALES).
 // - Cada petición va primero a la red con un límite de 3.5 s; si no hay red o tarda, responde con la copia
 //   guardada. Lo que llega de la red actualiza la copia, así que la app se pone al día sola cuando hay señal.
-// - Las rutas /api/ (Claude) nunca se guardan: sin red, la app las encola y lo dice (ver cola.js).
+// - Las rutas /api/ (Claude) nunca se guardan: sin red, la app las encola y lo dice (ver lector.js).
 //
 // Al agregar un archivo a web/, agrégalo a ESENCIALES y sube VERSION: una prueba de Node lo exige.
 
-const VERSION = "aithena-2026-11-27-04";
+const VERSION = "aithena-2026-11-27-05";
 const ESENCIALES = [
   "./",
   "index.html",
@@ -23,6 +23,8 @@ const ESENCIALES = [
   "modelo.js",
   "diagnostico.js",
   "brujula.js",
+  "qr.js",
+  "docente.js",
   "estilos.css",
   "modulos.css",
   "banco.json",
