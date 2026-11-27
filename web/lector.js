@@ -26,8 +26,13 @@ const escribir = (k, v) => {
   }
 };
 
-/** Una llamada directa. Devuelve { estado: "lista", respuesta } | { estado: "sin_red" } | { estado: "no", motivo }. */
-export async function pedirLector(datos, { timeoutMs = 30000, ruta = RUTA } = {}) {
+/**
+ * Una llamada directa. `datos`: { reto, semilla, texto, previas } o { tarea, texto, previas }; la consigna y
+ * el lector los pone el servidor. `datosVerificados` sirve para validar aquí también que Claude no dé un
+ * número que el alumno no escribió. Devuelve { estado: "lista", respuesta } | { estado: "sin_red" } |
+ * { estado: "no", motivo }.
+ */
+export async function pedirLector(datos, { timeoutMs = 30000, ruta = RUTA, datosVerificados = [] } = {}) {
   if (typeof navigator !== "undefined" && navigator.onLine === false) return { estado: "sin_red" };
   const ctl = new AbortController();
   const reloj = setTimeout(() => ctl.abort(), timeoutMs);
@@ -35,7 +40,7 @@ export async function pedirLector(datos, { timeoutMs = 30000, ruta = RUTA } = {}
     const r = await fetch(ruta, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(datos), signal: ctl.signal });
     const d = await r.json().catch(() => null);
     if (!r.ok || !d?.disponible) return { estado: "no", motivo: d?.motivo ?? `http_${r.status}` };
-    const v = validarTutor(d, datos.texto);
+    const v = validarTutor(d, datos.texto, { datosVerificados });
     if (!v.ok) return { estado: "no", motivo: `validacion_${v.motivo}` };
     return { estado: "lista", respuesta: d };
   } catch {
@@ -46,12 +51,12 @@ export async function pedirLector(datos, { timeoutMs = 30000, ruta = RUTA } = {}
 }
 
 /** Pide la lectura; si no hay red, la encola con un id. */
-export async function leerOEncolar(id, datos) {
-  const r = await pedirLector(datos);
+export async function leerOEncolar(id, datos, { datosVerificados = [] } = {}) {
+  const r = await pedirLector(datos, { datosVerificados });
   if (r.estado === "lista") guardarRespuesta(id, r.respuesta);
   if (r.estado === "sin_red") {
     const cola = leer(COLA, []).filter((x) => x.id !== id);
-    cola.push({ id, datos, desde: Date.now() });
+    cola.push({ id, datos, datosVerificados, desde: Date.now() });
     escribir(COLA, cola.slice(-20));
   }
   return r;
@@ -76,7 +81,7 @@ export async function procesarCola() {
   const quedan = [];
   let enviados = 0;
   for (const x of cola) {
-    const r = await pedirLector(x.datos);
+    const r = await pedirLector(x.datos, { datosVerificados: x.datosVerificados ?? [] });
     if (r.estado === "lista") { guardarRespuesta(x.id, r.respuesta); enviados += 1; }
     else if (r.estado === "sin_red") quedan.push(x);
     // Un rechazo («no») no se reintenta: la app ya dio las preguntas sin conexión.

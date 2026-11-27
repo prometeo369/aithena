@@ -74,7 +74,28 @@ test("las líneas que la IA da por buenas dicen los números que calculó el có
   }
 });
 
+test("marea: la respuesta de la IA no trae las cuentas que se le piden al alumno (Carbon F-07)", () => {
+  // La línea 1 solo repite números que ya están en el texto: no trae conteos calculados.
+  for (const s of SEMILLAS.slice(0, 200)) {
+    const r = crearReto("marea", s);
+    const delTexto = numerosDe(r.texto.join(" "));
+    assert.ok(numerosDe(r.lineas[0]).every((x) => delTexto.includes(x)), r.lineas[0]);
+    const positivos = r.cuentas.find((c) => c.id === "positivos").valor;
+    assert.ok(!numerosDe(r.lineas[0]).includes(positivos));
+  }
+});
+
+test("cada reto trae su propia primera respuesta (Carbon F-01)", () => {
+  for (const { id } of RETOS) {
+    const r = crearReto(id, 13);
+    assert.ok(r.primera.length >= 3 && r.primera.some(([v]) => v === "nose"));
+  }
+});
+
 test("lee las respuestas del alumno como las escribe", () => {
+  assert.equal(leerValor("28 bancos"), 28);
+  assert.equal(leerValor("−4,350 pesos"), -4350);
+  assert.equal(leerValor("61,364 %", { porcentaje: true }), 61.364);
   assert.equal(leerValor("540,000"), 540000);
   assert.equal(leerValor("−4,350"), -4350);
   assert.equal(leerValor("$10,350"), 10350);

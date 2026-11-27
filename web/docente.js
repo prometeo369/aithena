@@ -26,8 +26,11 @@ export function resumenAlumno() {
   const quien = leer("aithena:ultimo", {});
   const g = String(quien.grupo ?? "").trim().toUpperCase().slice(0, 12);
   const l = String(quien.lista ?? "").trim().slice(0, 4);
-  const diag = leer("aithena:diagnosticos", []).slice(-1)[0] ?? null;
-  const retos = leer("aithena:retos", []).slice(-3);
+  // Solo lo de este alumno: en un teléfono compartido, el código no lleva lo de otro (auditoría de Carbon
+  // F-05). Los registros viejos, sin grupo ni lista, no se mandan.
+  const esDeEl = (x) => String(x.grupo ?? "").trim().toUpperCase() === g && String(x.lista ?? "").trim() === l;
+  const diag = leer("aithena:diagnosticos", []).filter(esDeEl).slice(-1)[0] ?? null;
+  const retos = leer("aithena:retos", []).filter(esDeEl).slice(-3);
   const clave = `aithena:perfil:${g || "SIN-GRUPO"}:${l || "0"}`;
   const regs = leer(`${clave}:registros`, []);
   const casos = Array.isArray(regs) ? regs : [];
@@ -167,11 +170,16 @@ const PANTALLAS = {
       <p class="sub">Alumnos recibidos en este teléfono: ${alumnos.length}. Pide a cada alumno que abra «Mi código para el docente» y escanéalo con tu cámara.</p>
       ${g.temas.length ? `<div class="tarjeta"><span class="etiqueta">Junta a estos alumnos</span>
         <ul class="lista-plana">${g.temas.map((t) => `<li><strong>${esc(t.tema)}:</strong> ${lista(t.quienes)}. <span class="sub">15 minutos con un ejemplo resuelto de este tema y luego que lo expliquen en voz alta.</span></li>`).join("")}</ul></div>` : ""}
-      ${g.lectura.length ? `<div class="tarjeta"><span class="etiqueta">Resuelven la cuenta, no el problema con texto</span><p>${lista(g.lectura)}.</p><p class="sub">Lean juntos qué se pregunta y qué dato sobra antes de calcular.</p></div>` : ""}
-      ${g.aceptan.length ? `<div class="tarjeta"><span class="etiqueta">Le creen a la IA cuando se equivoca</span><p>${lista(g.aceptan)}.</p><p class="sub">Proyecta un caso con error y pídeles la jugada de verificación antes de decidir.</p></div>` : ""}
+      ${g.lectura.length ? `<div class="tarjeta"><span class="etiqueta">Practicar leer el problema antes de calcular</span><p>${lista(g.lectura)}.</p><p class="sub">Les salió la cuenta sola, no la misma cuenta dentro de un texto. Lean juntos qué se pregunta y qué dato sobra antes de calcular.</p></div>` : ""}
+      ${g.aceptan.length ? `<div class="tarjeta"><span class="etiqueta">Practicar comprobar antes de creerle a la IA</span><p>${lista(g.aceptan)}.</p><p class="sub">Proyecta un caso con error y pídeles la jugada de verificación antes de decidir.</p></div>` : ""}
       ${g.retos.length ? `<div class="tarjeta"><span class="etiqueta">Retos integradores</span><ul class="lista-plana">${g.retos.map((r) => `<li><strong>${esc(r.titulo)}</strong> (${r.n}): revisar a la IA ${r.ia} %, cuentas completas ${r.cuentas} %, lectura precisa ${r.lectura} %, escribieron con sus números ${r.numeros} %.</li>`).join("")}</ul></div>` : ""}
       ${g.sinDiagnostico.length ? `<p class="sub">Sin diagnóstico todavía: ${lista(g.sinDiagnostico)}.</p>` : ""}
       ${alumnos.length ? "" : '<div class="tarjeta"><p>Todavía no hay alumnos en este teléfono.</p></div>'}
+      <div class="tarjeta">
+        <div class="campo"><label for="d-enlace">¿El código se abrió en otro navegador? Pega aquí el enlace del alumno</label>
+          <input id="d-enlace" type="text" autocomplete="off" spellcheck="false" placeholder="https://…#docente=…"></div>
+        <button type="button" class="boton" data-d="pegar">Agregar al tablero</button> <span id="d-pegado" class="sub" aria-live="polite"></span>
+      </div>
       <div class="acciones">
         <button type="button" class="boton texto" data-d="salir">Volver al inicio</button>
         ${alumnos.length ? '<button type="button" class="boton texto" data-d="borrar">Borrar los datos de este tablero</button>' : ""}
@@ -191,6 +199,12 @@ function montar() {
       const m = document.getElementById("d-copiado");
       const mano = () => { if (m) m.textContent = " No se pudo copiar solo."; };
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(() => { if (m) m.textContent = " Copiado."; }, mano); else mano();
+    } else if (b.dataset.d === "pegar") {
+      // En iPhone, la cámara abre el QR en Safari y no en la app instalada, que guarda aparte: el docente
+      // copia el enlace y lo pega aquí (auditoría de Carbon F-21).
+      const r = leerResumen(document.getElementById("d-enlace")?.value ?? "");
+      if (r) { guardarEnTablero(r); D.recibido = r; pintar(); }
+      else { const m = document.getElementById("d-pegado"); if (m) m.textContent = " Ese enlace no trae un código de AIthena."; }
     } else if (b.dataset.d === "borrar") {
       if (window.confirm("¿Borrar todos los alumnos de este tablero? Solo se borra en este teléfono.")) { borrarTablero(); D.recibido = null; pintar(); }
     }

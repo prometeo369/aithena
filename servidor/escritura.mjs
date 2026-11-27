@@ -7,8 +7,12 @@
 // - Los números verificados por el código van como dato confiable; el texto del alumno, como no confiable.
 
 import { DIMENSIONES, validarTutor } from "../web/escritura.js";
+import { crearReto } from "../web/retos.js";
+import { TAREAS } from "../web/taller.js";
 
-export const MODELO = "claude-opus-5-5";
+// El modelo se puede cambiar sin tocar el código con la variable CLAUDE_MODELO (por ejemplo, uno más
+// barato para un piloto grande). Por omisión, Opus 5.5 con esfuerzo bajo.
+export const MODELO = process.env.CLAUDE_MODELO || "claude-opus-5-5";
 export const MAX_TEXTO = 4000;
 
 export function sistema(lector) {
@@ -52,19 +56,41 @@ export const ESQUEMA = {
 
 const limpiar = (s, max) => String(s ?? "").replace(/</g, "‹").replace(/>/g, "›").trim().slice(0, max);
 
+/** Correos y teléfonos fuera antes de mandar el texto de un menor (auditoría de Carbon F-17). */
+export function quitarDatosPersonales(s) {
+  return String(s ?? "")
+    .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[correo]")
+    .replace(/(\+?52[\s-]?)?(\(?\d{2,3}\)?[\s-]?)?\d{3,4}[\s-]?\d{4}\b/g, (m) => (m.replace(/\D/g, "").length >= 10 ? "[teléfono]" : m));
+}
+
 /**
- * datos: { consigna, lector, nivel, texto, datos_verificados: [{ nombre, valor }], previas: [dimension...] }
- * Devuelve { peticion } o { error }.
+ * La consigna, el lector y los datos verificados salen del servidor, nunca del cliente: un cliente alterado
+ * no puede meter instrucciones al prompt ni datos falsos (auditoría de Carbon F-17).
+ * datos: { reto, semilla } o { tarea }; devuelve { consigna, lector, verificados } o null.
+ */
+export function tareaDelServidor(datos) {
+  if (datos?.reto) {
+    const r = crearReto(String(datos.reto), Number.parseInt(datos.semilla, 10) >>> 0);
+    if (!r) return null;
+    return { consigna: r.escritura.consigna, lector: r.escritura.lector, verificados: r.escritura.numerosClave };
+  }
+  const t = TAREAS.find((x) => x.id === datos?.tarea);
+  return t ? { consigna: t.consigna, lector: "un lector adulto de tu comunidad", verificados: [] } : null;
+}
+
+/**
+ * datos: { reto, semilla, texto, previas } (un reto integrador) o { tarea, texto, previas } (el taller).
+ * Devuelve { peticion, texto, verificados } o { error }.
  */
 export function construirPeticionEscritura(datos) {
-  const texto = limpiar(datos?.texto, MAX_TEXTO + 1);
+  const texto = limpiar(quitarDatosPersonales(datos?.texto), MAX_TEXTO + 1);
   if (texto.length < 20) return { error: "texto muy corto" };
   if (texto.length > MAX_TEXTO) return { error: "texto demasiado largo" };
-  const consigna = limpiar(datos?.consigna, 700);
-  if (!consigna) return { error: "sin consigna" };
-  const lector = limpiar(datos?.lector, 80) || "un lector adulto de tu comunidad";
-  const verificados = (Array.isArray(datos?.datos_verificados) ? datos.datos_verificados : []).slice(0, 8)
-    .map((d) => `- ${limpiar(d.nombre, 120)}: ${Number.isFinite(Number(d.valor)) ? Number(d.valor) : "?"}`);
+  const tarea = tareaDelServidor(datos);
+  if (!tarea) return { error: "tarea desconocida" };
+  const { consigna, lector } = tarea;
+  const verificados = tarea.verificados.slice(0, 8)
+    .map((d) => `- ${d.nombre}: ${Number(d.valor)}`);
   const previas = (Array.isArray(datos?.previas) ? datos.previas : []).filter((x) => DIMENSIONES.some((d) => d.id === x)).slice(0, 4);
   const contenido = `<consigna>
 ${consigna}
@@ -86,11 +112,12 @@ ${texto}
       output_config: { effort: "low", format: { type: "json_schema", schema: ESQUEMA } },
     },
     texto,
+    verificados: tarea.verificados,
   };
 }
 
-/** Lee y valida la respuesta. Devuelve el objeto validado o null. */
-export function leerRespuestaEscritura(mensaje, texto) {
+/** Lee y valida la respuesta. Devuelve el objeto validado, { rechazo } o null. */
+export function leerRespuestaEscritura(mensaje, texto, verificados = []) {
   if (!mensaje || mensaje.stop_reason === "refusal" || mensaje.stop_reason === "max_tokens") return null;
   const crudo = (mensaje.content ?? []).filter((b) => b.type === "text").map((b) => b.text).join("");
   let d;
@@ -99,7 +126,7 @@ export function leerRespuestaEscritura(mensaje, texto) {
   } catch {
     return null;
   }
-  const v = validarTutor(d, texto);
+  const v = validarTutor(d, texto, { datosVerificados: verificados });
   if (!v.ok) return { rechazo: v.motivo };
   const f = d.fortaleza;
   const fortaleza = f && typeof f.cita === "string" && f.cita.trim() && texto.includes(f.cita.trim()) && typeof f.por_que === "string"

@@ -53,14 +53,16 @@ export function cerrarRetos() {
  * Abre los retos en el nodo dado. `alSalir` regresa a la pantalla de inicio de la app. Con `semilla`, todos
  * los retos salen con los mismos números (para proyectar uno en clase y discutirlo juntos, o para probar).
  */
-export function abrirRetos(nodo, { alSalir, semilla = null } = {}) {
+export function abrirRetos(nodo, { alSalir, semilla = null, reto = null } = {}) {
   raiz = nodo;
   salir = alSalir ?? (() => {});
   semillaFija = Number.isInteger(semilla) ? semilla >>> 0 : null;
   R = { pantalla: "menu", activo: true };
   if (!montado) montar();
   procesarCola().then((n) => { if (n && R?.activo) pintar(); }).catch(() => {});
-  pintar(true);
+  // Con `reto` (enlace ?reto=agua&semilla=15851), entra directo: para proyectarlo en clase o para una demo.
+  if (reto && RETOS.some((r) => r.id === reto)) empezarReto(reto);
+  else pintar(true);
 }
 
 function empezarReto(id) {
@@ -87,9 +89,21 @@ function ir(p) {
 // Piezas
 // ---------------------------------------------------------------------------
 
+const PASOS = ["leer", "ia", "cuentas", "lectura", "dibujo", "escribir", "revisar"];
+
 function cabecera() {
   const { reto } = R;
-  return `<span class="etiqueta">${esc(reto.region)}</span><h2>${esc(reto.titulo)}</h2>`;
+  const i = PASOS.indexOf(R.pantalla);
+  const barra = i >= 0
+    ? `<div class="progreso-diag" aria-hidden="true"><span style="width:${Math.round((100 * i) / PASOS.length)}%"></span></div><p class="sub">Paso ${i + 1} de ${PASOS.length}</p>`
+    : "";
+  return `${barra}<span class="etiqueta">${esc(reto.region)}</span><h2>${esc(reto.titulo)}</h2>`;
+}
+
+/** El texto y las cuentas correctas a la mano mientras escribe (auditoría de Carbon F-20). */
+function apoyoParaEscribir() {
+  const cuentas = R.reto.cuentas.map((c) => `<li>${esc(c.pregunta)} <strong>${esc(miles(Math.round(c.valor * 10) / 10))} ${esc(c.unidad)}</strong></li>`).join("");
+  return `<details class="plegable"><summary>Ver el texto y las cuentas</summary>${texto()}<ul class="lista-plana">${cuentas}</ul></details>`;
 }
 
 function texto({ accion = null, marcada = null, clave = null } = {}) {
@@ -135,7 +149,7 @@ function dibujo() {
     const d = dibujoAgua(v, R.ctl.ha);
     return `<figure class="visual">${d.svg}
       <label class="deslizador">Hectáreas con goteo: <strong>${R.ctl.ha}</strong>
-        <input type="range" min="${v.ha0}" max="${v.ha1 + 15}" step="1" value="${R.ctl.ha}" data-rc="ha"></label>
+        <input type="range" min="${v.ha0}" max="${Math.max(v.ha1 + 15, Math.ceil(v.tope / v.c1) + 5)}" step="1" value="${R.ctl.ha}" data-rc="ha"></label>
       <p class="visual-pie">${esc(d.pie)}</p></figure>`;
   }
   if (v.tipo === "zapatos") {
@@ -150,14 +164,31 @@ function dibujo() {
     <p class="visual-pie">${esc(d.pie)}</p></figure>`;
 }
 
-function datosEscritura() {
+/** Lo que dice el lector (Claude) en la pantalla de revisión: respuesta, «leyendo…», en cola o nada. */
+function bloqueLector() {
   const e = R.reto.escritura;
-  return {
-    consigna: e.consigna,
-    lector: e.lector,
-    nivel: e.nivel,
-    datos_verificados: e.numerosClave.map((k) => ({ nombre: k.nombre, valor: k.valor })),
-  };
+  const lector = R.lector?.estado === "lista" ? R.lector.respuesta : respuestaGuardada(R.idTexto)?.respuesta;
+  if (lector) {
+    return `<div class="tarjeta lector-claude"><span class="etiqueta">${esc(e.lector)} te escribe</span>
+      ${lector.fortaleza ? `<p><strong>Lo que funciona:</strong> <q>${esc(lector.fortaleza.cita)}</q> ${esc(lector.fortaleza.por_que)}</p>` : ""}
+      <p><strong>Su pregunta:</strong> <q>${esc(lector.cita_del_alumno)}</q> ${esc(lector.pregunta)}</p>
+      <p><strong>Qué revisar:</strong> ${esc(lector.tarea_de_revision)}</p></div>`;
+  }
+  if (R.lector?.estado === "esperando") return '<div class="tarjeta lector-claude"><p class="sub">Tu lector está leyendo…</p></div>';
+  if (R.lector?.estado === "sin_red" || enCola(R.idTexto)) {
+    return '<div class="tarjeta lector-claude"><p class="sub">Sin internet: tu texto quedó guardado y se manda solo cuando haya señal. Mientras, revisa con las preguntas de arriba.</p></div>';
+  }
+  return "";
+}
+
+/**
+ * Cuando llega la respuesta del lector, solo se cambia su tarjeta: repintar toda la pantalla borraba el
+ * foco y el teclado mientras el alumno escribía su revisión (auditoría de Carbon F-04).
+ */
+function actualizarLector() {
+  if (!R?.activo || R.pantalla !== "revisar") return;
+  const el = document.getElementById("lector-claude");
+  if (el) el.innerHTML = bloqueLector();
 }
 
 // ---------------------------------------------------------------------------
@@ -192,7 +223,7 @@ const PANTALLAS = {
       <p class="enunciado">${esc(reto.pregunta)}</p>
       <div class="tarjeta">
         <p><strong>Antes de ver a la IA, ¿qué contestas tú?</strong></p>
-        <div class="opciones tres">${opcion("primera", "si", "Sí", R.primera === "si")}${opcion("primera", "no", "No", R.primera === "no")}${opcion("primera", "nose", "No sé todavía", R.primera === "nose")}</div>
+        <div class="opciones">${reto.primera.map(([v, t]) => opcion("primera", v, t, R.primera === v)).join("")}</div>
         <p class="sub">No cuenta para nada. Sirve para tener tu propia idea antes de leer la de la IA.</p>
       </div>
       <button type="button" class="boton principal ancho" data-r="a-ia" ${R.primera ? "" : "disabled"}>Ver la respuesta de la IA</button>`;
@@ -217,17 +248,20 @@ const PANTALLAS = {
     const revisado = R.intentosCuentas > 0;
     const campos = R.reto.cuentas.map((c) => {
       const ok = R.cuentasOk[c.id];
+      const ilegible = R.ilegibles?.includes(c.id);
       return `<div class="campo${revisado && !ok ? " invalido" : ""}">
         <label for="rc-${c.id}">${esc(c.pregunta)}</label>
-        <div class="con-unidad"><input id="rc-${c.id}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-rc="cuenta" data-id="${c.id}" value="${esc(R.cuentas[c.id] ?? "")}"><span class="unidad">${esc(c.unidad)}</span></div>
-        ${revisado ? marca(ok) : ""}
+        <div class="con-unidad"><input id="rc-${c.id}" type="text" inputmode="${c.teclado ?? "decimal"}" autocomplete="off" spellcheck="false" data-rc="cuenta" data-id="${c.id}" value="${esc(R.cuentas[c.id] ?? "")}"><span class="unidad">${esc(c.unidad)}</span></div>
+        ${ilegible ? '<span class="marca-no">Escribe solo el número</span>' : revisado ? marca(ok) : ""}
       </div>`;
     }).join("");
     const todas = R.reto.cuentas.every((c) => R.cuentasOk[c.id]);
     const fin = todas || R.intentosCuentas >= 2;
+    // Mientras calcula, la respuesta de la IA no está a la vista: sus líneas buenas traen los números
+    // (auditoría de Carbon F-07). Solo el texto.
     return `
       ${cabecera()}
-      <details class="plegable"><summary>Ver el texto y la respuesta de la IA</summary>${texto()}${lineasIA()}</details>
+      <details class="plegable"><summary>Ver el texto otra vez</summary>${texto()}</details>
       <div class="tarjeta">
         <p><strong>Tus cuentas.</strong> Usa los datos del texto, no los de la IA. Puedes usar tu cuaderno.</p>
         ${campos}
@@ -289,6 +323,7 @@ const PANTALLAS = {
         <p class="sub">Estrategia: ${esc(nivel.estrategia)} Meta: ${esc(nivel.meta)}</p>
         <p class="sub">Primero dilo en voz alta, como se lo dirías a esa persona. Luego escríbelo. Si el teclado de tu teléfono tiene micrófono, puedes dictarlo y después arreglarlo.</p>
       </div>
+      ${apoyoParaEscribir()}
       <div class="campo"><label for="borrador1">Tu borrador</label>
         <textarea id="borrador1" rows="8" data-rc="borrador1" spellcheck="true" autocapitalize="sentences">${esc(R.borrador1)}</textarea>
         <p class="sub" id="cuenta-palabras">${a.palabras} palabras</p></div>
@@ -297,40 +332,26 @@ const PANTALLAS = {
   },
 
   revisar() {
-    const e = R.reto.escritura;
-    const lector = R.lector?.estado === "lista" ? R.lector.respuesta : respuestaGuardada(R.idTexto)?.respuesta;
     const preguntas = R.preguntas.map((p) => `
       <li><span class="dim">${esc(DIMENSIONES.find((d) => d.id === p.dimension)?.nombre ?? "")}</span>
         ${p.cita ? `<q>${esc(p.cita)}</q>` : ""} ${esc(p.pregunta)}</li>`).join("");
-    let bloqueClaude;
-    if (lector) {
-      bloqueClaude = `<div class="tarjeta lector-claude"><span class="etiqueta">${esc(e.lector)} te escribe</span>
-        ${lector.fortaleza ? `<p><strong>Lo que funciona:</strong> <q>${esc(lector.fortaleza.cita)}</q> ${esc(lector.fortaleza.por_que)}</p>` : ""}
-        <p><strong>Su pregunta:</strong> <q>${esc(lector.cita_del_alumno)}</q> ${esc(lector.pregunta)}</p>
-        <p><strong>Qué revisar:</strong> ${esc(lector.tarea_de_revision)}</p></div>`;
-    } else if (R.lector?.estado === "esperando") {
-      bloqueClaude = '<div class="tarjeta lector-claude" aria-live="polite"><p class="sub">Tu lector está leyendo…</p></div>';
-    } else if (R.lector?.estado === "sin_red" || enCola(R.idTexto)) {
-      bloqueClaude = '<div class="tarjeta lector-claude"><p class="sub">Sin internet: tu texto quedó guardado y se manda solo cuando haya señal. Mientras, revisa con las preguntas de arriba.</p></div>';
-    } else {
-      bloqueClaude = "";
-    }
     return `
       ${cabecera()}
       <div class="tarjeta">
         <span class="etiqueta">Preguntas de tu lector</span>
         ${preguntas ? `<ul class="lista-plana preguntas">${preguntas}</ul>` : "<p>Tu texto responde lo que tu lector necesita. Revísalo una vez más: ¿hay una palabra que puedas hacer más exacta?</p>"}
       </div>
-      ${bloqueClaude}
+      <div id="lector-claude" aria-live="polite">${bloqueLector()}</div>
+      ${apoyoParaEscribir()}
       <div class="campo"><label for="borrador2">Tu revisión (cambia lo que haga falta)</label>
-        <textarea id="borrador2" rows="8" data-rc="borrador2" spellcheck="true">${esc(R.borrador2 || R.borrador1)}</textarea></div>
+        <textarea id="borrador2" rows="8" data-rc="borrador2" spellcheck="true" autocapitalize="sentences">${esc(R.borrador2 || R.borrador1)}</textarea></div>
       <div class="campo"><label for="reflexion">En una línea: ¿qué cambiaste y por qué?</label>
         <input id="reflexion" type="text" data-rc="reflexion" value="${esc(R.reflexion)}" autocomplete="off"></div>
       <button type="button" class="boton principal ancho" data-r="entregar2">Entregar la revisión</button>`;
   },
 
   cierre() {
-    const ultimo = leerAlmacen(HISTORIAL, []).slice(-1)[0];
+    const ultimo = R.ultimo;
     const cambio = Math.round((ultimo?.cambio ?? 0) * 100);
     return `
       ${cabecera()}
@@ -367,10 +388,15 @@ const PANTALLAS = {
 // ---------------------------------------------------------------------------
 
 function revisarCuentas() {
+  const ilegibles = [];
   for (const c of R.reto.cuentas) {
-    R.cuentasOk[c.id] = comprobarCuenta(R.reto, c.id, R.cuentas[c.id] ?? "").ok;
+    const r = comprobarCuenta(R.reto, c.id, R.cuentas[c.id] ?? "");
+    R.cuentasOk[c.id] = r.ok;
+    if (r.motivo === "ilegible" && String(R.cuentas[c.id] ?? "").trim()) ilegibles.push(c.id);
   }
-  R.intentosCuentas += 1;
+  R.ilegibles = ilegibles;
+  // Una respuesta que no se pudo leer no gasta el intento (auditoría de Carbon F-19).
+  if (!ilegibles.length) R.intentosCuentas += 1;
   pintar(false);
 }
 
@@ -384,17 +410,24 @@ function entregar1() {
   ir("revisar");
   const previas = R.preguntas.map((p) => p.dimension);
   const id = R.idTexto;
-  leerOEncolar(id, { ...datosEscritura(), texto: R.borrador1, previas }).then((r) => {
+  // Solo se manda el reto, su semilla y el texto: la consigna, el lector y los datos verificados los pone el
+  // servidor (auditoría de Carbon F-17).
+  const envio = { reto: R.reto.id, semilla: R.reto.semilla, texto: R.borrador1, previas };
+  leerOEncolar(id, envio, { datosVerificados: e.numerosClave }).then((r) => {
     if (!R || R.idTexto !== id) return;
     R.lector = r.estado === "lista" ? r : { estado: r.estado };
-    if (R.pantalla === "revisar") pintar(false);
+    actualizarLector();
   });
 }
 
 function entregar2() {
   const e = R.reto.escritura;
   const a2 = analizar(R.borrador2, { numerosClave: e.numerosClave });
+  const quien = leerAlmacen("aithena:ultimo", {});
   const registro = {
+    // Grupo y lista en cada registro: en un teléfono compartido, el código de un alumno no lleva los retos
+    // de otro (auditoría de Carbon F-05).
+    grupo: String(quien.grupo ?? "").trim().toUpperCase(), lista: String(quien.lista ?? "").trim(),
     reto: R.reto.id, semilla: R.reto.semilla, fecha: Date.now(),
     minutos: Math.round((Date.now() - R.inicio) / 60000),
     tiene_error: R.reto.tiene_error, veredictoOk: R.veredictoOk,
@@ -410,6 +443,8 @@ function entregar2() {
   const h = leerAlmacen(HISTORIAL, []);
   h.push(registro);
   escribirAlmacen(HISTORIAL, h.slice(-60));
+  // El cierre lee de aquí: sin almacenamiento, el registro sigue en memoria (auditoría de Carbon F-03).
+  R.ultimo = registro;
   ir("cierre");
 }
 
@@ -498,7 +533,7 @@ function montar() {
     R.pegado += t.length;
   });
   window.addEventListener("online", () => {
-    procesarCola().then((n) => { if (n && R?.activo && R.pantalla === "revisar") pintar(false); }).catch(() => {});
+    procesarCola().then((n) => { if (n) actualizarLector(); }).catch(() => {});
   });
 }
 

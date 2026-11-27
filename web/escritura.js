@@ -58,18 +58,33 @@ const UNIDADES = /(m³|m3|metros? cúbicos?|hect[aá]reas?|\bha\b|pesos|\$|%|por
 const normal = (s) => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const palabrasDe = (s) => normal(s).replace(/[^a-z0-9ñ\s]/g, " ").split(/\s+/).filter(Boolean);
 
-/** Oraciones del texto. No corta en decimales («0.45») ni en abreviaturas como «3.° A». */
+const ABREVIATURAS = /(^|\s)(sr|sra|srta|dr|dra|lic|ing|prof|profa|mtro|mtra|núm|num|no|etc|p\. ej|aprox|av|col|cp|tel|pág|vol)\.$/i;
+
+/**
+ * Oraciones del texto. No corta en decimales («0.45»), en «3.° A» ni en abreviaturas («Sr.», «etc.»). Sí
+ * corta aunque el alumno siga en minúscula después del punto (auditoría de Carbon F-18).
+ */
 export function oraciones(texto) {
-  return String(texto ?? "").replace(/\s+/g, " ").trim()
-    .split(/(?<=[.!?…])\s+(?=[¿¡«"(]?[A-ZÁÉÍÓÚÑ])/)
-    .map((o) => o.trim()).filter((o) => palabrasDe(o).length > 0);
+  const t = String(texto ?? "").replace(/\s+/g, " ").trim();
+  const partes = [];
+  let ini = 0;
+  for (const m of t.matchAll(/[.!?…]+\s+(?=[¿¡«"(]?[A-Za-zÁÉÍÓÚÑáéíóúñ])/g)) {
+    const fin = m.index + m[0].trimEnd().length;
+    const previo = t.slice(ini, fin);
+    if (ABREVIATURAS.test(previo)) continue;
+    partes.push(previo);
+    ini = m.index + m[0].length;
+  }
+  partes.push(t.slice(ini));
+  return partes.map((o) => o.trim()).filter((o) => palabrasDe(o).length > 0);
 }
 
 /** Números que escribió el alumno, ya normalizados: «540,000», «540 000», «$5,310», «32.1 %», «9/28». */
 export function numerosDe(texto) {
   const s = String(texto ?? "").replace(/[−–—]/g, "-").replace(/\$/g, "");
   const out = [];
-  const re = /-?\d{1,3}(?:[,\s]\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?(?:\/\d+)?/g;
+  // Miles con coma («540,000») o con espacio fino; un espacio normal separa números («día 20 300»).
+  const re = /-?\d{1,3}(?:[,  ]\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?(?:\/\d+)?/g;
   for (const m of s.matchAll(re)) {
     let t = m[0].trim();
     if (/^-?\d+\/\d+$/.test(t)) {
@@ -77,7 +92,7 @@ export function numerosDe(texto) {
       if (b) out.push(a / b);
       continue;
     }
-    if (/[,\s]\d{3}/.test(t)) t = t.replace(/[,\s]/g, "");
+    if (/[,  ]\d{3}/.test(t)) t = t.replace(/[,  ]/g, "");
     const v = Number(t);
     if (Number.isFinite(v)) out.push(v);
   }
@@ -121,7 +136,8 @@ export function analizar(texto, { numerosClave = [], fuentes = [] } = {}) {
   const faltan = [];
   for (const k of numerosClave) {
     const tol = k.tolerancia ?? Math.max(0.011, Math.abs(k.valor) * 0.011);
-    (numeros.some((x) => Math.abs(x - k.valor) <= tol) ? usados : faltan).push(k);
+    // Por valor absoluto: «pierde $4,500» usa el −4,500 que calculó (auditoría de Carbon F-08).
+    (numeros.some((x) => Math.abs(Math.abs(x) - Math.abs(k.valor)) <= tol) ? usados : faltan).push(k);
   }
   const unidades = (t.match(UNIDADES) ?? []).length;
   const propios = ors.flatMap((o) => o.split(/\s+/).slice(1)).filter((w) => /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,}/.test(w)).length;
@@ -196,8 +212,11 @@ export function preguntasDelLector(texto, analisis, { nivel = 3, pideContraargum
 /** El fragmento exacto del alumno que contiene la frase (para citarlo tal cual), o null. */
 export function fragmentoCon(texto, frase) {
   const t = String(texto ?? "");
-  const i = normal(t).indexOf(normal(frase));
-  if (i < 0) return null;
+  // Palabra completa: buscar «algo» no debe citar «algodón» (auditoría de Carbon F-27).
+  const f = normal(frase).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const m = normal(t).match(new RegExp(`(^|[^a-z0-9ñ])${f}([^a-z0-9ñ]|$)`));
+  if (!m) return null;
+  const i = m.index + m[1].length;
   const ini = Math.max(0, t.lastIndexOf(" ", Math.max(0, i - 25)) + 1);
   const finBase = i + frase.length;
   const fin = t.indexOf(" ", Math.min(t.length, finBase + 20));
@@ -223,23 +242,30 @@ export function cambioEntreBorradores(b1, b2) {
  * fragmento exacto del alumno, si la pregunta no termina en «?», o si la tarea de revisión trae 8 o más
  * palabras seguidas que no están ni en el texto del alumno ni en la rúbrica (sería escribir por él).
  */
-export function validarTutor(resp, textoAlumno, rubrica = DIMENSIONES.map((d) => `${d.nombre} ${d.logrado}`).join(" ")) {
+export function validarTutor(resp, textoAlumno, { datosVerificados = [] } = {}) {
   if (!resp || typeof resp !== "object") return { ok: false, motivo: "sin_json" };
   const { dimension, cita_del_alumno: cita, pregunta, tarea_de_revision: tarea } = resp;
   if (!DIMENSIONES.some((d) => d.id === dimension)) return { ok: false, motivo: "dimension" };
   if (typeof cita !== "string" || !cita.trim() || !String(textoAlumno).includes(cita.trim())) return { ok: false, motivo: "cita_no_literal" };
   if (typeof pregunta !== "string" || !/[?]\s*$/.test(pregunta.trim())) return { ok: false, motivo: "sin_pregunta" };
   if (typeof tarea !== "string" || !tarea.trim()) return { ok: false, motivo: "sin_tarea" };
-  const permitidas = new Set();
-  const fuente = [...palabrasDe(textoAlumno), "|", ...palabrasDe(rubrica)];
-  for (let i = 0; i + 8 <= fuente.length; i++) permitidas.add(fuente.slice(i, i + 8).join(" "));
-  const pt = palabrasDe(tarea);
-  // Una racha de 8 palabras de la tarea que no viene del alumno ni de la rúbrica cuenta como texto
-  // nuevo solo si además parece una oración de reemplazo (lleva comillas o «por ejemplo:» o «así:»).
-  const pareceReemplazo = /[«"“]|por ejemplo:|así:|podrías escribir|quedaría|escribe:/i.test(tarea);
-  if (pareceReemplazo) {
-    for (let i = 0; i + 8 <= pt.length; i++) if (!permitidas.has(pt.slice(i, i + 8).join(" "))) return { ok: false, motivo: "reescribe" };
+  // Lo que el alumno va a leer: pregunta, tarea y el porqué de la fortaleza (auditoría de Carbon F-16).
+  const leido = [pregunta, tarea, resp.fortaleza?.por_que ?? ""].join(" ");
+  const delAlumno = ` ${palabrasDe(textoAlumno).join(" ")} `;
+  // Una cita de 5 o más palabras que el alumno no escribió es una oración puesta en su boca. Una cita de
+  // una o dos palabras («cosas», «mucho») es señalar, y se permite.
+  for (const m of leido.matchAll(/[«"“]([^»"”]+)[»"”]/g)) {
+    const ws = palabrasDe(m[1]);
+    if (ws.length >= 5 && !delAlumno.includes(` ${ws.join(" ")} `)) return { ok: false, motivo: "reescribe" };
   }
-  if (/\b(tu (p[aá]rrafo|texto) (mejorado|corregido)|versi[oó]n mejorada)\b/i.test(`${pregunta} ${tarea}`)) return { ok: false, motivo: "reescribe" };
+  if (/podr[ií]as escribir|quedar[ií]a (as[ií]|mejor)|escr[ií]belo as[ií]|tu (p[aá]rrafo|texto) (mejorado|corregido)|versi[oó]n mejorada/i.test(leido)) {
+    return { ok: false, motivo: "reescribe" };
+  }
+  // Claude no da el valor correcto de un número que el alumno no escribió.
+  const delTexto = numerosDe(textoAlumno).map(Math.abs);
+  for (const x of numerosDe(leido).map(Math.abs)) {
+    const verificado = datosVerificados.some((d) => Math.abs(Math.abs(Number(d.valor)) - x) <= Math.max(0.5, x * 0.005));
+    if (verificado && !delTexto.some((y) => Math.abs(y - x) <= Math.max(0.5, x * 0.005))) return { ok: false, motivo: "da_valor" };
+  }
   return { ok: true };
 }

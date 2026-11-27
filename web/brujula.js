@@ -32,9 +32,17 @@ export function cerrarBrujula() {
 /** Solo lectura, para las pruebas de navegador: el reactivo en pantalla. */
 export const reactivoActual = () => (B?.activo && B.pantalla === "reactivo" ? { ...B.reactivo } : null);
 
-/** El último diagnóstico guardado en este teléfono (para el inicio, el tablero y el QR). */
-export function ultimoDiagnostico() {
-  return leer(GUARDADO, []).slice(-1)[0] ?? null;
+const normalGrupo = (g) => String(g ?? "").trim().toUpperCase();
+const normalLista = (l) => String(l ?? "").trim();
+
+/**
+ * El último diagnóstico de este alumno (grupo y lista del inicio) guardado en este teléfono. En un teléfono
+ * compartido no se muestra el de otro (auditoría de Carbon F-05).
+ */
+export function ultimoDiagnostico(quien = leer("aithena:ultimo", {})) {
+  const g = normalGrupo(quien?.grupo);
+  const l = normalLista(quien?.lista);
+  return leer(GUARDADO, []).filter((x) => normalGrupo(x.grupo) === g && normalLista(x.lista) === l).slice(-1)[0] ?? null;
 }
 
 export function abrirBrujula(nodo, { alSalir, alRetos, semilla = null } = {}) {
@@ -71,7 +79,7 @@ function cerrar() {
   B.res = resultado(B.dg);
   const quien = leer("aithena:ultimo", {});
   const reg = {
-    fecha: Date.now(), grupo: quien.grupo ?? "", lista: quien.lista ?? "",
+    fecha: Date.now(), grupo: normalGrupo(quien.grupo), lista: normalLista(quien.lista),
     theta: B.res.theta, se: B.res.se, reactivos: B.res.reactivos, cierre: B.res.cierre,
     empezar: B.res.empezar, huecoDeLectura: B.res.huecoDeLectura,
     mapa: B.res.mapa.map((m) => ({ nodo: m.nodo, P: Math.round(m.P * 100) / 100, estado: m.estado, visto: m.visto })),
@@ -119,7 +127,7 @@ const PANTALLAS = {
     const cuerpo = r.tipo === "opcion"
       ? `<div class="opciones">${r.opciones.map((o, i) => `<button type="button" class="opcion" data-b="opcion" data-bv="${i}" aria-pressed="${B.valor === i}">${esc(o)}</button>`).join("")}</div>`
       : `<div class="campo"><label for="b-valor">Tu respuesta${r.unidad ? ` (${esc(r.unidad)})` : ""}</label>
-          <input id="b-valor" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-bi="valor" value="${esc(B.valor ?? "")}"></div>`;
+          <input id="b-valor" type="text" inputmode="${r.signo ? "text" : "decimal"}" autocomplete="off" spellcheck="false" data-bi="valor" value="${esc(B.valor ?? "")}"></div>`;
     return `
       <div class="progreso-diag" aria-hidden="true"><span style="width:${Math.min(100, (100 * (n - 1)) / 20)}%"></span></div>
       <span class="etiqueta">Pregunta ${n}</span>

@@ -77,6 +77,7 @@ function retoAgua(rng) {
   ];
   return {
     texto, lineas, verdad,
+    primera: [["si", "Sí, alcanza"], ["no", "No alcanza"], ["nose", "No sé todavía"]],
     pregunta: `¿Puede el ejido ampliar a ${ha1} hectáreas con goteo sin pasarse del permiso del pozo?`,
     respuesta: t1 <= tope ? "Sí: con goteo cabe en el permiso." : `No: con goteo usaría ${miles(t1)} m³ y el permiso es de ${miles(tope)} m³.`,
     regla: "Un porcentaje de ahorro por hectárea no dice nada del total: el total es hectáreas × agua por hectárea, y si las hectáreas crecen más de lo que baja el agua por hectárea, el total sube.",
@@ -154,12 +155,14 @@ function retoZapatos(rng) {
   const verdad = [true, !conError, !conError, ganReal > 0];
   return {
     texto, lineas, verdad,
+    primera: [["si", "Sí, le conviene"], ["no", "No le conviene"], ["nose", "No sé todavía"]],
     pregunta: "¿Le conviene al taller firmar el contrato tal como está?",
     respuesta: ganReal > 0 ? `Sí: aun con el descuento gana ${pesos(ganReal)}.` : `No: con el descuento sobre el total pierde ${pesos(-ganReal)}.`,
     regla: "En un contrato, unas pocas palabras deciden sobre qué se calcula un porcentaje: «sobre el total» y «sobre lo que falte» pueden ser la diferencia entre ganar y perder.",
     cuentas: [
       { id: "descuento", pregunta: "¿De cuánto es el descuento según la cláusula 7?", unidad: "pesos", valor: penReal },
-      { id: "resultado", pregunta: "¿Cuánto gana el taller con el descuento? (Si pierde, escríbelo con signo menos.)", unidad: "pesos", valor: ganReal },
+      // Teclado completo: el de números de iPhone no trae el signo menos (auditoría de Carbon F-02).
+      { id: "resultado", pregunta: "¿Cuánto gana el taller con el descuento? (Si pierde, escríbelo con signo menos.)", unidad: "pesos", valor: ganReal, teclado: "text" },
       { id: "equilibrio", pregunta: "Sin descuento, ¿cuántos pares tiene que vender como mínimo para no perder?", unidad: "pares", valor: equilibrio },
     ],
     lectura: {
@@ -174,7 +177,7 @@ function retoZapatos(rng) {
     },
     escritura: {
       lector: "el dueño del taller",
-      consigna: "Escribe al dueño del taller, en 4 a 6 oraciones, si debe firmar y qué pediría cambiar de la cláusula 7. Usa tus cuentas.",
+      consigna: "Escribe al dueño del taller, en 4 a 6 oraciones, si le conviene firmar y por qué; si cambiarías algo de la cláusula 7, di qué. Usa tus cuentas.",
       numerosClave: [
         { valor: penReal, nombre: "el descuento de la cláusula 7" },
         { valor: ganReal, nombre: "lo que gana o pierde el taller" },
@@ -207,8 +210,10 @@ function retoMarea(rng) {
     `Sin embargo, en bancos limpios la tira da falsa alarma en ${fp} % de las pruebas.`,
     "Por eso, el laboratorio estatal indica no tirar la cosecha por una sola tira positiva: hay que guardarla en frío 24 horas y confirmar con la prueba del laboratorio.",
   ];
+  // La línea 1 repite datos del texto sin dar los conteos: así las cuentas de los positivos son del alumno
+  // (auditoría de Carbon F-07: antes esta línea traía las dos respuestas).
   const lineas = [
-    `De ${T} bancos, saldrían positivos ${det} con toxina y ${fpn} limpios: ${pos} positivos en total.`,
+    `En abril, ${c} de cada ${T} bancos tienen toxina, y la tira detecta ${sens} de cada 10 de ellos.`,
     conError
       ? `Como la tira acierta ${sens} de cada 10 veces, un banco con tira positiva tiene ${sens * 10} % de probabilidad de tener toxina.`
       : `De esos ${pos} positivos, ${det} tienen toxina: más o menos ${miles(pct)} %.`,
@@ -220,13 +225,15 @@ function retoMarea(rng) {
   const verdad = [true, !conError, !conError, true];
   return {
     texto, lineas, verdad,
+    // La pregunta es abierta: «sí/no» no la contesta (auditoría de Carbon F-01).
+    primera: [["mucho", "Es muy probable que tenga toxina: hay que tirarla"], ["poco", "Puede ser menos de lo que parece: hay que confirmar"], ["nose", "No sé todavía"]],
     pregunta: "Si la tira de un banco salió positiva, ¿qué tan probable es que tenga toxina, y qué hay que hacer?",
     respuesta: `${det} de cada ${pos} bancos con tira positiva tienen toxina, más o menos ${miles(pct)} %: hay que guardar la cosecha en frío y confirmar.`,
     regla: "«La tira acierta 9 de cada 10 veces con toxina» no es lo mismo que «9 de cada 10 positivos tienen toxina»: cuando casi todos los bancos están limpios, las falsas alarmas son muchas.",
     cuentas: [
       { id: "positivos", pregunta: `De ${T} bancos, ¿cuántos darían tira positiva?`, unidad: "bancos", valor: pos },
       { id: "con_toxina", pregunta: "De los que dan positivo, ¿cuántos tienen toxina de verdad?", unidad: "bancos", valor: det },
-      { id: "probabilidad", pregunta: "Si un banco dio positivo, ¿qué tan probable es que tenga toxina? (Escribe un porcentaje o una fracción.)", unidad: "%", valor: (100 * det) / pos, tolerancia: 1.2, porcentaje: true },
+      { id: "probabilidad", pregunta: "Si un banco dio positivo, ¿qué tan probable es que tenga toxina? (Escribe un porcentaje o una fracción.)", unidad: "%", valor: (100 * det) / pos, tolerancia: 1.2, porcentaje: true, teclado: "text" },
     ],
     lectura: {
       pregunta: "Según el texto, ¿qué indica el laboratorio estatal si una tira sale positiva?",
@@ -270,7 +277,11 @@ export function crearReto(id, semilla) {
 
 /** Lee lo que escribe el alumno en una cuenta: «540,000», «−4,350», «32 %», «9/28». */
 export function leerValor(texto, { porcentaje = false } = {}) {
-  let s = String(texto ?? "").trim().replace(/[−–—]/g, "-").replace(/\$/g, "").replace(/\s+/g, "");
+  // Se quitan las palabras de unidad («28 bancos», «−4,350 pesos», «x = 5») y el signo de pesos
+  // (auditoría de Carbon F-19 y F-26).
+  let s = String(texto ?? "").trim().toLowerCase().replace(/[−–—]/g, "-").replace(/\$/g, "")
+    .replace(/^[a-z]\s*=\s*/, "").replace(/\s*(m³|m3|metros? cúbicos?|hect[aá]reas?|ha|pesos|pares|bancos|tortillas|kg|°c)\.?$/, "")
+    .replace(/\s+/g, "");
   if (!s) return null;
   const conPorciento = /%$/.test(s);
   s = s.replace(/%$/, "");
@@ -278,7 +289,9 @@ export function leerValor(texto, { porcentaje = false } = {}) {
   const f = s.match(/^(-?\d+)\/(\d+)$/);
   if (f) v = Number(f[2]) ? Number(f[1]) / Number(f[2]) : NaN;
   else {
-    if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, "");
+    // En un porcentaje, «61,364» es decimal con coma, no sesenta y un mil.
+    if (porcentaje && /^-?\d{1,2},\d+$/.test(s)) s = s.replace(",", ".");
+    else if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, "");
     else if (/^-?\d+,\d+$/.test(s)) s = s.replace(",", ".");
     v = Number(s);
   }

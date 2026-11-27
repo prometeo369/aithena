@@ -55,13 +55,13 @@ export async function pedirAClaude(peticion, { cliente } = {}) {
  */
 export async function escritura(datos, opciones = {}) {
   const { construirPeticionEscritura, leerRespuestaEscritura } = await import("./escritura.mjs");
-  const { peticion, texto, error } = construirPeticionEscritura(datos ?? {});
+  const { peticion, texto, verificados, error } = construirPeticionEscritura(datos ?? {});
   if (error) return no(400, error);
   let ultimo = "respuesta";
   for (let intento = 0; intento < 2; intento++) {
     const { mensaje, error: fallo } = await pedirAClaude(peticion, opciones);
     if (fallo) return fallo;
-    const r = leerRespuestaEscritura(mensaje, texto);
+    const r = leerRespuestaEscritura(mensaje, texto, verificados);
     if (r && !r.rechazo) return { status: 200, cuerpo: { disponible: true, ...r } };
     ultimo = r?.rechazo ? `validacion_${r.rechazo}` : "respuesta";
   }

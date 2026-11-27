@@ -4,12 +4,26 @@ import assert from "node:assert/strict";
 import { analizar, cambioEntreBorradores, fragmentoCon, numerosDe, oraciones, preguntasDelLector, validarTutor } from "./escritura.js";
 
 test("lee números como los escribe un alumno", () => {
-  assert.deepEqual(numerosDe("Usarían 540,000 m³ y el tope es 500 000; caben 55 ha."), [540000, 500000, 55]);
+  assert.deepEqual(numerosDe("Usarían 540,000 m³ y el tope es 500,000; caben 55 ha."), [540000, 500000, 55]);
   assert.deepEqual(numerosDe("Pierde −$4,350 y la probabilidad es 9/28, o 32.1 %."), [-4350, 9 / 28, 32.1]);
+  // Un espacio normal separa números: «el día 20 300 pares» no es veinte mil trescientos (Carbon F-27).
+  assert.deepEqual(numerosDe("el día 20 300 pares"), [20, 300]);
 });
 
-test("no corta oraciones en decimales ni en «3.° A»", () => {
+test("corta oraciones aunque sigan en minúscula, pero no en decimales, «3.° A» ni abreviaturas", () => {
   assert.equal(oraciones("El 3.° A ganó. Cuesta 0.45 pesos. ¿Y luego?").length, 3);
+  assert.equal(oraciones("el agua no alcanza. luego hay que votar. eso pienso").length, 3);
+  assert.equal(oraciones("Lo dijo el Sr. López en la junta. Nadie votó.").length, 2);
+});
+
+test("un número negativo cuenta aunque se escriba como pérdida (Carbon F-08)", () => {
+  const a = analizar("Con la cláusula así, el taller pierde $4,500 en el mes.", { numerosClave: [{ valor: -4500, nombre: "lo que pierde" }] });
+  assert.equal(a.numerosFaltantes.length, 0);
+});
+
+test("la cita del lector corta en palabras completas (Carbon F-27)", () => {
+  assert.equal(fragmentoCon("Me gusta el algodón de azúcar", "algo"), null);
+  assert.ok(fragmentoCon("Quiero algo de agua", "algo").includes("algo"));
 });
 
 test("un texto genérico de chatbot recibe preguntas de lector, no una corrección", () => {
@@ -61,4 +75,17 @@ test("el validador del tutor rechaza citas inventadas, falta de pregunta y reesc
   assert.equal(validarTutor(reescribe, alumno).motivo, "reescribe");
   assert.equal(validarTutor({ ...bien, dimension: "estilo" }, alumno).motivo, "dimension");
   assert.equal(validarTutor(null, alumno).motivo, "sin_json");
+});
+
+test("el validador permite señalar una palabra, pero no oraciones en la pregunta ni valores regalados (Carbon F-16)", () => {
+  const alumno = "Hay muchas cosas que el ejido debe pensar antes de sembrar.";
+  const base = { dimension: "precision", cita_del_alumno: "muchas cosas", pregunta: "¿Qué son exactamente esas «cosas»?", tarea_de_revision: "Cambia «cosas» por lo que de verdad hay que pensar." };
+  assert.deepEqual(validarTutor(base, alumno), { ok: true });
+  const enPregunta = { ...base, pregunta: "¿Por qué no dices «el ejido debe pensar cuánta agua le queda»?" };
+  assert.equal(validarTutor(enPregunta, alumno).motivo, "reescribe");
+  const enFortaleza = { ...base, fortaleza: { cita: "el ejido", por_que: "Quedaría mejor así: «el ejido debe medir el agua primero»." } };
+  assert.equal(validarTutor(enFortaleza, alumno).motivo, "reescribe");
+  const regala = { ...base, pregunta: "¿Sabías que con goteo usarían 560,000 m³?" };
+  assert.equal(validarTutor(regala, alumno, { datosVerificados: [{ valor: 560000 }] }).motivo, "da_valor");
+  assert.deepEqual(validarTutor(regala, "Usarían 560,000 m³ y hay muchas cosas que pensar.", { datosVerificados: [{ valor: 560000 }] }), { ok: true });
 });

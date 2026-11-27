@@ -97,17 +97,22 @@ export function registrar(m, { nodo: k, d, y, c = 0, ahora = Date.now(), propaga
   nk.ultimo = ahora;
   nk.ultimoAcierto = y === 1;
   if (propagar) {
+    // Medio paso a ancestros (acierto) o descendientes (error), acotado a ±2 logit: sin tope, la suma de
+    // muchos pasos inflaba las raíces y hundía las hojas (auditoría de Carbon F-10). Solo guía la elección
+    // del siguiente reactivo; el mapa final se recalcula con los residuos de cada tema (diagnostico.js).
     const otros = y ? ancestros(k) : descendientes(k);
     for (const o of otros) {
       const no = nodo(m, o);
-      no.theta += 0.5 * U(no.n) * e;
+      no.theta = Math.max(-2, Math.min(2, no.theta + 0.5 * U(no.n) * e));
     }
   }
-  // CUSUM hacia abajo (D8): r recortado a [−3, 3]; alarma si S > 4 con al menos 6 respuestas.
+  m.respuestas += 1;
+  // CUSUM hacia abajo (D8): r recortado a [−3, 3]; alarma si S > 4 con al menos 6 respuestas. No corre en
+  // el diagnóstico inicial: ahí todavía no hay un nivel calibrado contra el cual medir caídas (F-14).
+  if (propagar) return { P, alarma: false };
   const r = Math.max(-3, Math.min(3, e / Math.sqrt(Math.max(1e-6, P * (1 - P)))));
   m.cusum.S = Math.max(0, m.cusum.S - r - 0.5);
   m.cusum.n += 1;
-  m.respuestas += 1;
   let alarma = false;
   if (m.cusum.S > 4 && m.cusum.n >= 6) {
     alarma = true;
@@ -133,12 +138,17 @@ export function recuerdo(nk, ahora = Date.now()) {
 export function pDominio(m, k) {
   return probabilidad(m, k, dificultadSemilla(GRAFO[k].grado));
 }
-/** Dominado: P ≥ 0.80, al menos 5 respuestas y la última correcta (D4). En el diagnóstico basta P ≥ 0.80. */
-export function dominado(m, k, { estricto = true } = {}) {
+/**
+ * Dominado: P ≥ 0.80, al menos 5 respuestas, la última correcta y, con `ahora`, que todavía se recuerde
+ * (recuerdo ≥ 0.5): un tema olvidado vuelve a la frontera (auditoría de Carbon F-13). En el diagnóstico
+ * basta P ≥ 0.80.
+ */
+export function dominado(m, k, { estricto = true, ahora = null } = {}) {
   const nk = m.nodos[k];
   if (pDominio(m, k) < 0.8) return false;
   if (!estricto) return true;
-  return !!nk && nk.n >= 5 && nk.ultimoAcierto === true;
+  if (!nk || nk.n < 5 || nk.ultimoAcierto !== true) return false;
+  return ahora === null || recuerdo(nk, ahora) >= 0.5;
 }
 /** Nodos de la frontera: no dominados con todos sus prerrequisitos dominados, los menos profundos primero. */
 export function frontera(m, opciones = {}) {
@@ -152,11 +162,14 @@ export function frontera(m, opciones = {}) {
  * Máxima verosimilitud de θ_g con las respuestas del diagnóstico (D6): 5 pasos de Newton sobre
  * P = c + (1 − c) σ(θ − d). Devuelve { theta, se }.
  */
-export function estimarMV(respuestas, inicio = 0) {
+export function estimarMV(respuestas, inicio = 0, { sdPrevia = 2 } = {}) {
+  // Con una previa normal N(0, sdPrevia²) (estimación MAP): con todo bien o todo mal ya no se va a los
+  // topes ni deja vacío el mapa (auditoría de Carbon F-12). Paso acotado a ±1.5.
+  const prec = 1 / (sdPrevia * sdPrevia);
   let t = inicio;
-  for (let paso = 0; paso < 8; paso++) {
-    let g = 0;
-    let h = 0;
+  for (let paso = 0; paso < 12; paso++) {
+    let g = -t * prec;
+    let h = prec;
     for (const { d, y, c = 0 } of respuestas) {
       const s = sigma(t - d);
       const P = c + (1 - c) * s;
@@ -164,10 +177,9 @@ export function estimarMV(respuestas, inicio = 0) {
       g += ((y - P) / (P * (1 - P))) * dP;
       h += (dP * dP) / (P * (1 - P));
     }
-    if (h < 1e-9) break;
-    t = Math.max(-4, Math.min(4, t + g / h));
+    t = Math.max(-4, Math.min(4, t + Math.max(-1.5, Math.min(1.5, g / h))));
   }
-  let info = 0;
+  let info = prec;
   for (const { d, c = 0 } of respuestas) {
     const s = sigma(t - d);
     const P = c + (1 - c) * s;

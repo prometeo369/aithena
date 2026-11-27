@@ -13,7 +13,8 @@
 
 import { comprobacion, esLectura, letra } from "../web/motor.js";
 
-export const MODELO = "claude-opus-5-5";
+// Se puede cambiar con la variable CLAUDE_MODELO (igual que en servidor/escritura.mjs).
+export const MODELO = process.env.CLAUDE_MODELO || "claude-opus-5-5";
 export const MAX_EXPLICACION = 240;
 
 export const RUBRICA = `Eres el lector de explicaciones de AIthena, una app donde alumnos de secundaria y bachillerato en México revisan respuestas de una IA a problemas de matemáticas, de lógica y de lectura. Unas respuestas están bien y otras traen un error en una línea. El alumno escribió esta explicación mientras defendía su veredicto, antes de ver la solución; ahora está viendo la solución y va a leer tu comentario.

@@ -1432,6 +1432,14 @@ async function cargar() {
       abrirModulo(abrirTablero, { recibido });
       return;
     }
+    // Enlace directo a un reto con semilla fija (?reto=agua&semilla=15851): todo el grupo con los mismos
+    // números para discutirlo en clase, o una demo que siempre sale igual.
+    const q = new URLSearchParams(location.search);
+    if (q.get("reto")) {
+      const semilla = Number.parseInt(q.get("semilla") ?? "", 10);
+      abrirModulo(abrirRetos, { reto: q.get("reto"), semilla: Number.isInteger(semilla) ? semilla : null });
+      return;
+    }
     const enlace = colaDelEnlace();
     if (enlace) {
       E.clave = null;

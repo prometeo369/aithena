@@ -59,12 +59,21 @@ export const GENERADORES = {
     const lugar = elegir(rng, LUGARES);
     return abierto({ nodo: "M2", d: dificultadSemilla(3), enunciado: `En el tianguis de ${lugar}, Rosa llevaba $${a} y gastó $${b}. ¿Cuántos pesos le quedaron?`, unidad: "pesos" }, a - b);
   },
-  M3(rng, { conTexto = rng() < 0.5 } = {}) {
-    const a = entero(rng, 6, 9);
-    const b = elegir(rng, [12, 14, 15, 16, 18, 24, 25]);
-    const base = { nodo: "M3", d: dificultadSemilla(4) + (conTexto ? 0.2 : 0), par: conTexto ? "texto" : "sin_texto" };
+  // M3 y M11 forman los pares «con texto» y «sin texto»: el mismo cálculo con los mismos números
+  // (auditoría de Carbon F-15). `numeros` reusa los de la mitad anterior.
+  M3(rng, { conTexto = rng() < 0.5, numeros = null } = {}) {
+    const [a, b] = numeros ?? [entero(rng, 6, 9), elegir(rng, [12, 14, 15, 16, 18, 24, 25])];
+    const base = { nodo: "M3", d: dificultadSemilla(4) + (conTexto ? 0.2 : 0), par: conTexto ? "texto" : "sin_texto", numeros: [a, b] };
     if (!conTexto) return abierto({ ...base, enunciado: `¿Cuánto es ${a} × ${b}?` }, a * b);
     return abierto({ ...base, enunciado: `En una tortillería empacan ${a} paquetes con ${b} tortillas cada uno. ¿Cuántas tortillas son en total?`, unidad: "tortillas" }, a * b);
+  },
+  M9(rng) {
+    const [a, b, c, d] = elegir(rng, [[2, 3, 3, 4], [1, 2, 4, 5], [3, 5, 2, 3], [2, 5, 5, 6], [3, 4, 2, 9]]);
+    const n = a * c;
+    const m = b * d;
+    const g = mcd(n, m);
+    const bien = `${n / g}/${m / g}`;
+    return opcion(rng, { nodo: "M9", d: dificultadSemilla(6), enunciado: `¿Cuánto es ${a}/${b} × ${c}/${d}?` }, bien, [`${a * d}/${b * c}`, `${a + c}/${b + d}`, `${a * c}/${b + d}`]);
   },
   M4(rng) {
     const a = entero(rng, 1, 8);
@@ -109,10 +118,9 @@ export const GENERADORES = {
     const prod = elegir(rng, ["jitomate", "aguacate", "frijol", "limón"]);
     return abierto({ nodo: "M10", d: dificultadSemilla(6), enunciado: `En el mercado, ${kg} kg de ${prod} cuestan $${kg * u}. ¿Cuánto cuestan ${kg2} kg?`, unidad: "pesos" }, kg2 * u);
   },
-  M11(rng, { conTexto = rng() < 0.5 } = {}) {
-    const precio = elegir(rng, [400, 600, 800, 1200]);
-    const p = elegir(rng, [15, 20, 25, 30]);
-    const base = { nodo: "M11", d: dificultadSemilla(7) + (conTexto ? 0.2 : 0), par: conTexto ? "texto" : "sin_texto" };
+  M11(rng, { conTexto = rng() < 0.5, numeros = null } = {}) {
+    const [precio, p] = numeros ?? [elegir(rng, [400, 600, 800, 1200]), elegir(rng, [15, 20, 25, 30])];
+    const base = { nodo: "M11", d: dificultadSemilla(7) + (conTexto ? 0.2 : 0), par: conTexto ? "texto" : "sin_texto", numeros: [precio, p] };
     if (!conTexto) return abierto({ ...base, enunciado: `¿Cuánto es ${precio} menos el ${p} % de ${precio}?` }, (precio * (100 - p)) / 100);
     return abierto({ ...base, enunciado: `Unos tenis de $${precio} tienen ${p} % de descuento. ¿Cuánto pagas?`, unidad: "pesos" }, (precio * (100 - p)) / 100);
   },
@@ -120,7 +128,8 @@ export const GENERADORES = {
     const t0 = -entero(rng, 2, 9);
     const sube = entero(rng, 4, 14);
     const lugar = elegir(rng, ["Toluca", "Zacatecas", "Creel", "la sierra de Durango"]);
-    return abierto({ nodo: "M12", d: dificultadSemilla(7), enunciado: `En ${lugar} amaneció a ${fmt(t0)} °C y en la mañana la temperatura subió ${sube} °C. ¿Qué temperatura hay ahora?`, unidad: "°C" }, t0 + sube);
+    // `signo`: la respuesta puede ser negativa; la pantalla pide el teclado completo (auditoría de Carbon F-02).
+    return abierto({ nodo: "M12", d: dificultadSemilla(7), signo: true, enunciado: `En ${lugar} amaneció a ${fmt(t0)} °C y en la mañana la temperatura subió ${sube} °C. ¿Qué temperatura hay ahora?`, unidad: "°C" }, t0 + sube);
   },
   M13(rng) {
     const a = entero(rng, 5, 12);
@@ -170,7 +179,12 @@ export const GENERADORES = {
   },
 };
 
-const ADAPTATIVOS = ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M10", "M11", "M12", "M13", "M14", "M15", "M16"];
+const ADAPTATIVOS = ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "M12", "M13", "M14", "M15", "M16"];
+
+// Ranuras fijas: lectura, vocabulario y los dos pares del mismo cálculo con texto (primero) y sin texto
+// (después, con los mismos números). Con el texto primero, recordar el resultado no puede fabricar un
+// «hueco de lectura» falso: solo podría ocultarlo (auditoría de Carbon F-15).
+const RANURAS = { 0: ["M1"], 1: ["M2"], 6: ["L3"], 8: ["M3", true], 10: ["M3", false], 12: ["L2"], 14: ["M11", true], 16: ["M11", false], 18: ["L1"] };
 export const MAX_REACTIVOS = 20;
 export const MAX_MS = 15 * 60 * 1000;
 
@@ -205,16 +219,16 @@ export function siguienteReactivo(dg, ahora = Date.now()) {
   const veces = (k) => dg.usados[k] ?? 0;
   let nodo;
   let opciones = {};
-  if (n === 0) nodo = "M1";
-  else if (n === 1) nodo = "M2";
-  else if (n === 6) nodo = "L3";
-  else if (n === 12) nodo = "L2";
-  else if (n === 8 || n === 14) {
-    // El par del mismo cálculo, con y sin texto, sobre el nodo de esa etapa (nota 03, D9).
-    nodo = n === 8 ? "M3" : "M11";
-    const previo = dg.respuestas.find((r) => r.nodo === nodo && r.par);
-    opciones = { conTexto: previo ? previo.par === "sin_texto" : n === 8 };
+  let adaptativo = false;
+  if (RANURAS[n]) {
+    const [k, conTexto] = RANURAS[n];
+    nodo = k;
+    if (conTexto !== undefined) {
+      const previo = dg.respuestas.find((r) => r.nodo === k && r.par === "texto");
+      opciones = { conTexto, numeros: conTexto ? null : previo?.numeros ?? null };
+    }
   } else {
+    adaptativo = true;
     const tau = dg.tauAlto > 0 ? 0.85 : 0.7;
     const theta = dg.modelo.g.theta;
     const candidatos = ADAPTATIVOS.filter((k) => k !== ultimo && veces(k) < 2);
@@ -225,23 +239,27 @@ export function siguienteReactivo(dg, ahora = Date.now()) {
     });
     nodo = candidatos[0] ?? "M3";
   }
-  if (dg.tauAlto > 0) dg.tauAlto -= 1;
-  return { ...GENERADORES[nodo](rng, opciones), numero: n + 1 };
+  return { ...GENERADORES[nodo](rng, opciones), numero: n + 1, adaptativo };
 }
 
-/** ¿La respuesta es correcta? `valor`: índice de opción o el número escrito. */
+/** ¿La respuesta es correcta? `valor`: índice de opción o el número escrito («x = 4», «72 tortillas», «−5 °C»). */
 export function esCorrecta(reactivo, valor) {
   if (reactivo.tipo === "opcion") return Number(valor) === reactivo.correcta;
-  const v = Number(String(valor ?? "").trim().replace(/[−–—]/g, "-").replace(/[$,\s]/g, "").replace(/°c$/i, ""));
-  return Number.isFinite(v) && Math.abs(v - reactivo.correcta) < 0.01;
+  const s = String(valor ?? "").trim().toLowerCase().replace(/[−–—]/g, "-")
+    .replace(/^[a-z]\s*=\s*/, "").replace(/\s*(°\s*c|grados|pesos|tortillas|kg|kilos)\.?$/, "")
+    .replace(/[$,\s]/g, "");
+  const v = Number(s);
+  return s !== "" && Number.isFinite(v) && Math.abs(v - reactivo.correcta) < 0.01;
 }
 
 /** Registra la respuesta y actualiza el modelo con propagación. Devuelve { y, cerrado }. */
 export function responder(dg, reactivo, valor, { ahora = Date.now(), segundos = null } = {}) {
   const y = esCorrecta(reactivo, valor) ? 1 : 0;
   registrar(dg.modelo, { nodo: reactivo.nodo, d: reactivo.d, y, c: reactivo.c, ahora, propagar: true });
-  dg.respuestas.push({ nodo: reactivo.nodo, d: reactivo.d, c: reactivo.c, y, par: reactivo.par ?? null, segundos });
+  dg.respuestas.push({ nodo: reactivo.nodo, d: reactivo.d, c: reactivo.c, y, par: reactivo.par ?? null, numeros: reactivo.numeros ?? null, segundos });
   dg.usados[reactivo.nodo] = (dg.usados[reactivo.nodo] ?? 0) + 1;
+  // La meta más alta tras errores seguidos se gasta solo en reactivos adaptativos (auditoría de Carbon F-25).
+  if (reactivo.adaptativo && dg.tauAlto > 0) dg.tauAlto -= 1;
   dg.seguidosMal = y ? 0 : dg.seguidosMal + 1;
   if (dg.seguidosMal === 3) dg.tauAlto = 3;
   if (dg.seguidosMal >= 5) dg.cerrado = "cansancio";
@@ -252,17 +270,38 @@ export function responder(dg, reactivo, valor, { ahora = Date.now(), segundos = 
 export function resultado(dg) {
   const mv = estimarMV(dg.respuestas, dg.modelo.g.theta);
   const m = dg.modelo;
-  m.g.theta = mv.theta;                       // la estimación de MV sustituye a la de Elo (D6)
+  m.g.theta = mv.theta;                       // la estimación MAP sustituye a la de Elo (D6)
+  // El desvío de cada tema se recalcula con sus propias respuestas, contra la habilidad global ya estimada
+  // y encogido hacia cero (un paso de Newton con precisión previa 2). Sumar los desvíos que acumuló Elo
+  // contaba dos veces la misma evidencia (auditoría de Carbon F-11). Un tema sin preguntas queda en cero.
+  for (const k of Object.keys(m.nodos)) {
+    const rs = dg.respuestas.filter((r) => r.nodo === k);
+    let g = 0;
+    let h = 2;
+    for (const { d, y, c = 0 } of rs) {
+      const s = 1 / (1 + Math.exp(-(mv.theta - d)));
+      const P = c + (1 - c) * s;
+      const dP = (1 - c) * s * (1 - s);
+      g += ((y - P) / (P * (1 - P))) * dP;
+      h += (dP * dP) / (P * (1 - P));
+    }
+    m.nodos[k].theta = rs.length ? Math.max(-2, Math.min(2, g / h)) : 0;
+  }
   const mapa = Object.keys(GRAFO).filter((k) => k.startsWith("M")).map((k) => {
     const P = 1 / (1 + Math.exp(-(mv.theta + (m.nodos[k]?.theta ?? 0) - dificultadSemilla(GRAFO[k].grado))));
     return { nodo: k, nombre: GRAFO[k].nombre, P, estado: P >= 0.8 ? "domina" : P >= 0.5 ? "en_camino" : "por_aprender", visto: !!m.nodos[k]?.n };
   });
-  const empezar = frontera(m, { estricto: false }).filter((k) => k.startsWith("M")).slice(0, 2);
+  // Por dónde empezar: los temas de la frontera que sí se preguntaron van primero; uno estimado sin
+  // preguntar solo entra si no hay otro.
+  const frente = frontera(m, { estricto: false }).filter((k) => k.startsWith("M"));
+  const empezar = [...frente.filter((k) => m.nodos[k]?.n), ...frente.filter((k) => !m.nodos[k]?.n)].slice(0, 2);
   const pares = ["M3", "M11"].map((k) => {
     const sin = dg.respuestas.find((r) => r.nodo === k && r.par === "sin_texto");
     const con = dg.respuestas.find((r) => r.nodo === k && r.par === "texto");
     return sin && con ? { nodo: k, sinTexto: sin.y, conTexto: con.y } : null;
   }).filter(Boolean);
-  const lectura = pares.some((p) => p.sinTexto === 1 && p.conTexto === 0);
+  // Con un solo par, «sale sin texto y no con texto» pasa por azar entre 21 % y 38 % de las veces: el
+  // hueco de lectura pide que los dos pares lo muestren (auditoría de Carbon F-15).
+  const lectura = pares.length === 2 && pares.every((p) => p.sinTexto === 1 && p.conTexto === 0);
   return { theta: mv.theta, se: mv.se, mapa, empezar, pares, huecoDeLectura: lectura, reactivos: dg.respuestas.length, cierre: dg.cerrado };
 }
