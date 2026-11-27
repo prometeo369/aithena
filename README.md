@@ -20,9 +20,10 @@ Proyecto para el UniconHub Hack «IA contra el rezago educativo» (noviembre de 
 
 | Módulo | Qué hace el alumno | Archivos |
 |---|---|---|
-| **Diagnóstico: «¿Por dónde empiezas tú?»** | Unas 20 preguntas en unos 12 minutos, adaptativas. Al final, un mapa de 16 temas de matemáticas y por dónde empezar; nunca una calificación | `web/brujula.js`, `web/diagnostico.js`, `web/modelo.js` |
+| **Diagnóstico: «¿Por dónde empiezas tú?»** | Unas 20 preguntas en unos 12 minutos, adaptativas, de matemáticas y de lectura. Al final, un mapa de 16 temas de matemáticas, por dónde empezar y, si aparece, el hueco de lectura (le sale la cuenta sola y no la misma cuenta dentro de un problema con texto); nunca una calificación. El modelo tiene 22 temas: 16 de matemáticas y 6 de lectura | `web/brujula.js`, `web/diagnostico.js`, `web/modelo.js` |
 | **Retos integradores** | Tres problemas de regiones de México: el agua del ejido (Comarca Lagunera), el pedido de zapatos (León) y la marea roja (Guaymas). Lee un texto, contesta él primero, revisa la respuesta de una IA, hace sus cuentas, comprueba qué dice exactamente el texto, ve un dibujo interactivo y escribe a alguien que va a decidir con lo que le diga | `web/retos.js`, `web/retos_visual.js`, `web/modulos.js` |
 | **Escritura con lector** | Borrador, preguntas de lector sin red, Claude como el destinatario del texto cuando hay red, y revisión obligatoria. Nadie escribe por el alumno | `web/escritura.js`, `web/lector.js`, `servidor/escritura.mjs` |
+| **Taller de escritura** | Para quien todavía no llega al texto de un reto: juntar tres ideas en una oración con su causa, una oración precisa con números, un párrafo con datos propios. Ejemplo de otro tema, autoevaluación antes de cualquier retroalimentación y revisión obligatoria | `web/taller.js` |
 | **Revisar a la IA** | 114 casos verificados de matemáticas, lógica y lectura: decidir si la IA tiene razón, probarlo con una jugada de verificación y repararla. Ahora con un dibujo por tipo al revelar. Detalle en [docs/revisar-a-la-ia.md](docs/revisar-a-la-ia.md) | `web/motor.js`, `web/app.js`, `web/visual.js`, `banco/` |
 | **Docente sin internet** | El alumno muestra un código QR con su avance; el docente lo escanea con la cámara de su teléfono y su tablero propone grupos de trabajo para la siguiente clase | `web/docente.js`, `web/qr.js` |
 
@@ -74,7 +75,7 @@ Los registros de uso miden el estado de una sesión, no rasgos de una persona. P
    - `/api/razonamiento` califica de 0 a 2 la explicación de un caso;
    - `/api/escritura` lee un texto como su destinatario.
 
-   La clave vive en la variable `ANTHROPIC_API_KEY` del servidor y el navegador nunca la ve. El texto del alumno va delimitado como no confiable.
+   La clave vive en la variable `ANTHROPIC_API_KEY` del servidor y el navegador nunca la ve. El texto del alumno va delimitado como no confiable, sin correos ni teléfonos. La consigna, el lector y los datos verificados los pone el servidor a partir del reto y su semilla: el cliente no puede cambiarlos.
 
 Lo que Claude dice nunca cambia puntos, nivel ni diagnóstico.
 
@@ -91,18 +92,27 @@ Lo que Claude dice nunca cambia puntos, nivel ni diagnóstico.
 - **Pruebas automáticas** (verde al 27-nov-2026):
   - `npm test`: motor, dibujos, retos (600 semillas por reto), escritura, diagnóstico, puente al docente, servidor y rutas de Claude con un cliente falso;
   - `python -m pytest`: banco, verificador y QR leídos con OpenCV.
-- **Simulación del diagnóstico** con 400 alumnos simulados: el diagnóstico de 20 preguntas ubica con un error de 0.77 logit. El detector de caídas da 0.84 falsas alarmas por cada 100 respuestas, y ante una caída real de 1.5 logit la detecta con una mediana de 6 respuestas en 121 de 200 casos.
-- **QR:** 54 códigos de 1 a 540 bytes, con acentos, se leyeron con el lector de OpenCV.
-- **Navegador real (Chromium a 375 px, con un guion que pulsa los botones):**
-  - los tres retos completos, con y sin error en la respuesta de la IA, en claro y en oscuro;
-  - el diagnóstico completo hasta el mapa;
-  - los dibujos de los 10 tipos de caso;
+- **Simulación del diagnóstico** con 400 alumnos simulados: el diagnóstico de 20 preguntas ubica con un error de 0.61 logit (estimación MAP). El detector de caídas da 0.84 falsas alarmas por cada 100 respuestas, y ante una caída real de 1.5 logit la detecta con una mediana de 6 respuestas en 121 de 200 casos.
+- **QR:** 54 códigos de 1 a 540 bytes, con acentos, se leyeron con el lector de OpenCV. El QR tal como lo dibuja el navegador, leído de una captura, dio la dirección completa con el resumen del alumno.
+- **Navegador real (Chromium, con un guion que pulsa los botones):**
+  - a 375 px:
+    - los tres retos completos, con y sin error en la respuesta de la IA, en claro y en oscuro;
+    - el diagnóstico completo hasta el mapa;
+    - los dibujos de los 10 tipos de caso;
+    - cada módulo abre y regresa al inicio, y «atrás» dentro de un reto vuelve al inicio;
+    - el código del alumno abierto en otro navegador sin datos llega al tablero del docente y lo agrupa;
+  - con la red cortada, después de abrir la app una vez, cargan el inicio, un reto y el diagnóstico;
+  - a 1280×720 con zoom de proyector, el reto se lee completo;
   - sin desbordes a lo ancho y sin errores de consola, salvo el 503 esperado de la ruta de Claude sin clave.
+- **Dos auditorías externas (Gemini Carbon) del código,** con cada hallazgo reproducido antes de corregirlo:
+  - 30 hallazgos en la app de la fase 1;
+  - 28 en los módulos nuevos.
+
+  Las tablas de adjudicación están fuera del repositorio, con las notas del proyecto.
 - **No probado todavía:**
   - alumnos reales;
-  - un teléfono real;
-  - Claude contra la API;
-  - el escaneo del QR con la cámara de un teléfono.
+  - un teléfono real, y el escaneo del QR con su cámara;
+  - Claude contra la API (falta la clave en el servidor).
 
 ## Cómo correrlo
 
@@ -116,7 +126,9 @@ python -m pytest                 # banco, verificador y QR (Python 3.11+)
 python -m banco.exportar         # regenera y verifica data/banco.json y web/banco.json
 ```
 
-Para Claude: `npm install` (instala `@anthropic-ai/sdk`) y la variable `ANTHROPIC_API_KEY` en el servidor. Sin eso, todo funciona y las rutas de Claude responden `{ disponible: false }`.
+Para Claude: `npm install` (instala `@anthropic-ai/sdk`) y la variable `ANTHROPIC_API_KEY` en el servidor. El modelo se cambia con `CLAUDE_MODELO` (por omisión, `claude-opus-5-5` con esfuerzo bajo). Sin clave, todo funciona y las rutas de Claude responden `{ disponible: false }`.
+
+Un reto con números fijos, para proyectarlo y discutirlo con todo el grupo: `http://localhost:8171/?reto=agua&semilla=15851` (también `zapatos` y `marea`).
 
 ## Estructura
 
