@@ -6,7 +6,7 @@
 // - Lo que se olvida vuelve: cada tercera pregunta es un repaso del tema ya acertado que menos se recuerda
 //   hoy (vida media por tema), si alguno bajó de 90 %.
 // - Una racha mala no se vuelve etiqueta (nota 03, D8): si el detector de caídas (CUSUM) da alarma, siguen
-//   dos preguntas de temas que ya domina. Si salen bien, es una confusión del tema: el tema conserva su baja,
+//   tres preguntas de temas que ya domina (se perdona una falla). Si salen bien, es una confusión del tema: el tema conserva su baja,
 //   el nivel global vuelve al de antes de la racha y lo que sigue llega con un ejemplo resuelto antes de cada
 //   pregunta. Si no salen, es un cambio más amplio (olvido o un mal momento): el tema que falló pasa a
 //   practicarse primero, se ofrece una pausa y el código para el docente lo lleva.
@@ -21,6 +21,14 @@ import { GENERADORES, esCorrecta } from "./diagnostico.js";
 import { claveDeAlumno } from "./motor.js";
 
 export const POR_SESION = 10;
+/**
+ * La comprobación tras una alarma: cuántas preguntas de lo que ya domina y cuántas fallas se perdonan. Medido
+ * el 27-nov (600 sesiones por clase): con 2 y ninguna falla, «base» salía en 21 % de las comprobaciones de
+ * alumnos estables y en 37 % de las de un tema confuso (falsos avisos al docente) y en 70 % de las caídas
+ * amplias; con 3 y una falla, 9 %, 17 % y 50 %. La exactitud balanceada es la misma (66.5 %): se elige
+ * mandar menos alumnos de vuelta a lo que ya dominan y menos avisos falsos al docente (nota 03, D8: 2 o 3).
+ */
+export const COMPROBACION = { preguntas: 3, fallasPermitidas: 1 };
 const CON_GENERADOR = Object.keys(GENERADORES);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
@@ -83,6 +91,9 @@ export function objetivosDe(m, preferidos = []) {
 }
 
 export function sesionNueva(m, { semilla = 1, preferidos = [], ahora = Date.now() } = {}) {
+  // El detector de caídas busca cambios dentro de una sesión: lo que acumuló ayer no debe disparar una alarma
+  // con la primera falla de hoy (el modelo guardado trae su CUSUM).
+  m.cusum = { S: 0, n: 0, alarmas: m.cusum?.alarmas ?? 0, ancla: null };
   const objetivos = objetivosDe(m, preferidos);
   return {
     semilla: semilla >>> 0, inicio: ahora, objetivos, iniciales: [...objetivos],
@@ -114,9 +125,10 @@ function temasDeComprobacion(m, s, ancla) {
   const base = new Set(s.objetivos.flatMap((k) => ancestros(k)));
   const dominados = CON_GENERADOR.filter((k) => !s.objetivos.includes(k) && P(k) >= 0.8);
   const orden = [...dominados.filter((k) => base.has(k)), ...dominados.filter((k) => !base.has(k))];
-  if (orden.length >= 2) return orden.slice(0, 2);
+  const n = COMPROBACION.preguntas;
+  if (orden.length >= n) return orden.slice(0, n);
   const resto = CON_GENERADOR.filter((k) => !s.objetivos.includes(k) && !orden.includes(k)).sort((a, b) => P(b) - P(a));
-  return [...orden, ...resto].slice(0, 2);
+  return [...orden, ...resto].slice(0, n);
 }
 
 function generar(s, k, clase, extra = 0) {
@@ -165,7 +177,7 @@ export function respuestaCorrecta(it) {
 
 /**
  * Registra la respuesta en el modelo (sin propagar: ya no es el diagnóstico) y decide lo que sigue.
- * Devuelve { y, aviso, pausa, correcta, solucion }. `aviso`: "comprobar" (alarma: siguen dos de lo que ya
+ * Devuelve { y, aviso, pausa, correcta, solucion }. `aviso`: "comprobar" (alarma: siguen tres de lo que ya
  * domina), "tema" (la comprobación salió: confusión del tema, ejemplos resueltos), "base" (la comprobación
  * falló: ese tema va primero y el docente lo sabe), "dominado" (un tema de hoy ya quedó; entra el siguiente)
  * o null. `pausa`: se ofrece una pausa.
@@ -183,7 +195,7 @@ export function responderItem(s, m, it, valor, { ahora = Date.now(), segundos = 
     if (!s.verif.pendientes.length) {
       // Después de la alarma, la meta de acierto sube a 85 % y cada pregunta llega con ejemplo (D8).
       s.modo = "corto";
-      if (s.verif.resultados.every(Boolean)) {
+      if (s.verif.resultados.filter((y) => !y).length <= COMPROBACION.fallasPermitidas) {
         // Lo básico está: es el tema. El tema conserva su baja; el nivel global no la absorbe.
         deshacerCaida(m, s.verif.ancla, { temas: false });
         s.tema.push(s.verif.de);

@@ -33,14 +33,14 @@ Proyecto para el UniconHub Hack «IA contra el rezago educativo» (noviembre de 
 | Frente | Cómo lo hace AIthena |
 |---|---|
 | **A. Diagnóstico real** para un docente con 45 alumnos y pocos recursos | Diagnóstico adaptativo de 20 preguntas con un modelo que cabe en el teléfono; el tablero junta a los alumnos por el tema por donde empiezan, sin internet ni servidor |
-| **B. IA que enseña a pensar** | La verdad la decide el código; la IA se revisa. Claude solo lee textos libres, como su destinatario: cita literal, pregunta y pide revisar, y un validador rechaza cualquier respuesta que reescriba al alumno |
+| **B. IA que enseña a pensar** | La verdad la decide el código; la IA se revisa. Claude solo lee textos libres, como su destinatario: cita literal, pregunta y pide revisar, y un validador rechaza las respuestas que le ponen una frase en la boca al alumno |
 | **C. Lectura profunda** | Cada reto pide señalar la oración exacta que decide la respuesta; los casos de lectura entrenan el alcance («algunos» no es «todos») y de quién es cada idea |
 
 ## El modelo del alumno: estado, no etiquetas
 
 - **Lo que domina:** Elo jerárquico, una habilidad global y una por cada uno de 22 temas con prerrequisitos (Pelánek 2016). Arranca sin datos y corre en el teléfono. El diagnóstico lo siembra y la práctica lo mueve: un tema que sale tres veces seguidas con dominio de 80 % deja su lugar al siguiente de la frontera.
 - **Lo que olvida:** una vida media por tema, h = 2^(√aciertos − √errores) días; cuando el recuerdo de un tema ya acertado baja de 90 %, vuelve como repaso en la práctica, y el resumen le dice cuándo repasar cada tema.
-- **El estado del día:** un detector de caídas (CUSUM) que compara cada respuesta contra el nivel de antes de la racha. Una alarma solo dispara dos preguntas de temas que ya domina.
+- **El estado del día:** un detector de caídas (CUSUM) que compara cada respuesta contra el nivel de antes de la racha. Una alarma solo dispara tres preguntas de temas que ya domina, con una falla permitida.
   - Si salen, es una confusión del tema: el tema conserva su baja, el nivel global no la absorbe y lo que sigue llega con un ejemplo resuelto antes de cada pregunta.
   - Si no salen, es algo más amplio (olvido o un mal momento): esa base pasa a practicarse primero, se ofrece una pausa de dos minutos y el código para el docente lo lleva, para que lo repasen juntos.
   - Nunca se lee como emoción ni se vuelve etiqueta.
@@ -59,7 +59,7 @@ Los registros de uso miden el estado de una sesión, no rasgos de una persona. P
 - **Escribe para alguien:** la asamblea del ejido, el dueño del taller, los socios de la cooperativa.
 - **Usa sus propios números:** cambian por semilla, así que un texto pegado de un chatbot no los trae.
 - **El lector sin red** hace como mucho dos preguntas, en el orden de una rúbrica (propósito, evidencia, coherencia, precisión, voz propia, convenciones). Cita lo que el alumno escribió y nunca propone cómo debe quedar.
-- **Claude, con red,** devuelve una prioridad, una cita literal, una pregunta y una tarea de revisión. El servidor y la app validan que la cita sea literal, que haya pregunta y que la tarea no traiga una oración de reemplazo; tras dos rechazos, el alumno se queda con las preguntas sin red.
+- **Claude, con red,** devuelve una prioridad, una cita literal, una pregunta y una tarea de revisión. El servidor y la app validan que la cita sea literal y que haya pregunta, y rechazan tres formas de escribir por el alumno: una cita de 5 o más palabras que él no escribió, frases como «podrías escribir» y una tarea que dicta una oración entera sin comillas («diciendo que…», «debería ser: …»). Es una red de patrones, no una garantía; lo que no atrapa lo limita el prompt. Tras dos rechazos, el alumno se queda con las preguntas sin red.
 - **Sin red,** el texto queda en cola y se manda solo cuando vuelve la señal.
 - **No hay detector de IA:** fallan de forma desigual, con 61 % de falsos positivos con hablantes no nativos (Liang y colaboradores 2023). La autoría se ve en el proceso: borradores, revisión y explicación oral.
 
@@ -94,14 +94,14 @@ Lo que Claude dice nunca cambia puntos, nivel ni diagnóstico.
 ## Cómo se probó
 
 - **Pruebas automáticas** (verde al 27-nov-2026):
-  - `npm test`: motor, dibujos, retos (600 semillas por reto), escritura, diagnóstico, puente al docente, servidor y rutas de Claude con un cliente falso;
+  - `npm test`: motor, dibujos, retos (600 semillas por reto), escritura y su validador, diagnóstico, práctica, cola del lector, puente al docente, servidor y rutas de Claude con un cliente falso;
   - `python -m pytest`: banco, verificador y QR leídos con OpenCV.
-- **Simulación del diagnóstico:** con 5 semillas de 400 alumnos simulados, el diagnóstico de 20 preguntas ubica la habilidad global con un error medio de 0.63 logit (entre 0.59 y 0.68 según la semilla; estimación MAP).
+- **Simulación del diagnóstico:** con 5 semillas de 400 alumnos simulados, el diagnóstico de 20 preguntas ubica la habilidad global con un error medio de 0.63 logit (entre 0.59 y 0.68 según la semilla; estimación MAP). Con alumnos simulados que tienen fortalezas y huecos por tema, el tema por donde manda a empezar está en la frontera verdadera en 62 % de los casos y ya lo domina en 26 %: con una pregunta por tema, un descuido cuenta. La práctica lo corrige: 68 % de esos temas salen de la lista en la primera ronda y 83 % para la segunda (contra 33 % de los bien elegidos).
 - **Simulación del detector de caídas:** 0.96 falsas alarmas por cada 100 respuestas. Ante una caída real de 1.5 logit, detecta 179 de 200 en 60 respuestas, con una mediana de 9. Antes de medir contra el nivel de antes de la racha, 12 errores seguidos no daban alarma.
-- **Simulación de la práctica,** con 300 sesiones de cada clase:
-  - La comprobación se dispara en 6 % de las sesiones estables, en 34 % de las que tienen un tema confuso (solo las preguntas de práctica, 1.5 logit más difíciles) y en 38 % de las que tienen una caída amplia (todo 1.5 logit más difícil).
-  - Decide «es el tema» en 61 % de las comprobaciones con tema confuso y en 31 % con caída amplia: con dos preguntas separa, pero no del todo.
-  - Cuando decide «es el tema», el nivel global no baja (−0.01 logit), contra 0.53 sin comprobación.
+- **Simulación de la práctica,** con 600 sesiones de cada clase:
+  - La comprobación se dispara en 5.5 % de las sesiones estables, en 35 % de las que tienen un tema confuso (solo las preguntas de práctica, 1.5 logit más difíciles) y en 38 % de las que tienen una caída amplia (todo 1.5 logit más difícil).
+  - Con tres preguntas y una falla permitida, manda a repasar la base y avisa al docente en 9 % de las comprobaciones de alumnos estables, en 17 % de las de tema confuso y en 50 % de las de caída amplia. Con dos preguntas sin fallas eran 21 %, 37 % y 70 %: la misma exactitud balanceada (66.5 %), y se eligió avisar menos en falso.
+  - Cuando decide «es el tema», el nivel global no baja (−0.05 logit), contra 0.53 sin comprobación (prueba de 300 sesiones en `web/practica.test.js`).
 - **QR:** 54 códigos de 1 a 540 bytes, con acentos, se leyeron con el lector de OpenCV. El QR tal como lo dibuja el navegador, leído de una captura, dio la dirección completa con el resumen del alumno.
 - **Navegador real (Chromium, con un guion que pulsa los botones):**
   - a 375 px:

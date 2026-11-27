@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DIA, GRAFO, azar, deshacerCaida, dificultadSemilla, modeloNuevo, pDominio, registrar } from "./modelo.js";
 import {
-  POR_SESION, claveModelo, fusionarDiagnostico, modeloDesdeDiagnostico, objetivosDe, proximoRepaso,
+  COMPROBACION, POR_SESION, claveModelo, fusionarDiagnostico, modeloDesdeDiagnostico, objetivosDe, proximoRepaso,
   repasoDe, respuestaCorrecta, responderItem, resumenSesion, sesionNueva, siguienteItem,
 } from "./practica.js";
 
@@ -94,7 +94,7 @@ test("confusión del tema: alarma, comprobación con lo que ya domina, ejemplo r
   }
   assert.ok(tema, `debía dar alarma; avisos: ${JSON.stringify(avisos)}`);
   const comp = s.respuestas.filter((r) => r.clase === "comprobacion");
-  assert.equal(comp.length, 2);
+  assert.equal(comp.length, COMPROBACION.preguntas);
   for (const r of comp) assert.ok(!s.iniciales.includes(r.nodo), "la comprobación no es de lo que se practicaba");
   assert.ok(avisos.some((a) => a[0] === "tema"));
   assert.deepEqual(s.tema, [tema]);
@@ -268,4 +268,14 @@ test("las soluciones de seis temas traen dibujo, sin valores rotos, y el ejemplo
   const sig = siguienteItem(s, m, ahora);
   assert.equal(sig.nodo, "M12");
   assert.match(sig.ejemplo.dibujo, /^<svg/);
+});
+
+test("una sesión nueva arranca el detector de caídas en cero: lo de ayer no dispara alarma hoy", () => {
+  const ahora = Date.UTC(2026, 10, 27);
+  const m = modeloCon(1, ahora);
+  m.cusum = { S: 4.9, n: 12, alarmas: 1, ancla: { g: 1.2, nodos: {} } };
+  const s = sesionNueva(m, { semilla: 8, ahora });
+  assert.deepEqual(m.cusum, { S: 0, n: 0, alarmas: 1, ancla: null });
+  const it = siguienteItem(s, m, ahora);
+  assert.notEqual(responderItem(s, m, it, mal(it), { ahora }).aviso, "comprobar");
 });

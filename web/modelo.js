@@ -129,8 +129,8 @@ export function registrar(m, { nodo: k, d, y, c = 0, ahora = Date.now(), propaga
   const previo = m.cusum.S;
   m.cusum.S = Math.max(0, previo - r - CUSUM.k);
   m.cusum.n += 1;
-  // El ancla guarda el nivel de antes de que empezara la racha: si la comprobación dice que fue el día y
-  // no lo que sabe, `deshacerCaida` lo regresa ahí (un mal día no le baja el nivel).
+  // El ancla guarda el nivel de antes de que empezara la racha: si la comprobación dice que lo básico está
+  // (confusión del tema, nota 03 D8), `deshacerCaida` regresa ahí el nivel global.
   if (m.cusum.S > 0) {
     if (previo === 0 || !m.cusum.ancla) m.cusum.ancla = { g: antesG, nodos: {} };
     if (!(k in m.cusum.ancla.nodos)) m.cusum.ancla.nodos[k] = antesK;

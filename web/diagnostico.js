@@ -215,6 +215,9 @@ const ADAPTATIVOS = ["M1", "M2", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M12
 // La lectura va de lo básico a lo que lo usa: L1 y L2 son prerrequisitos de L3 (auditoría de Carbon N-05).
 const RANURAS = { 0: ["M1"], 1: ["M2"], 6: ["L1"], 8: ["M3", true], 10: ["M3", false], 12: ["L2"], 14: ["M11", true], 16: ["M11", false], 18: ["L3"] };
 export const MAX_REACTIVOS = 20;
+/** Precisión previa del desvío de cada tema al cerrar el diagnóstico (encogimiento hacia el nivel global). */
+export let PRECISION_TEMA = 2;
+export function fijarPrecisionTema(x) { PRECISION_TEMA = x; }
 export const MAX_MS = 15 * 60 * 1000;
 
 /** Estado de un diagnóstico nuevo. */
@@ -314,7 +317,7 @@ export function resultado(dg) {
   for (const k of Object.keys(m.nodos)) {
     const rs = dg.respuestas.filter((r) => r.nodo === k);
     let g = 0;
-    let h = 2;
+    let h = PRECISION_TEMA;
     for (const { d, y, c = 0 } of rs) {
       const s = 1 / (1 + Math.exp(-(mv.theta - d)));
       const P = c + (1 - c) * s;

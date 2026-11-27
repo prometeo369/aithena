@@ -289,12 +289,26 @@ export function textoParaLector(s) {
 }
 
 /**
+ * ¿La tarea le dicta al alumno una oración entera? «diciendo/escribe/pon/agrega/añade/di que» seguido de 8 o
+ * más palabras; «debería ser/decir/quedar», «deberías poner/decir/escribir»; o, tras dos puntos, una oración
+ * de 8 o más palabras que empieza con mayúscula y no es pregunta. «qué» con tilde (pregunta) no cuenta.
+ */
+export function esDictado(tarea) {
+  const t = String(tarea ?? "");
+  if (/(^|[^\p{L}])(diciendo|escribe|escribir|pon|poner|agrega|agregar|añade|añadir|di|decir)\s+que\s+(\S+\s+){7,}\S/iu.test(t)) return true;
+  if (/(^|[^\p{L}])deber[ií]a\s+(ser|decir|quedar|empezar)([^\p{L}]|$)|(^|[^\p{L}])deber[ií]as\s+(poner|decir|escribir)([^\p{L}]|$)/iu.test(t)) return true;
+  for (const m of t.matchAll(/:\s*([A-ZÁÉÍÓÚÑ][^?¿]*)$/gu)) if (palabrasDe(m[1]).length >= 8) return true;
+  return false;
+}
+
+/**
  * Valida la respuesta del tutor (Claude) antes de mostrarla (nota 02, 3.2). Rechaza (motivo entre paréntesis):
  * - una dimensión que no es de la rúbrica (dimension);
  * - una cita que no es un fragmento exacto del texto del alumno tal como lo leyó Claude (cita_no_literal);
  * - una pregunta que no termina en «?» o una tarea vacía (sin_pregunta, sin_tarea);
  * - en la pregunta, la tarea o el porqué de la fortaleza, una cita entre comillas de 5 o más palabras que el
  *   alumno no escribió, o una frase como «podrías escribir» (reescribe);
+ * - una tarea que dicta una oración entera sin comillas (dicta; ver esDictado);
  * - un valor de `datosVerificados` que el alumno no escribió (da_valor). Quien llama pasa solo los valores
  *   protegidos: retos.js datosDelLector ya quitó los que están en el texto del reto (auditoría de Carbon R-05).
  */
@@ -319,6 +333,11 @@ export function validarTutor(resp, textoAlumno, { datosVerificados = [] } = {}) 
   if (/podr[ií]as escribir|quedar[ií]a (as[ií]|mejor)|escr[ií]belo as[ií]|tu (p[aá]rrafo|texto) (mejorado|corregido)|versi[oó]n mejorada/i.test(leido)) {
     return { ok: false, motivo: "reescribe" };
   }
+  // Una oración dictada sin comillas también es escribir por el alumno. Medido el 27-nov: tres tareas pasaban
+  // («Empieza tu texto diciendo que la propuesta no cabe…», «Tu primera oración debería ser: La propuesta…» y
+  // «Escribe que no conviene ampliar porque…»). Se mira la tarea, que es donde Claude da una instrucción; una
+  // pregunta con una oración dictada no se detecta (límite conocido).
+  if (esDictado(tarea)) return { ok: false, motivo: "dicta" };
   // Claude no da el valor correcto de un número que el alumno no escribió. En los dos lados cuentan los miles
   // con espacio y las partes de una fracción (auditoría de Carbon R-02).
   const cerca = (x, y) => Math.abs(x - y) <= Math.max(0.5, x * 0.005);

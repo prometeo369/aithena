@@ -15,7 +15,8 @@ test("el resumen va y viene por la dirección, con acentos en el grupo", () => {
 });
 
 test("la dirección de un alumno con tres retos y diagnóstico cabe en un QR de versión 15 o menos", () => {
-  const lleno = { ...ALUMNO, g: "SECUNDARIA14", l: "45", r: [["agua", 1, 2, 2, 1, 2, 2], ["zapatos", 0, 2, 3, 1, 1, 2], ["marea", 1, 3, 3, 0, 2, 2]] };
+  // Con todo lo que puede llevar: tres retos, casos, prácticas y dos alertas de la comprobación.
+  const lleno = { ...ALUMNO, g: "SECUNDARIA14", l: "45", p: 38, x: [["M15", "M13"], ["M16", "M11"]], r: [["agua", 1, 2, 2, 1, 2, 2], ["zapatos", 0, 2, 3, 1, 1, 2], ["marea", 1, 3, 3, 0, 2, 2]] };
   const m = codificar(urlParaDocente(lleno, "https://aithena-mx.netlify.app/"), { ecl: "M" });
   assert.ok(m.version <= 15, `versión ${m.version}`);
 });

@@ -133,3 +133,31 @@ test("el validador lee comillas simples y compara citas contra el texto saneado,
   const simples = { ...resp, pregunta: "¿Por qué no pones ‘el ejido debe sembrar menos hectáreas este año’?" };
   assert.equal(validarTutor(simples, alumno).motivo, "reescribe");
 });
+
+test("una tarea que dicta una oración sin comillas se rechaza; una tarea que pide revisar, no (27-nov)", async () => {
+  const { esDictado, validarTutor } = await import("./escritura.js");
+  const texto = "Cabe destacar que la propuesta de ampliar a 70 hectáreas es importante para el ejido. Con goteo usaríamos 560,000 metros cúbicos, pero el permiso es de 530,000. En conclusión, no conviene votar a favor porque nos pasaríamos del permiso.";
+  const base = {
+    dimension: "proposito", cita_del_alumno: "Cabe destacar que la propuesta de ampliar a 70 hectáreas es importante para el ejido.",
+    pregunta: "Si la asamblea solo lee tu primera oración, ¿sabe ya qué le recomiendas votar?",
+    fortaleza: { cita: "Con goteo usaríamos 560,000 metros cúbicos", por_que: "Das la cifra con la que se decide." },
+  };
+  const dictadas = [
+    "Empieza tu texto diciendo que la propuesta no cabe en el permiso porque con goteo se usarían más metros cúbicos de los permitidos.",
+    "Tu primera oración debería ser: La propuesta no cabe en el permiso porque usaría más agua de la que permite el pozo.",
+    "Escribe que no conviene ampliar porque setenta hectáreas con goteo gastan más agua de la que el permiso deja sacar del pozo.",
+  ];
+  for (const t of dictadas) assert.equal(validarTutor({ ...base, tarea_de_revision: t }, texto).motivo, "dicta", t);
+  const legitimas = [
+    "Revisa tu primera oración: ¿qué le dice a la asamblea que todavía no sepa?",
+    "Escribe qué harías si la asamblea vota a favor.",
+    "Pon el número que calculaste en la oración donde hablas del permiso.",
+    "Escribe de nuevo tu primera oración para que diga qué conviene votar.",
+    "Agrega en tu segunda oración el número que te faltó y di de dónde sale.",
+    "Revisa esto: tu conclusión no dice cuánto se pasaría el ejido del permiso del pozo.",
+  ];
+  for (const t of legitimas) {
+    assert.equal(esDictado(t), false, t);
+    assert.equal(validarTutor({ ...base, tarea_de_revision: t }, texto).ok, true, t);
+  }
+});

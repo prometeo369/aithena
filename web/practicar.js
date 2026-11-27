@@ -137,7 +137,7 @@ const PANTALLAS = {
       <ul class="lista-plana">
         <li>Después de cada respuesta ves si salió y, si no, cómo se hace.</li>
         <li>De vez en cuando vuelve un tema que ya sabías y se te puede estar olvidando: así se queda.</li>
-        <li>Si varias seguidas no salen, primero van dos de lo que ya sabes, para ver si es el tema o algo más. Nada de eso es una calificación.</li>
+        <li>Si varias seguidas no salen, primero van tres de lo que ya sabes, para ver si es el tema o algo más. Nada de eso es una calificación.</li>
       </ul>
       ${hoy ? "" : '<div class="aviso info"><strong>Todavía no haces el diagnóstico.</strong>Sin él, la práctica empieza por lo más básico. Con él, empieza justo donde vas.</div>'}
       <button type="button" class="boton principal ancho" data-p="empezar">Empezar</button>
@@ -173,7 +173,7 @@ const PANTALLAS = {
     const r = P.item;
     // Cada aviso se arma solo si toca: armarlos todos de una vez leía temas que todavía no existen.
     const nota = ({
-      comprobar: () => '<div class="aviso info" role="status"><strong>Antes de seguir, dos de lo que ya sabes.</strong>Varias seguidas no salieron. Puede ser este tema o algo más general: estas dos lo distinguen.</div>',
+      comprobar: () => '<div class="aviso info" role="status"><strong>Antes de seguir, tres de lo que ya sabes.</strong>Varias seguidas no salieron. Puede ser este tema o algo más general: estas tres lo distinguen.</div>',
       tema: () => `<div class="aviso bien" role="status"><strong>Lo básico lo tienes.</strong>Lo que cuesta es ${esc(nombre(P.s.tema[P.s.tema.length - 1]).toLowerCase())}, y eso se aprende. Lo que sigue llega con un ejemplo resuelto antes de cada pregunta. Tu nivel general no baja por este tema.</div>`,
       base: () => `<div class="aviso info" role="status"><strong>Esto también costó.</strong>Practicamos primero ${esc(nombre(P.s.objetivos[0]).toLowerCase())}: es la base de lo que seguía, y cada pregunta llega con un ejemplo resuelto. Si hoy no es buen momento, toma una pausa. Tu código para el docente lo dice, para que lo repasen juntos.</div>`,
       dominado: () => `<div class="aviso bien" role="status"><strong>${esc(nombre(r.nodo))}: ya te sale.</strong>Lo que sigue: ${esc(conY(P.s.objetivos.map((k) => nombre(k).toLowerCase())))}.</div>`,
