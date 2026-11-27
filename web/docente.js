@@ -9,9 +9,12 @@
 // - El tablero no ordena alumnos por puntaje (el Plan de Estudio 2022 critica clasificar): propone grupos
 //   de trabajo para la siguiente clase, que es lo que la evidencia dice que hace útiles los datos (nota 06).
 
-import { GRAFO } from "./modelo.js";
+import { GRAFO, azar } from "./modelo.js";
 import { RETOS } from "./retos.js";
 import { qrSvg } from "./qr.js";
+import { claveDeAlumno } from "./motor.js";
+import { diagnosticoNuevo, responder, resultado, siguienteReactivo } from "./diagnostico.js";
+import { temasDeHoy } from "./practicar.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 const TABLERO = "aithena:tablero";
@@ -31,12 +34,17 @@ export function resumenAlumno() {
   const esDeEl = (x) => String(x.grupo ?? "").trim().toUpperCase() === g && String(x.lista ?? "").trim() === l;
   const diag = leer("aithena:diagnosticos", []).filter(esDeEl).slice(-1)[0] ?? null;
   const retos = leer("aithena:retos", []).filter(esDeEl).slice(-3);
-  const clave = `aithena:perfil:${g || "SIN-GRUPO"}:${l || "0"}`;
+  // La misma clave que el perfil de la app: «05» y «5» son el mismo alumno.
+  const clave = claveDeAlumno(g, l);
   const regs = leer(`${clave}:registros`, []);
   const casos = Array.isArray(regs) ? regs : [];
+  // Por dónde empezar hoy: el modelo del alumno, que la práctica va moviendo; sin práctica, el diagnóstico.
+  const hoy = diag ? temasDeHoy(quien) : null;
+  const practicas = leer("aithena:practicas", []).filter(esDeEl).length;
   return {
     v: 1, g, l, t: Math.floor(Date.now() / 60000),
-    d: diag ? { e: (diag.empezar ?? []).slice(0, 2), h: diag.huecoDeLectura ? 1 : 0, c: diag.cierre === "cansancio" ? 1 : 0 } : null,
+    d: diag ? { e: (hoy?.length ? hoy : diag.empezar ?? []).slice(0, 2), h: diag.huecoDeLectura ? 1 : 0, c: diag.cierre === "cansancio" ? 1 : 0 } : null,
+    p: practicas,
     r: retos.map((x) => [x.reto, x.veredictoOk ? 1 : 0, x.cuentasOk, x.cuentasTotal, x.lecturaOk ? 1 : 0, x.numerosUsados, x.numerosClave]),
     a: casos.length ? [casos.length, casos.filter((x) => x.acierto).length, casos.filter((x) => x.forma === "acepto_error").length, casos.filter((x) => x.forma === "falsa_alarma").length] : null,
   };
@@ -79,6 +87,35 @@ export function recibirDesdeUrl() {
 
 export const alumnosDelTablero = () => Object.values(leer(TABLERO, {}));
 export const borrarTablero = () => escribir(TABLERO, {});
+
+/**
+ * Un grupo de ejemplo para ver el tablero sin alumnos: ocho alumnos simulados que contestan el diagnóstico real
+ * de la app (mismos generadores, mismo modelo, mismo resultado), con niveles distintos y dos que leen con más
+ * trabajo que el que calculan. Van marcados (`ej: 1`, grupo «EJEMPLO») y se quitan con un botón.
+ */
+export function grupoDeEjemplo(ahora = Date.now()) {
+  const perfiles = [[-1.6, 0], [-1.2, 0], [-0.9, 0], [-0.7, 2.5], [-0.1, 0], [0.3, 0], [0.9, 0], [1.4, 2.5]];
+  return perfiles.map(([theta, lectura], i) => {
+    const rng = azar(4242 + i);
+    const dg = diagnosticoNuevo(9001 + i, ahora);
+    let it;
+    while ((it = siguienteReactivo(dg, ahora))) {
+      const extra = lectura && (it.par === "texto" || it.nodo.startsWith("L")) ? lectura : 0;
+      const P = it.c + (1 - it.c) / (1 + Math.exp(-(theta - extra - it.d)));
+      responder(dg, it, rng() < P ? (it.tipo === "opcion" ? it.correcta : String(it.correcta)) : "no-se", { ahora });
+    }
+    const res = resultado(dg);
+    return { v: 1, g: "EJEMPLO", l: String(i + 1), t: Math.floor(ahora / 60000), ej: 1, d: { e: res.empezar.slice(0, 2), h: res.huecoDeLectura ? 1 : 0, c: res.cierre === "cansancio" ? 1 : 0 }, p: 0, r: [], a: null };
+  });
+}
+export function cargarEjemplo() {
+  for (const r of grupoDeEjemplo()) guardarEnTablero(r);
+}
+export function quitarEjemplo() {
+  const t = leer(TABLERO, {});
+  for (const [k, v] of Object.entries(t)) if (v?.ej) delete t[k];
+  return escribir(TABLERO, t);
+}
 
 /** Los grupos de trabajo para la siguiente clase. Puro: recibe los resúmenes. */
 export function gruposDeTrabajo(alumnos) {
@@ -163,8 +200,12 @@ const PANTALLAS = {
     const g = gruposDeTrabajo(alumnos);
     const recibido = D.recibido ? `<div class="aviso bien"><strong>Recibido: ${esc(D.recibido.g || "sin grupo")}, lista ${esc(D.recibido.l || "?")}.</strong>Ya está en tu tablero.</div>` : "";
     const lista = (xs) => xs.map(esc).join(", ");
+    const ejemplo = alumnos.some((a) => a.ej);
+    const practicaron = alumnos.filter((a) => !a.ej && a.p > 0).length;
+    const reales = alumnos.filter((a) => !a.ej).length;
     return `
       ${recibido}
+      ${ejemplo ? '<div class="aviso info"><strong>Hay un grupo de ejemplo en este tablero.</strong>Los alumnos del grupo «EJEMPLO» son simulados: contestaron el mismo diagnóstico de la app, pero no son alumnos reales.</div>' : ""}
       <span class="etiqueta">Tablero del docente</span>
       <h1>Tu grupo, para la siguiente clase</h1>
       <p class="sub">Alumnos recibidos en este teléfono: ${alumnos.length}. Pide a cada alumno que abra «Mi código para el docente» y escanéalo con tu cámara.</p>
@@ -174,6 +215,7 @@ const PANTALLAS = {
       ${g.aceptan.length ? `<div class="tarjeta"><span class="etiqueta">Practicar comprobar antes de creerle a la IA</span><p>${lista(g.aceptan)}.</p><p class="sub">Proyecta un caso con error y pídeles la jugada de verificación antes de decidir.</p></div>` : ""}
       ${g.retos.length ? `<div class="tarjeta"><span class="etiqueta">Retos integradores</span><ul class="lista-plana">${g.retos.map((r) => `<li><strong>${esc(r.titulo)}</strong> (${r.n}): revisar a la IA ${r.ia} %, cuentas completas ${r.cuentas} %, lectura precisa ${r.lectura} %, escribieron con sus números ${r.numeros} %.</li>`).join("")}</ul></div>` : ""}
       ${g.sinDiagnostico.length ? `<p class="sub">Sin diagnóstico todavía: ${lista(g.sinDiagnostico)}.</p>` : ""}
+      ${reales ? `<p class="sub">Han practicado en su teléfono: ${practicaron} de ${reales}.</p>` : ""}
       ${alumnos.length ? "" : '<div class="tarjeta"><p>Todavía no hay alumnos en este teléfono.</p></div>'}
       <div class="tarjeta">
         <div class="campo"><label for="d-enlace">¿El código se abrió en otro navegador? Pega aquí el enlace del alumno</label>
@@ -182,6 +224,7 @@ const PANTALLAS = {
       </div>
       <div class="acciones">
         <button type="button" class="boton texto" data-d="salir">Volver al inicio</button>
+        ${ejemplo ? '<button type="button" class="boton texto" data-d="quitar-ejemplo">Quitar el grupo de ejemplo</button>' : '<button type="button" class="boton texto" data-d="ejemplo">Ver con un grupo de ejemplo (simulado)</button>'}
         ${alumnos.length ? '<button type="button" class="boton texto" data-d="borrar">Borrar los datos de este tablero</button>' : ""}
       </div>`;
   },
@@ -205,6 +248,10 @@ function montar() {
       const r = leerResumen(document.getElementById("d-enlace")?.value ?? "");
       if (r) { guardarEnTablero(r); D.recibido = r; pintar(); }
       else { const m = document.getElementById("d-pegado"); if (m) m.textContent = " Ese enlace no trae un código de AIthena."; }
+    } else if (b.dataset.d === "ejemplo") {
+      cargarEjemplo(); D.recibido = null; pintar();
+    } else if (b.dataset.d === "quitar-ejemplo") {
+      quitarEjemplo(); D.recibido = null; pintar();
     } else if (b.dataset.d === "borrar") {
       if (window.confirm("¿Borrar todos los alumnos de este tablero? Solo se borra en este teléfono.")) { borrarTablero(); D.recibido = null; pintar(); }
     }

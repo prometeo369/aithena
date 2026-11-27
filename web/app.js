@@ -7,6 +7,8 @@ import { abrirRetos, cerrarRetos } from "./modulos.js";
 import { abrirBrujula, cerrarBrujula, ultimoDiagnostico } from "./brujula.js";
 import { abrirMiCodigo, abrirTablero, alumnosDelTablero, cerrarDocente, recibirDesdeUrl } from "./docente.js";
 import { abrirTaller, cerrarTaller } from "./taller.js";
+import { abrirPractica, cerrarPractica, temasDeHoy } from "./practicar.js";
+import { claveModelo } from "./practica.js";
 import { procesarCola } from "./lector.js";
 import { GRAFO } from "./modelo.js";
 
@@ -136,6 +138,7 @@ function cerrarModulos() {
   cerrarBrujula();
   cerrarDocente();
   cerrarTaller();
+  cerrarPractica();
 }
 
 function abrirModulo(abrir, opciones = {}) {
@@ -151,6 +154,7 @@ function abrirModulo(abrir, opciones = {}) {
 }
 
 const abrirLosRetos = () => abrirModulo(abrirRetos);
+const abrirLaPractica = () => abrirModulo(abrirPractica);
 
 // ---------------------------------------------------------------------------
 // Botón «atrás» del teléfono
@@ -671,6 +675,8 @@ const PANTALLAS = {
       ? '<p class="sub">Tienes una ronda a medias en este teléfono: «Empezar» la retoma.</p>' : "";
     const diag = ultimoDiagnostico();
     const porDonde = diag?.empezar?.length ? ` Tu mapa dice: empieza por ${GRAFO[diag.empezar[0]].nombre.toLowerCase()}.` : "";
+    const hoy = temasDeHoy();
+    const practicaHoy = hoy?.length ? ` Hoy: ${hoy.map((k) => GRAFO[k].nombre.toLowerCase()).join(" y ")}.` : " Mejor después del diagnóstico.";
     const enTablero = alumnosDelTablero().length;
     return `
       ${avisos[E.aviso] ?? ""}
@@ -687,6 +693,9 @@ const PANTALLAS = {
         <button type="button" class="modulo-tarjeta" data-accion="abrir-diagnostico">
           <span class="reto-region">Empieza aquí</span><strong>¿Por dónde empiezas tú?</strong>
           <span class="sub">Unas 20 preguntas en unos 12 minutos, sin calificación.${esc(porDonde)}</span></button>
+        <button type="button" class="modulo-tarjeta" data-accion="abrir-practica">
+          <span class="reto-region">Matemáticas</span><strong>Practicar lo que sigue</strong>
+          <span class="sub">Diez preguntas cortas; si una no sale, ves cómo se hace. Lo que se te olvida vuelve como repaso.${esc(practicaHoy)}</span></button>
         <button type="button" class="modulo-tarjeta" data-accion="abrir-retos">
           <span class="reto-region">Español y matemáticas</span><strong>Retos integradores</strong>
           <span class="sub">El agua del ejido, el pedido de zapatos y la marea roja: leer, calcular y escribirle a alguien.</span></button>
@@ -1214,9 +1223,9 @@ raiz.addEventListener("click", (evento) => {
     case "borrar-datos": {
       // Teléfonos compartidos: cada alumno puede borrar lo suyo (auditoría de Carbon, 26-nov).
       const claves = [...new Set([M.claveDeAlumno(E.grupo, E.lista), claveVieja()])];
-      // Retos, diagnóstico y textos en cola se guardan por teléfono, no por alumno: también se borran.
-      const delTelefono = ["aithena:retos", "aithena:diagnosticos", "aithena:cola-lector", "aithena:respuestas-lector"];
-      const todas = [...claves.flatMap((k) => [k, `${k}:registros`, `${k}:pendiente`]), ...delTelefono];
+      // Retos, diagnóstico, práctica y textos en cola se guardan por teléfono, no por alumno: también se borran.
+      const delTelefono = ["aithena:retos", "aithena:diagnosticos", "aithena:practicas", "aithena:cola-lector", "aithena:respuestas-lector"];
+      const todas = [...claves.flatMap((k) => [k, `${k}:registros`, `${k}:pendiente`]), claveModelo(E.grupo, E.lista), ...delTelefono];
       if (!todas.some((k) => almacen.leer(k) !== null)) {
         E.aviso = "sin-datos";
         render(false);
@@ -1224,7 +1233,7 @@ raiz.addEventListener("click", (evento) => {
       }
       const grupo = (E.grupo || "").trim().toUpperCase();
       const quien = `${grupo ? `el grupo ${grupo}, ` : ""}número de lista ${(E.lista || "").trim() || "sin número"}`;
-      if (!window.confirm(`¿Borrar de este teléfono todo lo guardado con ${quien}? Se borran tu avance, tus patrones, tus explicaciones, tus retos y tu diagnóstico, y no se pueden recuperar.`)) break;
+      if (!window.confirm(`¿Borrar de este teléfono todo lo guardado con ${quien}? Se borran tu avance, tus patrones, tus explicaciones, tus retos, tu diagnóstico y tu práctica, y no se pueden recuperar.`)) break;
       for (const k of todas) almacen.borrar(k);
       const ultimo = almacen.leer("aithena:ultimo");
       if (ultimo && M.claveDeAlumno(ultimo.grupo, ultimo.lista) === claves[0]) almacen.borrar("aithena:ultimo");
@@ -1233,7 +1242,8 @@ raiz.addEventListener("click", (evento) => {
       render(false);
       break;
     }
-    case "abrir-diagnostico": abrirModulo(abrirBrujula, { alRetos: abrirLosRetos }); break;
+    case "abrir-diagnostico": abrirModulo(abrirBrujula, { alRetos: abrirLosRetos, alPracticar: abrirLaPractica }); break;
+    case "abrir-practica": abrirLaPractica(); break;
     case "abrir-retos": abrirLosRetos(); break;
     case "abrir-taller": abrirModulo(abrirTaller); break;
     case "mi-codigo": abrirModulo(abrirMiCodigo); break;
@@ -1427,6 +1437,12 @@ async function cargar() {
     procesarCola().catch(() => {});
     window.addEventListener("online", () => procesarCola().catch(() => {}));
     // La app se abrió desde el QR de un alumno (#docente=...): se guarda en el tablero de este teléfono.
+    // Si la app ya estaba abierta en esta pestaña, pegar el enlace del alumno solo cambia el fragmento y la
+    // página no se recarga: hashchange hace lo mismo sin recargar.
+    window.addEventListener("hashchange", () => {
+      const r = recibirDesdeUrl();
+      if (r) abrirModulo(abrirTablero, { recibido: r });
+    });
     const recibido = recibirDesdeUrl();
     if (recibido) {
       abrirModulo(abrirTablero, { recibido });

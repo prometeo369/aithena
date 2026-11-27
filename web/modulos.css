@@ -83,3 +83,6 @@ svg.v .v-apagado { opacity: 0.12; }
 /* Código del alumno para el docente (docente.js) */
 .qr-marco { background: #fff; padding: 12px; border-radius: var(--radio); max-width: 320px; margin: 12px auto; border: 1px solid var(--borde); }
 svg.qr { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+/* Práctica: el ejemplo resuelto se distingue de la pregunta, y el reloj de la pausa se lee de lejos. */
+.ejemplo-resuelto { border-left: 4px solid var(--acento); }
+.reloj-pausa { font-size: 48px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 12px 0 20px; color: var(--tinta); }

@@ -36,3 +36,18 @@ test("el tablero junta alumnos por el tema por donde empiezan, sin ordenarlos po
   assert.ok(g.aceptan.includes("2B · lista 12") && !g.aceptan.includes("2B · lista 7"));
   assert.equal(g.retos[0].n, 3);
 });
+
+test("el grupo de ejemplo sale del diagnóstico real, va marcado y forma grupos de trabajo", async () => {
+  const { grupoDeEjemplo } = await import("./docente.js");
+  const g = grupoDeEjemplo(Date.UTC(2026, 10, 28));
+  assert.equal(g.length, 8);
+  for (const a of g) {
+    assert.equal(a.ej, 1);
+    assert.equal(a.g, "EJEMPLO");
+    assert.ok(a.d.e.length >= 1);
+    assert.deepEqual(leerResumen(urlParaDocente(a, "https://ejemplo.mx/")), a);
+  }
+  const t = gruposDeTrabajo(g);
+  assert.ok(t.temas.length >= 2, `temas: ${t.temas.length}`);
+  assert.equal(t.sinDiagnostico.length, 0);
+});

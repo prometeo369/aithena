@@ -7,6 +7,7 @@
 
 import { GRAFO } from "./modelo.js";
 import { diagnosticoNuevo, responder, resultado, siguienteReactivo } from "./diagnostico.js";
+import { guardarDiagnosticoEnModelo } from "./practicar.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 const GUARDADO = "aithena:diagnosticos";
@@ -14,6 +15,7 @@ const GUARDADO = "aithena:diagnosticos";
 let raiz = null;
 let salir = null;
 let abrirRetosCb = null;
+let abrirPracticaCb = null;
 let B = null;
 let montado = false;
 
@@ -45,10 +47,11 @@ export function ultimoDiagnostico(quien = leer("aithena:ultimo", {})) {
   return leer(GUARDADO, []).filter((x) => normalGrupo(x.grupo) === g && normalLista(x.lista) === l).slice(-1)[0] ?? null;
 }
 
-export function abrirBrujula(nodo, { alSalir, alRetos, semilla = null } = {}) {
+export function abrirBrujula(nodo, { alSalir, alRetos, alPracticar, semilla = null } = {}) {
   raiz = nodo;
   salir = alSalir ?? (() => {});
   abrirRetosCb = alRetos ?? null;
+  abrirPracticaCb = alPracticar ?? null;
   B = { activo: true, pantalla: "intro", semilla: Number.isInteger(semilla) ? semilla : null };
   if (!montado) montar();
   pintar(true);
@@ -81,13 +84,16 @@ function cerrar() {
   const reg = {
     fecha: Date.now(), grupo: normalGrupo(quien.grupo), lista: normalLista(quien.lista),
     theta: B.res.theta, se: B.res.se, reactivos: B.res.reactivos, cierre: B.res.cierre,
-    empezar: B.res.empezar, huecoDeLectura: B.res.huecoDeLectura,
+    empezar: B.res.empezar, avanzado: B.res.avanzado, huecoDeLectura: B.res.huecoDeLectura,
     mapa: B.res.mapa.map((m) => ({ nodo: m.nodo, P: Math.round(m.P * 100) / 100, estado: m.estado, visto: m.visto })),
+    lecturaMapa: B.res.lecturaMapa.map((m) => ({ nodo: m.nodo, P: Math.round(m.P * 100) / 100, estado: m.estado, visto: m.visto })),
     segundosMediana: mediana(B.dg.respuestas.map((r) => r.segundos).filter((x) => x !== null)),
   };
   const h = leer(GUARDADO, []);
   h.push(reg);
   escribir(GUARDADO, h.slice(-20));
+  // La práctica sigue desde aquí: el modelo del alumno toma lo que midió el diagnóstico.
+  guardarDiagnosticoEnModelo(quien, B.dg.modelo);
   B.pantalla = "mapa";
   pintar(true);
 }
@@ -151,16 +157,21 @@ const PANTALLAS = {
       return xs.length ? `<div class="mapa-grupo mapa-${e}"><h3>${NOMBRE_ESTADO[e]}</h3><ul>${xs.map((m) => `<li>${esc(m.nombre ?? GRAFO[m.nodo].nombre)}${m.visto === false ? ' <span class="sub">(estimado, sin preguntar)</span>' : ""}</li>`).join("")}</ul></div>` : "";
     }).join("");
     const empezar = (res.empezar ?? []).map((k) => GRAFO[k].nombre);
+    const lectura = (res.lecturaMapa ?? []).filter((m) => m.visto !== false);
+    const grupoLectura = lectura.length ? `<div class="mapa-grupo mapa-lectura"><h3>Lectura</h3><ul>${lectura.map((m) => `<li>${esc(m.nombre ?? GRAFO[m.nodo].nombre)}: ${NOMBRE_ESTADO[m.estado].toLowerCase()}</li>`).join("")}</ul></div>` : "";
     return `
       <span class="etiqueta">Tu mapa</span>
       <h1>Por dónde empezar</h1>
-      ${empezar.length ? `<div class="tarjeta destacado"><p><strong>Empieza por:</strong> ${esc(empezar.join(" y "))}.</p><p class="sub">Es lo que sigue justo después de lo que ya sabes.</p></div>` : '<div class="tarjeta destacado"><p><strong>Vas muy bien en lo que medimos.</strong> Lo siguiente son los retos integradores.</p></div>'}
+      ${res.avanzado
+        ? `<div class="tarjeta destacado"><p><strong>Vas muy bien en lo que medimos.</strong> Para seguir subiendo: ${esc(empezar.join(" y ").toLowerCase())}, y los retos integradores.</p></div>`
+        : empezar.length ? `<div class="tarjeta destacado"><p><strong>Empieza por:</strong> ${esc(empezar.join(" y "))}.</p><p class="sub">Es lo que sigue justo después de lo que ya sabes.</p></div>` : '<div class="tarjeta destacado"><p><strong>Vas muy bien en lo que medimos.</strong> Lo siguiente son los retos integradores.</p></div>'}
       ${res.huecoDeLectura ? '<div class="aviso info"><strong>Una pista sobre ti:</strong>Resolviste la cuenta sola, pero el mismo problema con texto te costó más. Practica leer qué se pregunta y qué dato sobra: los retos integradores entrenan justo eso.</div>' : ""}
       ${res.cierre === "cansancio" ? '<div class="aviso pista"><strong>Paramos antes.</strong>Varias seguidas no salieron: puede ser que hoy no era el día. Tu mapa es un primer borrador; repítelo otro día.</div>' : ""}
-      <div class="mapa">${grupos}</div>
+      <div class="mapa">${grupos}${grupoLectura}</div>
       <p class="sub">Con 20 preguntas el mapa ubica tu punto de partida, pero no mide cada tema por separado: se afina mientras practicas.</p>
       <div class="acciones">
-        ${abrirRetosCb ? '<button type="button" class="boton principal" data-b="retos">Ir a los retos integradores</button>' : ""}
+        ${abrirPracticaCb ? '<button type="button" class="boton principal" data-b="practicar">Practicar por dónde empiezo</button>' : ""}
+        ${abrirRetosCb ? `<button type="button" class="boton${abrirPracticaCb ? "" : " principal"}" data-b="retos">Ir a los retos integradores</button>` : ""}
         <button type="button" class="boton texto" data-b="salir">Volver al inicio</button>
       </div>`;
   },
@@ -181,6 +192,7 @@ function montar() {
       // «No sé» nunca puede coincidir con la opción 0: Number(null) daría 0.
       case "nose": contestar("no-se"); break;
       case "retos": B.activo = false; abrirRetosCb?.(); break;
+      case "practicar": B.activo = false; abrirPracticaCb?.(); break;
       default: break;
     }
   });

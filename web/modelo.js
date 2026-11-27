@@ -4,7 +4,8 @@
 // - Elo jerárquico: una habilidad global θ_g y una por nodo θ_k, con incertidumbre U(n) = 1/(1 + 0.05 n).
 // - Olvido: vida media por nodo, h = 2^(√aciertos − √errores) días, acotada a [0.5, 60]; recuerdo 2^(−Δ/h).
 // - Cambio de estado: CUSUM hacia abajo sobre los residuos; una alarma solo activa una verificación
-//   (prerrequisitos ya dominados), nunca una etiqueta ni una emoción.
+//   (prerrequisitos ya dominados), nunca una etiqueta ni una emoción. Si la verificación sale bien, la
+//   caída se deshace (`deshacerCaida`). Quien lo usa: practica.js; el diagnóstico inicial no corre CUSUM.
 // - Diagnóstico inicial: al cerrar, θ_g se reestima por máxima verosimilitud.
 //
 // Lo que este modelo no hace: medir cada habilidad por separado con 20 reactivos (el error es de unos 0.55
@@ -42,9 +43,15 @@ export const dificultadSemilla = (grado) => 0.5 * (grado - 6);
 const sigma = (z) => 1 / (1 + Math.exp(-z));
 export const U = (n) => 1 / (1 + 0.05 * n);
 const GAMMA = 0.5;
+/**
+ * Parámetros del CUSUM hacia abajo: deriva k, umbral h y mínimo de respuestas. Barrido del 27-nov (5 semillas,
+ * 4,000 respuestas estables y 400 caídas de 1.5 logit cada una): con h = 5, 0.86 falsas alarmas por 100
+ * respuestas y 91 % de las caídas detectadas en 60 respuestas (53 % en 10); con h = 4, 1.49 y 94 %.
+ */
+export const CUSUM = { k: 0.5, h: 5, nMin: 6 };
 
 export function modeloNuevo() {
-  return { version: 1, g: { theta: 0, n: 0 }, nodos: {}, cusum: { S: 0, n: 0, alarmas: 0 }, respuestas: 0 };
+  return { version: 1, g: { theta: 0, n: 0 }, nodos: {}, cusum: { S: 0, n: 0, alarmas: 0, ancla: null }, respuestas: 0 };
 }
 
 function nodo(m, k) {
@@ -87,6 +94,8 @@ export function ancestros(k) {
 export function registrar(m, { nodo: k, d, y, c = 0, ahora = Date.now(), propagar = false }) {
   const nk = nodo(m, k);
   if (nk.ultimo !== null && ahora - nk.ultimo > 14 * DIA) nk.n = Math.min(nk.n, 5);   // regla de los 14 días
+  const antesG = m.g.theta;
+  const antesK = nk.theta;
   const P = probabilidad(m, k, d, c);
   const e = y - P;
   m.g.theta += U(m.g.n) * e;
@@ -107,20 +116,51 @@ export function registrar(m, { nodo: k, d, y, c = 0, ahora = Date.now(), propaga
     }
   }
   m.respuestas += 1;
-  // CUSUM hacia abajo (D8): r recortado a [−3, 3]; alarma si S > 4 con al menos 6 respuestas. No corre en
+  // CUSUM hacia abajo (D8): r recortado a [−3, 3]; alarma si S > h con al menos nMin respuestas (CUSUM). No corre en
   // el diagnóstico inicial: ahí todavía no hay un nivel calibrado contra el cual medir caídas (F-14).
   if (propagar) return { P, alarma: false };
-  const r = Math.max(-3, Math.min(3, e / Math.sqrt(Math.max(1e-6, P * (1 - P)))));
-  m.cusum.S = Math.max(0, m.cusum.S - r - 0.5);
+  // Durante una racha, el residuo se mide contra el nivel de antes de la racha (el ancla), no contra el de
+  // Elo: Elo baja con cada error y se come la caída, y así S se quedaba cerca de 2 aun con 12 errores
+  // seguidos (medido el 27-nov en practica.test.js). Un CUSUM vigila contra una base fija.
+  const a = m.cusum.ancla;
+  const Pref = a ? c + (1 - c) * sigma(a.g + (a.nodos[k] ?? antesK) - d) : P;
+  const r = Math.max(-3, Math.min(3, (y - Pref) / Math.sqrt(Math.max(1e-6, Pref * (1 - Pref)))));
+  const previo = m.cusum.S;
+  m.cusum.S = Math.max(0, previo - r - CUSUM.k);
   m.cusum.n += 1;
+  // El ancla guarda el nivel de antes de que empezara la racha: si la comprobación dice que fue el día y
+  // no lo que sabe, `deshacerCaida` lo regresa ahí (un mal día no le baja el nivel).
+  if (m.cusum.S > 0) {
+    if (previo === 0 || !m.cusum.ancla) m.cusum.ancla = { g: antesG, nodos: {} };
+    if (!(k in m.cusum.ancla.nodos)) m.cusum.ancla.nodos[k] = antesK;
+  } else {
+    m.cusum.ancla = null;
+  }
   let alarma = false;
-  if (m.cusum.S > 4 && m.cusum.n >= 6) {
+  let ancla = null;
+  if (m.cusum.S > CUSUM.h && m.cusum.n >= CUSUM.nMin) {
     alarma = true;
+    ancla = m.cusum.ancla;
     m.cusum.alarmas += 1;
     m.cusum.S = 0;
     m.cusum.n = 0;
+    m.cusum.ancla = null;
   }
-  return { P, alarma };
+  return { P, alarma, ancla };
+}
+
+/**
+ * La comprobación tras una alarma salió bien (sabe lo que ya sabía): la caída fue del día. El nivel global
+ * y el de los temas de la racha vuelven al ancla, nunca más abajo de donde están ahora. Los conteos de
+ * aciertos y errores se quedan: son lo que pasó.
+ */
+export function deshacerCaida(m, ancla) {
+  if (!ancla) return false;
+  m.g.theta = Math.max(m.g.theta, ancla.g);
+  for (const [k, t] of Object.entries(ancla.nodos ?? {})) {
+    if (m.nodos[k]) m.nodos[k].theta = Math.max(m.nodos[k].theta, t);
+  }
+  return true;
 }
 
 /** Vida media en días (D7). */
@@ -143,7 +183,9 @@ export function pDominio(m, k) {
  * (recuerdo ≥ 0.5): un tema olvidado vuelve a la frontera (auditoría de Carbon F-13). En el diagnóstico
  * basta P ≥ 0.80.
  */
-export function dominado(m, k, { estricto = true, ahora = null } = {}) {
+// `ahora` por omisión es el reloj: con null el olvido quedaba apagado en cualquier llamada que no lo pasara
+// (auditoría de Carbon R-06). Las pruebas pasan su propia marca de tiempo.
+export function dominado(m, k, { estricto = true, ahora = Date.now() } = {}) {
   const nk = m.nodos[k];
   if (pDominio(m, k) < 0.8) return false;
   if (!estricto) return true;
@@ -159,8 +201,8 @@ export function frontera(m, opciones = {}) {
 }
 
 /**
- * Máxima verosimilitud de θ_g con las respuestas del diagnóstico (D6): 5 pasos de Newton sobre
- * P = c + (1 − c) σ(θ − d). Devuelve { theta, se }.
+ * Estimación MAP de θ_g con las respuestas del diagnóstico (D6): previa N(0, sdPrevia²) y hasta 12 pasos de
+ * Newton sobre P = c + (1 − c) σ(θ − d), cada paso acotado a ±1.5 y θ a [−4, 4]. Devuelve { theta, se }.
  */
 export function estimarMV(respuestas, inicio = 0, { sdPrevia = 2 } = {}) {
   // Con una previa normal N(0, sdPrevia²) (estimación MAP): con todo bien o todo mal ya no se va a los

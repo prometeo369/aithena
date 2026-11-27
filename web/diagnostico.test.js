@@ -155,3 +155,57 @@ test("la frontera empieza abajo: un alumno rezagado empieza por lo básico y uno
   assert.ok(!f.includes("M1"));
   for (const k of f) assert.ok(GRAFO[k].pre.every((p) => 1 / (1 + Math.exp(-(3 - dificultadSemilla(GRAFO[p].grado)))) >= 0.8));
 });
+
+// Ronda de verificación de Carbon (27-nov): R-03, N-01, N-05, N-10, R-06 y R-09.
+test("M3 y M11 se preguntan solo en sus ranuras de par, y el par usa esas ranuras (Carbon R-03)", () => {
+  let mas = 0;
+  for (let s = 1; s <= 200; s++) {
+    const dg = diagnosticoNuevo(s, 0);
+    const rng = azar(s * 7);
+    let it;
+    while ((it = siguienteReactivo(dg, 0))) responder(dg, it, rng() < 0.6 ? (it.tipo === "opcion" ? it.correcta : String(it.correcta)) : "no-se", { ahora: 0 });
+    for (const k of ["M3", "M11"]) {
+      const rs = dg.respuestas.filter((r) => r.nodo === k);
+      if (rs.length > 2 || rs.some((r) => !r.ranura)) mas += 1;
+    }
+    const res = resultado(dg);
+    for (const p of res.pares) assert.ok(["M3", "M11"].includes(p.nodo));
+  }
+  assert.equal(mas, 0);
+});
+
+test("una respuesta vacía nunca acierta, aunque la correcta sea la primera opción (Carbon N-01)", () => {
+  const it = { tipo: "opcion", correcta: 0, opciones: ["a", "b", "c"] };
+  for (const v of ["", null, undefined, false, "   ", "no-se"]) assert.equal(esCorrecta(it, v), false, String(v));
+  assert.equal(esCorrecta(it, 0), true);
+  assert.equal(esCorrecta(it, "0"), true);
+});
+
+test("grados con o sin la c y «grados centígrados» se leen (Carbon N-10)", () => {
+  const it = { tipo: "numero", correcta: -3 };
+  for (const v of ["-3°", "−3°", "-3 °C", "-3°c", "-3 grados", "-3 grados centígrados", "-3 grados centigrados"]) assert.equal(esCorrecta(it, v), true, v);
+});
+
+test("la lectura va de L1 a L3 y el resultado reporta su estado (Carbon N-05)", () => {
+  const dg = diagnosticoNuevo(5, 0);
+  let it;
+  const orden = [];
+  while ((it = siguienteReactivo(dg, 0))) { if (it.nodo.startsWith("L")) orden.push(it.nodo); responder(dg, it, "no-se", { ahora: 0 }); if (dg.cerrado) break; }
+  const dg2 = diagnosticoNuevo(6, 0);
+  const orden2 = [];
+  while ((it = siguienteReactivo(dg2, 0))) { if (it.nodo.startsWith("L")) orden2.push(it.nodo); responder(dg2, it, it.tipo === "opcion" ? it.correcta : String(it.correcta), { ahora: 0 }); }
+  assert.deepEqual(orden2, ["L1", "L2", "L3"]);
+  const r = resultado(dg2);
+  assert.deepEqual(r.lecturaMapa.map((x) => x.nodo), ["L1", "L2", "L3"]);
+  assert.ok(r.lecturaMapa.every((x) => x.visto));
+});
+
+test("con 20 de 20 el alumno sigue teniendo por dónde seguir (Carbon R-09)", () => {
+  const dg = diagnosticoNuevo(99, 0);
+  let it;
+  while ((it = siguienteReactivo(dg, 0))) responder(dg, it, it.tipo === "opcion" ? it.correcta : String(it.correcta), { ahora: 0 });
+  const r = resultado(dg);
+  assert.ok(r.theta > 3);
+  assert.equal(r.avanzado, true);
+  assert.equal(r.empezar.length, 2);
+});
