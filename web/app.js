@@ -2,6 +2,7 @@
 // aquí solo se dibujan las pantallas y se guardan las respuestas.
 import * as M from "./motor.js";
 import { NOMBRE_PUNTAJE, calificarConClaude } from "./claude.js";
+import { bloqueVisual } from "./visual.js";
 
 const raiz = document.getElementById("app");
 const barraEstado = document.getElementById("estado");
@@ -457,6 +458,7 @@ const PANTALLAS = {
         ${bloqueTexto(p.caso, { clave: M.esLectura(p.caso) ? M.lecturaCorrecta(p.caso).oraciones : [] })}
         ${burbujaIA(p.caso.lineas, {}, "Solución correcta")}
         <div class="regla"><strong>La regla:</strong> ${esc(p.caso.regla)}</div>
+        ${bloqueVisual(p.caso)}
         <p class="sub">Enseguida verás una respuesta de la IA del mismo tipo. Esa sí trae un error.</p>
         <button type="button" class="boton principal ancho" data-accion="seguir-previo">${ultimo ? "Ver el caso" : "Seguir"}</button>`;
     }
@@ -722,6 +724,7 @@ const PANTALLAS = {
       ${progreso()}
       ${bloque}
       <div class="regla"><strong>La regla:</strong> ${esc(caso.regla)}</div>
+      ${bloqueVisual(caso)}
       ${argumento || `<div class="tarjeta"><span class="etiqueta">La comprobación</span><p>${esc(M.comprobacion(caso))}</p></div>`}
       ${c.claude ? `<div class="tarjeta" id="claude" aria-live="polite">${bloqueClaude(c.claude)}</div>` : ""}
       ${aviso ? `<div class="aviso info">${esc(aviso)}</div>` : ""}

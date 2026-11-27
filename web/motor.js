@@ -150,7 +150,7 @@ export const NOMBRE_FIGURA = {
   triangulo_equilatero: "un triángulo equilátero",
 };
 
-const PREDICADO = {
+export const PREDICADO = {
   par: ["es par", "no es par"],
   multiplo_4: ["es múltiplo de 4", "no es múltiplo de 4"],
   multiplo_5: ["es múltiplo de 5", "no es múltiplo de 5"],

@@ -385,3 +385,37 @@ body.proyector .texto-lectura { font-size: 26px; }
 @media (prefers-reduced-motion: no-preference) {
   .boton, .opcion, .linea { transition: background-color 120ms ease, border-color 120ms ease; }
 }
+
+/* Explicaciones visuales (visual.js): SVG con los colores del tema, legibles en claro y en oscuro. */
+.visual { margin: 16px 0; padding: 12px; background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); }
+.visual-titulo { font-weight: 700; margin-bottom: 8px; }
+.visual-pie { margin: 8px 0 0; color: var(--tinta-suave); font-size: 15px; }
+svg.v { display: block; width: 100%; height: auto; max-width: 520px; margin: 0 auto; overflow: visible; }
+svg.v text { font-family: var(--letra); fill: var(--tinta); }
+svg.v .v-suave-t { fill: var(--tinta-suave); }
+svg.v .v-bien-t { fill: var(--bien); }
+svg.v .v-error-t { fill: var(--error); }
+svg.v .v-sobre { fill: var(--superficie); }
+svg.v .v-eje { stroke: var(--tinta-suave); stroke-width: 1.5; fill: none; }
+svg.v .v-viga { stroke: var(--tinta); stroke-width: 4; stroke-linecap: round; }
+svg.v .v-suave { fill: var(--tinta-suave); }
+svg.v .v-neutro { fill: var(--ia); stroke: var(--ia-borde); stroke-width: 1.2; }
+svg.v .v-acento { fill: var(--acento-suave); stroke: var(--acento); stroke-width: 1.2; }
+svg.v .v-bien { fill: var(--bien-suave); stroke: var(--bien); stroke-width: 1.2; }
+svg.v .v-error { fill: var(--error-suave); stroke: var(--error); stroke-width: 1.5; }
+svg.v .v-punteado { stroke-dasharray: 5 3; }
+svg.v .v-quitado { fill: none; stroke: var(--error); stroke-width: 1.5; stroke-dasharray: 4 3; }
+svg.v .v-hueco { fill: var(--superficie); stroke: var(--tinta); stroke-width: 2; }
+svg.v .v-rayo-bien { stroke: var(--bien); stroke-width: 5; stroke-linecap: round; }
+svg.v .v-rayo-bien-f { fill: var(--bien); }
+svg.v .v-rayo-error { stroke: var(--error); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 8 5; }
+svg.v .v-rayo-error-f { fill: var(--error); }
+svg.v .v-punto-bien { fill: var(--bien); }
+svg.v .v-punto-error { fill: var(--error); }
+svg.v .v-punto-neutro { fill: var(--acento); }
+svg.v .v-rejilla { stroke: var(--acento); stroke-width: 0.6; opacity: 0.55; }
+svg.v .v-guia { stroke: var(--tinta-suave); stroke-width: 1; stroke-dasharray: 2 2; }
+svg.v .v-flecha { stroke: var(--tinta-suave); stroke-width: 1.5; }
+svg.v .v-flecha-bien { stroke: var(--bien); stroke-width: 2.5; }
+svg.v .v-flecha-error { stroke: var(--error); stroke-width: 2.5; }
+body.proyector .visual-pie { font-size: 1.1em; }
