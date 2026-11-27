@@ -76,6 +76,18 @@ body {
 .marca-i { font-family: Georgia, "Times New Roman", serif; }
 .barra-estado { color: var(--tinta-suave); font-size: 14px; text-align: right; }
 
+/* Sin internet: un aviso fijo bajo la barra. La app sigue igual; solo lo que pide a Claude espera. */
+body.sin-red .barra { flex-wrap: wrap; }
+body.sin-red .barra::after {
+  content: "Sin internet: todo sigue funcionando. Lo que necesita a Claude se manda cuando vuelva la señal.";
+  flex-basis: 100%;
+  font-size: 13px;
+  color: var(--aviso);
+  background: var(--aviso-suave);
+  border-radius: 8px;
+  padding: 4px 8px;
+}
+
 main {
   max-width: 640px;
   margin: 0 auto;

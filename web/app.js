@@ -1079,7 +1079,20 @@ function colaDelEnlace() {
   return { cola: ids, nivelCola: Number(q.get("nivel")) || 2, pedidos: pedidos.length };
 }
 
+// Sin internet: el service worker guarda la app en el teléfono la primera vez que se abre (solo en HTTPS o
+// en localhost, que es lo que exige el navegador). Después, todo funciona sin red; lo que necesita a Claude
+// espera en la cola y sale cuando vuelve la señal.
+function registrarSinConexion() {
+  const seguro = location.protocol === "https:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  if (seguro && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  const marcar = () => document.body.classList.toggle("sin-red", navigator.onLine === false);
+  window.addEventListener("online", marcar);
+  window.addEventListener("offline", marcar);
+  marcar();
+}
+
 async function cargar() {
+  registrarSinConexion();
   try {
     const respuesta = await fetch("banco.json", { cache: "no-cache" });
     if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
