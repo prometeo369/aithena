@@ -6,14 +6,12 @@
 // igual: los puntos, el nivel y el diagnóstico nunca dependen de esta llamada.
 import banco from "../../data/banco.json" with { type: "json" };
 import { clienteClaude, razonamiento } from "../../servidor/api.mjs";
+import { construirPeticion, crearTopes } from "../../servidor/calificar.mjs";
 
 // Topes: el sitio es público y se entra sin cuenta. Un salón de 45 alumnos sale por una sola
 // dirección, así que el tope por dirección es amplio; el tope de gasto real se fija además en la
-// consola de Anthropic. Solo cuentan las peticiones válidas.
-const TOPE_INSTANCIA = 1000;
-const TOPE_POR_IP = 200;
-let usadas = 0;
-const porIp = new Map();
+// consola de Anthropic. Solo cuentan las peticiones válidas y admitidas (ver crearTopes).
+const topes = crearTopes({ instancia: 1000, porDireccion: 200 });
 
 const no = (status, motivo) => Response.json({ disponible: false, motivo }, { status });
 
@@ -26,10 +24,10 @@ export default async (req, context) => {
   } catch {
     return no(400, "json");
   }
-  const ip = context?.ip;
-  if (ip) porIp.set(ip, (porIp.get(ip) ?? 0) + 1);
-  usadas += 1;
-  if (usadas > TOPE_INSTANCIA || (ip && porIp.get(ip) > TOPE_POR_IP)) return no(429, "tope");
+  // Una petición mal armada se rechaza antes de contar: no gasta el tope de nadie.
+  const { error } = construirPeticion(banco.casos.find((c) => c.id === datos?.caso), datos ?? {});
+  if (error) return no(400, error);
+  if (!topes.admitir(context?.ip)) return no(429, "tope");
   // Una función síncrona de Netlify tiene unos 10 s: sin reintentos y con 9 s de límite.
   const cliente = await clienteClaude({ timeout: 9_000, maxRetries: 0 });
   const { status, cuerpo } = await razonamiento(banco, datos, { cliente: cliente ?? undefined });

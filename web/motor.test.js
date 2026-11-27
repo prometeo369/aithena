@@ -8,7 +8,7 @@ import {
   formaLogica, formulario, generador, grupoSimulado, leerNumero, num, pedirRazonamiento, perfilNuevo, lecturaCorrecta,
   esCopiadoDePantalla, normalizarPerfil, textoSostiene, curriculo, CURRICULO_LECTURA, revisarArgumento,
   patrones, primerContraejemplo, puntos, reparacion, resumen, siguienteCaso, siguientePaso, tacharDigito,
-  valorFinalCorrecto,
+  valorFinalCorrecto, cerrarPendiente, claveDeAlumno, rondaPorRetomar, veredictoDeRegistro,
 } from "./motor.js";
 
 const BANCO = JSON.parse(readFileSync(new URL("../data/banco.json", import.meta.url), "utf-8"));
@@ -390,13 +390,23 @@ test("desde el nivel 2, más o menos la mitad de los casos traen error, en cada 
   }
 });
 
-test("después de un fallo, el caso siguiente es del mismo tipo", () => {
+test("después de un fallo viene el mismo tipo una vez; con dos fallos seguidos en ese tipo, cambia", () => {
+  let cambios = 0;
   for (let i = 1; i < SIMULACION.length; i++) {
     const antes = SIMULACION[i - 1];
     const ahora = SIMULACION[i];
     if (antes.alumno !== ahora.alumno || antes.sesion !== ahora.sesion || antes.registro.acierto) continue;
-    assert.equal(ahora.paso.caso.tipo, antes.paso.caso.tipo);
+    const previo = SIMULACION[i - 2];
+    const dosFallos = previo && previo.alumno === antes.alumno && previo.sesion === antes.sesion
+      && !previo.registro.acierto && previo.paso.caso.tipo === antes.paso.caso.tipo;
+    if (dosFallos) {
+      assert.notEqual(ahora.paso.caso.tipo, antes.paso.caso.tipo, `${ahora.paso.caso.id} tras dos fallos en el tipo`);
+      cambios += 1;
+    } else {
+      assert.equal(ahora.paso.caso.tipo, antes.paso.caso.tipo);
+    }
   }
+  assert.ok(cambios > 0, "la simulación no tuvo dos fallos seguidos en un tipo");
 });
 
 test("un caso no se repite mientras queden casos sin ver del mismo tipo, verdad y nivel", () => {
@@ -479,10 +489,15 @@ test("dos fallos seguidos en un tipo bajan su nivel", () => {
   assert.equal(p2.caso.tipo, p1.caso.tipo);
   assert.equal(cerrarCaso(s, { confianza: 1, intentos: [fallo(p2.caso)] }).cambio_nivel, -1);
   assert.equal(s.perfil.tipos[p1.caso.tipo].nivel, 1);
+  // Con dos fallos seguidos la ronda cambia de tema; el tipo vuelve después, en el nivel 1 y con error.
   const p3 = siguienteCaso(s);
-  assert.equal(p3.caso.tipo, p1.caso.tipo);
-  assert.equal(p3.nivel, 1);
-  assert.equal(p3.caso.tiene_error, true);
+  assert.notEqual(p3.caso.tipo, p1.caso.tipo);
+  cerrarCaso(s, { confianza: 1, intentos: [evaluarIntento(p3.caso, intentoCorrecto(p3.caso))] });
+  const otraSesion = crearSesion(BANCO, s.perfil, { semilla: 5, ahora: s.ahora + 24 * 3600e3 });
+  const p4 = siguienteCaso(otraSesion);
+  assert.equal(p4.caso.tipo, p1.caso.tipo);
+  assert.equal(p4.nivel, 1);
+  assert.equal(p4.caso.tiene_error, true);
 });
 
 test("un error aceptado con confianza alta vuelve días después, con otros números", () => {
@@ -941,4 +956,162 @@ test("la detección cuenta errores encontrados y probados, no errores que solo n
     reg({ tiene_error: false, acierto: true, forma: null }),
   ];
   assert.equal(diagnosticar(regs, BANCO).deteccion, 0);
+});
+
+// --- Arreglos de la auditoría de Carbon (26-nov) ------------------------------------------------
+
+test("tachar dígitos: una fracción donde da bien por casualidad no prueba nada ni apunta a «está bien»", () => {
+  for (const c of CON_ERROR.filter((x) => x.evidencia.metodo_ia === "tachar_digito")) {
+    for (const [otra, queda] of [[["10", "20"], ["1", "2"]], [["26", "65"], ["2", "5"]]]) {
+      const p = comprobarPrueba(c, "error", { otra, queda });
+      assert.equal(p.calculoOk, true, c.id);
+      assert.equal(p.apoya, null, `${c.id} con ${otra.join("/")}`);
+      const r = evaluarIntento(c, { veredicto: "error", linea: c.linea_error, prueba: { otra, queda } });
+      assert.equal(r.acierto, false, c.id);
+      assert.equal(r.forma, "prueba_no_cuadra", c.id);
+      assert.doesNotMatch(r.mensaje, /veredicto contrario/, c.id);
+    }
+    // Una fracción donde tachar cambia el valor sí prueba el error.
+    const r = evaluarIntento(c, { veredicto: "error", linea: c.linea_error, prueba: { otra: ["12", "24"], queda: ["1", "4"] } });
+    assert.equal(r.acierto, true, c.id);
+  }
+});
+
+test("en voces, la lectura alternativa solo vale si lleva al mismo veredicto que la del texto", () => {
+  const base = CASOS.find((c) => c.id === "atribucion_postura-04-c");
+  const soporte = String(base.verificacion.modelo_texto.soporte.oracion);
+  // Con el banco de hoy, leer «quien escribe lo cuestiona» donde el texto aclara que no está comprobado sigue valiendo.
+  assert.equal(comprobarPrueba(base, "bien", { oracion: soporte, respaldo: "autor_en_contra" }).calculoOk, true);
+  // Un caso hecho a mano donde las dos lecturas llevan a veredictos distintos: la alternativa ya no cuenta.
+  const hecho = structuredClone(base);
+  hecho.evidencia.afirmacion_ia = { tipo_afirmacion: "solo_tercero", ia_sostiene: true };
+  assert.equal(derivarError(hecho), false);
+  assert.equal(comprobarPrueba(hecho, "bien", { oracion: soporte, respaldo: "solo_tercero" }).apoya, "bien");
+  const alterna = comprobarPrueba(hecho, "error", { oracion: soporte, respaldo: "autor_en_contra" });
+  assert.equal(alterna.calculoOk, false);
+  assert.equal(alterna.apoya, null);
+});
+
+test("el registro guarda el veredicto de cada intento, y la explicación se etiqueta con el último", () => {
+  const control = CONTROLES.find((c) => c.evidencia.tipo === "sustitucion");
+  const s = crearSesion(BANCO, perfilNuevo(), { cola: [control.id], nivelCola: 2 });
+  siguienteCaso(s);
+  const malo = evaluarIntento(control, { veredicto: "bien", prueba: { parentesis: "1", producto: "1", izquierda: "1" } });
+  assert.equal(malo.forma, "prueba_no_cuadra");
+  const reg = cerrarCaso(s, { confianza: 2, explicacion: "Sustituí y se cumple.", intentos: [malo, evaluarIntento(control, intentoCorrecto(control))] });
+  assert.equal(reg.veredicto_inicial, "bien");
+  assert.equal(reg.veredicto_final, "bien");
+  assert.equal(veredictoDeRegistro(reg), "bien");
+  // Registros de antes, sin veredicto guardado: un control cuya prueba no cuadró era «está bien».
+  assert.equal(veredictoDeRegistro({ tiene_error: false, forma: "prueba_no_cuadra" }), "bien");
+  assert.equal(veredictoDeRegistro({ tiene_error: true, forma: "acepto_error" }), "bien");
+  assert.equal(veredictoDeRegistro({ tiene_error: true, forma: "prueba_no_cuadra" }), "error");
+  assert.equal(veredictoDeRegistro({ tiene_error: false, forma: "falsa_alarma" }), "error");
+  // Si cambió de veredicto en el segundo intento, cuenta el último, que es el de la explicación guardada.
+  const conError = CON_ERROR.find((c) => c.evidencia.tipo === "sustitucion" && !c.id.includes("-demo-"));
+  const s2 = crearSesion(BANCO, perfilNuevo(), { cola: [conError.id], nivelCola: 2 });
+  siguienteCaso(s2);
+  const r2 = cerrarCaso(s2, { confianza: 2, intentos: [
+    evaluarIntento(conError, { veredicto: "bien", prueba: pruebaDeLibro(conError, "bien") }),
+    evaluarIntento(conError, intentoCorrecto(conError)),
+  ] });
+  assert.equal(r2.veredicto_inicial, "bien");
+  assert.equal(r2.veredicto_final, "error");
+  assert.equal(r2.linea_final, conError.linea_error);
+  assert.equal(veredictoDeRegistro(r2), "error");
+});
+
+test("quien falla todo en su primera ronda no pasa los cuatro casos en el mismo tipo", () => {
+  const s = crearSesion(BANCO, perfilNuevo(), { semilla: 5, ahora: 0 });
+  const tipos = [];
+  for (let p = siguienteCaso(s); p; p = siguienteCaso(s)) {
+    const c = p.caso;
+    tipos.push(c.tipo);
+    cerrarCaso(s, { confianza: 1, intentos: [evaluarIntento(c, { veredicto: "error", linea: (c.linea_error % 4) + 1, prueba: pruebaDeLibro(c, "error") })] });
+  }
+  assert.equal(tipos.length, AJUSTES.CASOS_POR_SESION);
+  assert.equal(tipos[1], tipos[0]);      // un fallo: otra vez el mismo tipo
+  assert.notEqual(tipos[2], tipos[1]);   // dos fallos seguidos en ese tipo: cambia
+});
+
+test("el repaso sigue guardado mientras su caso no se cierra, y un repaso fallado vuelve con cualquier confianza", () => {
+  const perfil = perfilNuevo();
+  for (const t of curriculo()) perfil.tipos[t] = { nivel: 2, racha_aciertos: 0, racha_fallos: 0 };
+  perfil.repasos = [{ tipo: "signo_distribuir", con_error: true, desde: 0 }];
+  const ahora = 3 * 24 * 3600e3;
+  const s = crearSesion(BANCO, perfil, { semilla: 3, ahora });
+  const p = siguienteCaso(s);
+  assert.equal(p.repaso, true);
+  assert.equal(s.perfil.repasos.length, 1, "el repaso se borró antes de cerrar su caso");
+  cerrarCaso(s, { confianza: 1, intentos: [evaluarIntento(p.caso, { veredicto: "bien", prueba: pruebaDeLibro(p.caso, "bien") })] });
+  assert.deepEqual(s.perfil.repasos.map((r) => [r.tipo, r.desde]), [["signo_distribuir", ahora]]);
+  // Resuelto en otra sesión, ya no vuelve.
+  const despues = crearSesion(BANCO, s.perfil, { semilla: 4, ahora: ahora + 2 * 24 * 3600e3 });
+  const q = siguienteCaso(despues);
+  assert.equal(q.repaso, true);
+  cerrarCaso(despues, { confianza: 1, intentos: [evaluarIntento(q.caso, intentoCorrecto(q.caso))] });
+  assert.equal(despues.perfil.repasos.length, 0);
+});
+
+test("al retomar una ronda a medias vuelven sus casos ya cerrados: el resumen cuenta la ronda completa", () => {
+  const ahora = Date.UTC(2026, 10, 25, 9);
+  const s1 = crearSesion(BANCO, perfilNuevo(), { semilla: 3, ahora });
+  const historial = [];
+  for (let i = 0; i < 2; i++) {
+    const p = siguienteCaso(s1);
+    const r = cerrarCaso(s1, { confianza: 2, explicacion: `argumento ${i}`, intentos: [evaluarIntento(p.caso, intentoCorrecto(p.caso))] });
+    historial.push({ ...r, cuando: `t${i}` });
+  }
+  assert.equal(rondaPorRetomar(s1.perfil, ahora + 60e3), true);
+  const s2 = crearSesion(BANCO, s1.perfil, { semilla: 4, ahora: ahora + 60e3, historial: [{ tipo: "x", sesion: 0 }, ...historial] });
+  assert.equal(s2.registros.length, 2);
+  assert.equal(s2.total, AJUSTES.CASOS_POR_SESION);
+  assert.equal(siguienteCaso(s2).numero, 3);
+  assert.equal(resumen(s2.registros, BANCO).casos, 2);
+  // Sin historial (o si el teléfono no guardó), la ronda sigue con los casos que faltan, como antes.
+  assert.equal(crearSesion(BANCO, s1.perfil, { semilla: 4, ahora: ahora + 60e3 }).total, AJUSTES.CASOS_POR_SESION - 2);
+  // Pasadas las horas de la ronda abierta ya es otra sesión, y no se retoma nada.
+  assert.equal(rondaPorRetomar(s1.perfil, ahora + 24 * 3600e3), false);
+  assert.equal(crearSesion(BANCO, s1.perfil, { semilla: 4, ahora: ahora + 24 * 3600e3, historial }).registros.length, 0);
+});
+
+test("un caso con su primer intento evaluado se cierra al recargar: el fallo cuenta y el caso queda visto", () => {
+  const ahora = Date.UTC(2026, 10, 25, 9);
+  const perfil = perfilNuevo();
+  for (const t of curriculo()) perfil.tipos[t] = { nivel: 2, racha_aciertos: 0, racha_fallos: 0 };
+  const s = crearSesion(BANCO, perfil, { semilla: 9, ahora });
+  const p = siguienteCaso(s);
+  const intento = evaluarIntento(p.caso, p.caso.tiene_error
+    ? { veredicto: "bien", prueba: pruebaDeLibro(p.caso, "bien") }
+    : { veredicto: "error", linea: 2, prueba: pruebaDeLibro(p.caso, "error") });
+  assert.equal(intento.acierto, false);
+  // Lo que guarda la app en el primer intento, ida y vuelta por JSON como en el teléfono.
+  const guardado = JSON.parse(JSON.stringify(s.perfil));
+  const pendiente = JSON.parse(JSON.stringify({
+    id: p.caso.id, nivel: p.nivel, motivo: s.actual.motivo, repetido: p.repetido, confianza: 3, intento,
+    pistaPedida: false, sesion: s.perfil.sesiones, casos_antes: s.perfil.sesion_abierta.casos, ahora,
+  }));
+  const hecho = cerrarPendiente(BANCO, guardado, pendiente);
+  assert.ok(hecho);
+  assert.equal(hecho.registro.id, p.caso.id);
+  assert.equal(hecho.registro.puntos, -6);
+  assert.equal(hecho.registro.cerrado_al_recargar, true);
+  assert.equal(hecho.registro.sesion, s.perfil.sesiones);
+  assert.ok(hecho.perfil.vistos[p.caso.id]);
+  assert.equal(hecho.perfil.sesion_abierta.casos, 1);
+  assert.ok(hecho.perfil.repasos.some((r) => r.tipo === p.caso.tipo), "el fallo con «muy seguro» no quedó para repaso");
+  // Ya cerrado, lo mismo pendiente no se cierra dos veces.
+  assert.equal(cerrarPendiente(BANCO, hecho.perfil, pendiente), null);
+  // Al retomar, el fallo está en la ronda y el caso fallado no vuelve como nuevo.
+  const s2 = crearSesion(BANCO, hecho.perfil, { semilla: 9, ahora: ahora + 60e3, historial: [hecho.registro] });
+  assert.equal(s2.registros.length, 1);
+  assert.notEqual(siguienteCaso(s2).caso.id, p.caso.id);
+});
+
+test("«05» y «5» son el mismo número de lista; sin datos, la clave es SIN-GRUPO y lista 0", () => {
+  assert.equal(claveDeAlumno(" 3a ", "05"), "aithena:perfil:3A:5");
+  assert.equal(claveDeAlumno("3A", "5"), claveDeAlumno("3a", "005"));
+  assert.equal(claveDeAlumno("", ""), "aithena:perfil:SIN-GRUPO:0");
+  assert.equal(claveDeAlumno("", "00"), "aithena:perfil:SIN-GRUPO:0");
+  assert.equal(claveDeAlumno("A:B", "1:2"), "aithena:perfil:A-B:1-2");
 });

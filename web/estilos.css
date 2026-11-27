@@ -419,3 +419,15 @@ svg.v .v-flecha { stroke: var(--tinta-suave); stroke-width: 1.5; }
 svg.v .v-flecha-bien { stroke: var(--bien); stroke-width: 2.5; }
 svg.v .v-flecha-error { stroke: var(--error); stroke-width: 2.5; }
 body.proyector .visual-pie { font-size: 1.1em; }
+
+/* Arreglos de la auditoría de Carbon (26-nov) */
+.campo.invalido .modelo { outline: 2px solid var(--error); outline-offset: 2px; border-radius: 10px; }
+.modelo .opcion.sin-marcar { border-style: dashed; }
+.aviso-privado { margin: 4px 0 6px; }
+.explicaciones { margin-top: 6px; }
+@media print {
+  /* La hoja del alumno y la clave se imprimen por separado: juntas a doble cara, la clave quedaba al reverso. */
+  body.imprimir-hoja .hoja-clave { display: none; }
+  body.imprimir-clave .hoja > :not(.hoja-clave) { display: none; }
+  body.imprimir-clave .hoja-clave { break-before: auto; }
+}

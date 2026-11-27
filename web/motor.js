@@ -673,7 +673,12 @@ function comprobarValores(caso, veredicto, x) {
         aplicado = rn > 0 && rd > 0 && n % rn === 0 && d % rd === 0 && n / rn === d / rd && n / rn > 1;
       }
       if (!aplicado) return { calculoOk: false, apoya: null };
-      return { calculoOk: true, apoya: new Q(rn, rd).igual(new Q(n, d)) ? "bien" : "error" };
+      const mismoValor = new Q(rn, rd).igual(new Q(n, d));
+      // Tachar dígitos es un método inválido: una fracción donde da bien por casualidad (10/20, 26/65)
+      // no prueba que funcione, y antes le decía al alumno que su prueba apuntaba a «está bien». Solo
+      // una fracción donde el valor cambia prueba algo, y prueba el error (auditoría de Carbon, 26-nov).
+      if (ev.metodo_ia === "tachar_digito") return { calculoOk: true, apoya: mismoValor ? null : "error" };
+      return { calculoOk: true, apoya: mismoValor ? "bien" : "error" };
     }
     case "condicional": {
       const iaAfirma = v.ia_concluye;
@@ -727,8 +732,11 @@ function comprobarValores(caso, veredicto, x) {
       const modelo = v.modelo_texto;
       const resp = respaldoTexto(modelo);
       // Si el texto aclara que algo no se ha comprobado (`soporte`), leer esa aclaración como que quien
-      // escribe lo cuestiona también es una lectura válida (lectura en frío de Neon, 24-nov).
-      const aceptadas = resp === "solo_tercero" && modelo.soporte ? ["solo_tercero", "autor_en_contra"] : [resp];
+      // escribe lo cuestiona también es una lectura válida (lectura en frío de Neon, 24-nov). Solo si las
+      // dos lecturas llevan al mismo veredicto: si no, la prueba sostendría lo contrario de lo que el
+      // alumno leyó (auditoría de Carbon, 26-nov; con el banco de hoy siempre llevan al mismo).
+      const alternativa = resp === "solo_tercero" && modelo.soporte && seSigueCon(ev, "autor_en_contra") === seSigueCon(ev, resp);
+      const aceptadas = alternativa ? ["solo_tercero", "autor_en_contra"] : [resp];
       const calculoOk = oracionesClaveAtribucion(modelo).includes(x.oracion) && aceptadas.includes(x.respaldo);
       if (!calculoOk) return { calculoOk, apoya: null };
       return { calculoOk, apoya: seSigueCon(ev, resp) === ev.afirmacion_ia.ia_sostiene ? "bien" : "error" };
@@ -791,7 +799,10 @@ export function evaluarIntento(caso, intento, contexto = {}) {
   let mensaje = acierto ? MENSAJES[caso.tiene_error ? "acierto_error" : "acierto_bien"] : MENSAJES[forma];
   if (!acierto && contradice) mensaje = MENSAJES.contradice;
   const pista = siguientePaso(caso, forma, contexto);
-  return { completo: true, veredictoCorrecto, pruebaValida, acierto, forma, mensaje, pista };
+  // El veredicto va en el intento: el registro dice qué dijo el alumno en cada intento, y su explicación
+  // se etiqueta con el veredicto que defendía (auditoría de Carbon, 26-nov).
+  const linea = intento.veredicto === "error" ? intento.linea ?? null : null;
+  return { completo: true, veredicto: intento.veredicto, linea, veredictoCorrecto, pruebaValida, acierto, forma, mensaje, pista };
 }
 
 /**
@@ -1228,21 +1239,35 @@ export function normalizarPerfil(perfil, banco = null) {
 /** Una ronda que se dejó a medias (la página se recargó) se retoma con el mismo número de sesión. */
 const HORAS_SESION_ABIERTA = 3;
 
+/** ¿El perfil trae una ronda a medias que todavía se retoma? */
+export function rondaPorRetomar(perfil, ahora = Date.now()) {
+  const abierta = esObjeto(perfil) ? perfil.sesion_abierta : null;
+  return Boolean(abierta && Number.isFinite(abierta.desde) && ahora - abierta.desde < HORAS_SESION_ABIERTA * 3600e3
+    && (Number(abierta.casos) || 0) < AJUSTES.CASOS_POR_SESION);
+}
+
 /**
  * Crea una sesión. Con `demo` se juegan los casos del pitch. Con `cola` (lista de ids) se juegan
  * esos casos en orden, por ejemplo un caso que el docente proyecta. En los dos modos el perfil no
  * cambia. `nivelCola` es el nivel de los casos de la cola; un control nunca va en el nivel 1, porque
- * ahí el error viene avisado.
+ * ahí el error viene avisado. `historial` (los registros guardados del alumno) sirve al retomar una
+ * ronda a medias: sus casos ya cerrados vuelven a la sesión, así que el resumen, los argumentos y el
+ * «caso N de 4» cuentan la ronda completa y no solo lo que faltaba (auditoría de Carbon, 26-nov).
  */
-export function crearSesion(banco, perfil, { semilla = Date.now(), ahora = Date.now(), demo = false, cola = null, nivelCola = 2, areas = null } = {}) {
+export function crearSesion(banco, perfil, { semilla = Date.now(), ahora = Date.now(), demo = false, cola = null, nivelCola = 2, areas = null, historial = null } = {}) {
   const p = normalizarPerfil(perfil, banco);
   const fija = demo ? [...banco.demo] : (cola ? cola.filter((id) => banco.casos.some((c) => c.id === id)) : null);
+  let retomados = [];
   if (!fija) {
     // Recargar a media ronda no cuenta como otra sesión: si no, tres recargas en cinco minutos
     // llenaban el mínimo de 3 sesiones de «desconfiar de todo» (auditoría de Neon, 24-nov).
     const abierta = p.sesion_abierta;
-    if (abierta && ahora - abierta.desde < HORAS_SESION_ABIERTA * 3600e3 && abierta.casos < AJUSTES.CASOS_POR_SESION) {
+    if (rondaPorRetomar(p, ahora)) {
       p.sesiones = Math.max(p.sesiones, abierta.numero);
+      // Solo los de esta sesión y a lo más los que el perfil dice que se cerraron: si el teléfono no
+      // dejó guardar algún registro, la ronda sigue con los que sí hay.
+      const deEsta = (Array.isArray(historial) ? historial : []).filter((r) => esObjeto(r) && r.tipo && r.sesion === abierta.numero);
+      retomados = abierta.casos > 0 ? deEsta.slice(-abierta.casos) : [];
     } else {
       p.sesiones += 1;
       p.sesion_abierta = { numero: p.sesiones, desde: ahora, casos: 0 };
@@ -1259,10 +1284,55 @@ export function crearSesion(banco, perfil, { semilla = Date.now(), ahora = Date.
     fija: Boolean(fija),
     cola_fija: fija,
     nivel_cola: [1, 2, 3].includes(nivelCola) ? nivelCola : 2,
-    registros: [],
+    registros: retomados,
     actual: null,
-    total: fija ? fija.length : AJUSTES.CASOS_POR_SESION - (p.sesion_abierta?.casos ?? 0),
+    total: fija ? fija.length : AJUSTES.CASOS_POR_SESION - (p.sesion_abierta?.casos ?? 0) + retomados.length,
   };
+}
+
+/**
+ * La clave con que se guarda un alumno en el teléfono. «05» y «5» son el mismo número de lista: antes
+ * abrían dos perfiles distintos (auditoría de Carbon, 26-nov). Sin grupo o sin número, se guarda en
+ * SIN-GRUPO y lista 0.
+ */
+export function claveDeAlumno(grupo, lista) {
+  const g = String(grupo ?? "").trim().toUpperCase().replace(/:/g, "-") || "SIN-GRUPO";
+  let l = String(lista ?? "").trim().replace(/:/g, "-");
+  if (/^\d+$/.test(l)) l = l.replace(/^0+(?=\d)/, "");
+  return `aithena:perfil:${g}:${l || "0"}`;
+}
+
+/**
+ * Un caso que quedó abierto cuando se recargó la página, ya con su primer intento evaluado, se cierra
+ * con ese intento: los puntos, el nivel y el repaso salen solo del primer intento, así que recargar
+ * después de fallar ya no borra el fallo ni deja ver otra vez el mismo caso como nuevo (auditoría de
+ * Carbon, 26-nov). `perfil` es el que se guardó en ese primer intento; `pendiente` es lo que guardó la
+ * app. Devuelve { perfil, registro } o null si lo guardado no corresponde a ese perfil.
+ */
+export function cerrarPendiente(banco, perfil, pendiente) {
+  if (!esObjeto(pendiente) || !esObjeto(pendiente.intento) || pendiente.intento.completo !== true) return null;
+  const caso = banco.casos.find((c) => c.id === pendiente.id);
+  const p = normalizarPerfil(perfil, banco);
+  const abierta = p.sesion_abierta;
+  if (!caso || reservado(caso) || ![1, 2, 3].includes(pendiente.nivel) || ![1, 2, 3].includes(pendiente.confianza)) return null;
+  // Si el perfil ya no está en la sesión ni en el caso en que se guardó lo pendiente, ese caso ya se cerró.
+  if (!abierta || abierta.numero !== pendiente.sesion || abierta.casos !== pendiente.casos_antes || p.sesiones !== pendiente.sesion) return null;
+  if (!p.tipos[caso.tipo]) p.tipos[caso.tipo] = { nivel: pendiente.nivel, racha_aciertos: 0, racha_fallos: 0 };
+  if (!p.vistos[caso.id]) marcarVisto(p, caso.id);
+  const sesion = {
+    banco, perfil: p, fija: false, ahora: Number.isFinite(pendiente.ahora) ? pendiente.ahora : Date.now(), registros: [],
+    actual: { caso, nivel: pendiente.nivel, motivo: pendiente.motivo, repetido: Boolean(pendiente.repetido) },
+  };
+  const registro = cerrarCaso(sesion, {
+    confianza: pendiente.confianza,
+    intentos: [pendiente.intento],
+    pistaPedida: Boolean(pendiente.pistaPedida),
+    razonCorrecta: pendiente.razonCorrecta ?? null,
+    explicacion: String(pendiente.explicacion ?? ""),
+    primeraLectura: pendiente.primeraLectura ?? null,
+  });
+  registro.cerrado_al_recargar = true;
+  return { perfil: sesion.perfil, registro };
 }
 
 function nivelDe(perfil, tipo) {
@@ -1286,19 +1356,25 @@ function disponibles(banco, perfil, tipo, conError, nivel) {
 function elegirTipo(sesion) {
   const { perfil, registros, banco } = sesion;
   const usados = new Set(registros.map((r) => r.tipo));
-  const ultimo = registros.at(-1);
-  if (ultimo && !ultimo.acierto) return { tipo: ultimo.tipo, motivo: "otra_vez" };
+  const ultimo = registros[registros.length - 1];
+  const penultimo = registros[registros.length - 2];
+  // Después de un fallo viene otro caso del mismo tipo, una sola vez. Con dos fallos seguidos en un
+  // tipo, la ronda cambia de tema: antes quien fallaba el primero pasaba los cuatro casos en lo mismo
+  // (auditoría de Carbon, 26-nov).
+  const dosFallos = Boolean(ultimo && !ultimo.acierto && penultimo && !penultimo.acierto && penultimo.tipo === ultimo.tipo);
+  if (ultimo && !ultimo.acierto && !dosFallos) return { tipo: ultimo.tipo, motivo: "otra_vez" };
+  const evitar = dosFallos ? ultimo.tipo : null;
   const tiposDelBanco = curriculo(sesion.areas ?? Object.keys(AREAS)).filter((t) => banco.casos.some((c) => c.tipo === t));
   // Un repaso de falsa alarma vuelve como control, y el nivel 1 no tiene controles: si el tipo bajó
   // al nivel 1, ese repaso espera a que vuelva a subir en vez de voltearse a caso con error.
   const repaso = perfil.repasos.find((r) => sesion.ahora - r.desde >= AJUSTES.HORAS_PARA_REPASO * 3600e3
-    && tiposDelBanco.includes(r.tipo) && !registros.some((x) => x.repaso && x.tipo === r.tipo)
+    && tiposDelBanco.includes(r.tipo) && r.tipo !== evitar && !registros.some((x) => x.repaso && x.tipo === r.tipo)
     && (r.con_error !== false || nivelDe(perfil, r.tipo) >= 2));
   if (repaso) return { tipo: repaso.tipo, motivo: "repaso", conError: repaso.con_error !== false };
   const iniciados = tiposDelBanco.filter((t) => perfil.tipos[t]);
   const aprendiendo = iniciados.filter((t) => nivelDe(perfil, t) === 1);
   const ultimaVez = (t) => Math.max(0, ...banco.casos.filter((c) => c.tipo === t).map((c) => perfil.vistos[c.id] ?? 0));
-  const rotar = (lista) => [...lista].sort((a, b) => (usados.has(a) - usados.has(b))
+  const rotar = (lista) => [...lista].sort((a, b) => ((a === evitar) - (b === evitar)) || (usados.has(a) - usados.has(b))
     || (nivelDe(perfil, a) - nivelDe(perfil, b)) || (ultimaVez(a) - ultimaVez(b)))[0];
   // Después de un caso del nivel 1 resuelto, si ya hay un tipo en el nivel 2 o más, toca uno de esos:
   // sin esto, quien acierta todo pasaba sus primeras tres rondas solo con errores avisados y no veía
@@ -1372,7 +1448,8 @@ export function siguienteCaso(sesion) {
     perfil.jugadas_modeladas.push(jugada);
   }
   marcarVisto(perfil, caso.id);
-  if (motivo === "repaso") perfil.repasos = perfil.repasos.filter((r) => r.tipo !== caso.tipo);
+  // El repaso no se borra al sacar el caso sino al cerrarlo (cerrarCaso): si la página se recargaba
+  // antes de cerrar, el repaso se perdía (auditoría de Carbon, 26-nov).
   sesion.actual = { caso, nivel, motivo, verdadSorteada, repetido, previos };
   return {
     caso,
@@ -1400,6 +1477,7 @@ export function siguienteCaso(sesion) {
 export function cerrarCaso(sesion, { confianza, intentos, pistaPedida = false, razonCorrecta = null, explicacion = "", reparacion: rep = null, primeraLectura = null }) {
   const { caso, nivel, motivo, repetido } = sesion.actual;
   const primero = intentos[0];
+  const final = intentos[intentos.length - 1];
   const acierto = primero.acierto;
   const corregido = !acierto && intentos.some((i) => i.acierto);
   const lectura = esLectura(caso) && (primeraLectura === "si" || primeraLectura === "no") ? primeraLectura : null;
@@ -1416,6 +1494,10 @@ export function cerrarCaso(sesion, { confianza, intentos, pistaPedida = false, r
     corregido_con_pista: corregido,
     pista_pedida: pistaPedida,
     forma: primero.forma,
+    // Lo que dijo el alumno en el primer intento y en el último; la explicación guardada es la del último.
+    veredicto_inicial: primero.veredicto ?? null,
+    veredicto_final: final.veredicto ?? null,
+    linea_final: final.veredicto === "error" ? final.linea ?? null : null,
     linea_correcta: caso.tiene_error ? primero.veredictoCorrecto : null,
     prueba_valida: primero.pruebaValida,
     razon_correcta: razonCorrecta,
@@ -1449,9 +1531,14 @@ export function cerrarCaso(sesion, { confianza, intentos, pistaPedida = false, r
         registro.cambio_nivel = -1;
       }
     }
-    if (!acierto && confianza === 3 && primero.forma !== "prueba_no_cuadra") {
+    // Un fallo de juicio con «muy seguro» se repasa en otra sesión. Un repaso fallado vuelve a programarse
+    // con cualquier confianza; uno resuelto, o fallado solo porque la prueba no cuadró, se da por hecho.
+    const falloDeJuicio = !acierto && primero.forma !== "prueba_no_cuadra";
+    if (falloDeJuicio && (confianza === 3 || motivo === "repaso")) {
       sesion.perfil.repasos = sesion.perfil.repasos.filter((r) => r.tipo !== caso.tipo);
       sesion.perfil.repasos.push({ tipo: caso.tipo, con_error: caso.tiene_error, desde: sesion.ahora });
+    } else if (motivo === "repaso") {
+      sesion.perfil.repasos = sesion.perfil.repasos.filter((r) => r.tipo !== caso.tipo);
     }
     const abierta = sesion.perfil.sesion_abierta;
     if (abierta) {
@@ -1462,6 +1549,19 @@ export function cerrarCaso(sesion, { confianza, intentos, pistaPedida = false, r
   sesion.registros.push(registro);
   sesion.actual = null;
   return registro;
+}
+
+/**
+ * El veredicto que defendía la explicación guardada en un registro: el del último intento, porque la
+ * explicación que se guarda es la del último. Los registros de antes del 27-nov no lo traían; ahí se
+ * deduce el del primer intento por su forma de fallar. Antes, un control fallado porque la prueba no
+ * cuadró se copiaba como «dijo que tenía un error» (auditoría de Carbon, 26-nov).
+ */
+export function veredictoDeRegistro(r) {
+  if (!r) return null;
+  if (r.veredicto_final === "bien" || r.veredicto_final === "error") return r.veredicto_final;
+  if (r.tiene_error) return r.forma === "acepto_error" ? "bien" : "error";
+  return r.forma === "falsa_alarma" ? "error" : "bien";
 }
 
 /** Resumen de la sesión para el alumno. */
@@ -1691,7 +1791,8 @@ export function diagnosticar(historial, banco, perfil = null) {
   const enFallos = conf(regs.filter((r) => !r.acierto));
   const porTipo = {};
   for (const r of regs) {
-    const t = (porTipo[r.tipo] ??= { tipo: r.tipo, area: areaDe(r.tipo), casos: 0, aciertos: 0, fallos_en_error: 0, falsas_alarmas: 0 });
+    if (!porTipo[r.tipo]) porTipo[r.tipo] = { tipo: r.tipo, area: areaDe(r.tipo), casos: 0, aciertos: 0, fallos_en_error: 0, falsas_alarmas: 0 };
+    const t = porTipo[r.tipo];
     t.casos += 1;
     if (r.acierto) t.aciertos += 1;
     else if (r.tiene_error) t.fallos_en_error += 1;
@@ -1739,7 +1840,8 @@ export function diagnosticarGrupo(alumnos, banco) {
   for (const f of fichas) {
     const regs = (f.historial ?? []).filter((r) => r && r.tipo && r.sesion !== null);
     for (const r of regs.filter((x) => x.tiene_error)) {
-      const t = (porTipo[r.tipo] ??= { tipo: r.tipo, alumnos_vieron: new Set(), alumnos_fallaron: new Set(), fallos_por_caso: {} });
+      if (!porTipo[r.tipo]) porTipo[r.tipo] = { tipo: r.tipo, alumnos_vieron: new Set(), alumnos_fallaron: new Set(), fallos_por_caso: {} };
+      const t = porTipo[r.tipo];
       t.alumnos_vieron.add(f.nombre);
       if (!r.acierto) {
         t.alumnos_fallaron.add(f.nombre);

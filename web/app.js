@@ -7,6 +7,18 @@ import { bloqueVisual } from "./visual.js";
 const raiz = document.getElementById("app");
 const barraEstado = document.getElementById("estado");
 
+// Si algo truena antes de la primera pantalla (un navegador viejo, por ejemplo), se dice en pantalla en vez
+// de dejar «Cargando…» para siempre (auditoría de Carbon, 26-nov). Un error de sintaxis en un módulo no
+// llega aquí, porque el módulo no corre: eso solo lo atraparía un script clásico en index.html.
+function falloAlCargar(detalle) {
+  if (!raiz || !raiz.querySelector(".cargando")) return;
+  raiz.innerHTML = '<div class="aviso error" role="alert"><strong>AIthena no pudo abrir en este navegador.</strong>'
+    + "Actualiza el navegador o abre el enlace en otro teléfono. Detalle técnico: <span></span></div>";
+  raiz.querySelector(".aviso span").textContent = String(detalle || "error desconocido");
+}
+window.addEventListener("error", (e) => falloAlCargar(e && e.message));
+window.addEventListener("unhandledrejection", (e) => falloAlCargar(e && e.reason && (e.reason.message || String(e.reason))));
+
 const E = {
   banco: null,
   perfil: null,
@@ -21,7 +33,13 @@ const E = {
   grupo: "",
   lista: "",
   grupoSimulado: null,
+  claveSesion: null,          // de quién es la sesión en memoria
+  sinGuardar: false,          // el teléfono no dejó guardar alguna vez
+  ocultarSimulados: false,    // el docente ocultó el grupo de ejemplo
 };
+
+// En lo que dura la ronda, estas pantallas son parte de un caso: «atrás» pregunta antes de salir.
+const EN_RONDA = new Set(["previo", "leer", "estimacion", "caso", "prueba", "retro", "reparacion", "revelado"]);
 
 const NOMBRE_NIVEL = { 1: "guiado", 2: "auditor", 3: "auditor solo" };
 const ESQUEMAS_CON_ESTIMACION = new Set(["recalculo_o_extremo", "direccion"]);
@@ -42,11 +60,21 @@ const almacen = {
       return null;
     }
   },
+  /** Devuelve si se guardó. Si no (ventana privada, bloqueado o lleno), la ronda sigue y se avisa en pantalla. */
   escribir(clave, valor) {
     try {
       localStorage.setItem(clave, JSON.stringify(valor));
+      return true;
     } catch {
-      // Sin almacenamiento (ventana privada o bloqueado): la ronda sigue, solo no se guarda.
+      E.sinGuardar = true;
+      return false;
+    }
+  },
+  borrar(clave) {
+    try {
+      localStorage.removeItem(clave);
+    } catch {
+      // Sin almacenamiento: no hay nada que borrar.
     }
   },
 };
@@ -74,6 +102,7 @@ function casoNuevo() {
     primeraLectura: null,
     avisoArgumento: null,
     claude: null,
+    borradores: {},
   };
 }
 
@@ -84,25 +113,139 @@ function conSigno(n) {
 function ir(pantalla) {
   E.pantalla = pantalla;
   E.aviso = null;
+  if (pantalla !== "inicio") armarGuarda();
   render(true);
 }
+
+// ---------------------------------------------------------------------------
+// Botón «atrás» del teléfono
+// ---------------------------------------------------------------------------
+//
+// La app vive en una sola página: sin esto, «atrás» en Android sacaba al alumno de la app y tiraba la
+// ronda en memoria (auditoría de Carbon, 26-nov). Fuera del inicio hay siempre una entrada de guarda en el
+// historial; «atrás» la quita y la app decide: en la prueba vuelve a la respuesta de la IA (como «Cambiar»),
+// a media ronda pregunta antes de salir, la hoja vuelve al tablero y lo demás vuelve al inicio. En el inicio,
+// «atrás» sale de la app como siempre. La guarda no cambia la dirección, así que el enlace de proyector
+// (?caso=...&proyector=1) se sigue pudiendo recargar.
+
+function armarGuarda() {
+  try {
+    if (!history.state || history.state.aithena !== "guarda") history.pushState({ aithena: "guarda" }, "");
+  } catch {
+    // Sin historial (por ejemplo, dentro de un marco): «atrás» funciona como siempre.
+  }
+}
+
+function volverAlInicio() {
+  E.paso = null;
+  // Al salir de un caso proyectado, la app vuelve a la letra normal y la recarga ya no lo reabre.
+  document.body.classList.remove("proyector");
+  if (location.search) history.replaceState(history.state, "", location.pathname);
+  ir("inicio");
+}
+
+window.addEventListener("popstate", () => {
+  // «Adelante» vuelve a la entrada de guarda: no hay nada que hacer, la guarda ya quedó puesta otra vez.
+  if (!E.banco || (history.state && history.state.aithena === "guarda")) return;
+  const p = E.pantalla;
+  if (p === "inicio") {
+    if (location.search) history.replaceState(history.state, "", location.pathname);
+    history.back();
+  } else if (p === "prueba") {
+    ir("caso");
+  } else if (EN_RONDA.has(p)) {
+    if (window.confirm("¿Salir de la ronda y volver al inicio? Los casos que ya cerraste quedan guardados.")) volverAlInicio();
+    else armarGuarda();
+  } else if (p === "hoja") {
+    ir("docente");
+  } else {
+    volverAlInicio();
+  }
+});
 
 // ---------------------------------------------------------------------------
 // Flujo
 // ---------------------------------------------------------------------------
 
+/** La clave del alumno del formulario («05» y «5» son la misma lista, ver M.claveDeAlumno). */
 function claveDelFormulario() {
+  const clave = M.claveDeAlumno(E.grupo, E.lista);
+  // Antes «05» y «5» abrían dos perfiles. Lo guardado con la clave de antes pasa a la nueva si esta está vacía.
+  const vieja = claveVieja();
+  if (vieja !== clave && almacen.leer(vieja) && !almacen.leer(clave)) {
+    for (const sufijo of ["", ":registros", ":pendiente"]) {
+      const v = almacen.leer(vieja + sufijo);
+      if (v !== null && almacen.escribir(clave + sufijo, v)) almacen.borrar(vieja + sufijo);
+    }
+  }
+  return clave;
+}
+
+/** La clave como se armaba antes del 27-nov, sin quitar los ceros a la izquierda del número de lista. */
+function claveVieja() {
   const grupo = (E.grupo || "").trim().toUpperCase().replace(/:/g, "-") || "SIN-GRUPO";
   const lista = (E.lista || "").trim().replace(/:/g, "-") || "0";
   return `aithena:perfil:${grupo}:${lista}`;
 }
 
+function historialGuardado(clave) {
+  const h = clave ? almacen.leer(`${clave}:registros`) : null;
+  return Array.isArray(h) ? h : [];
+}
+
 function historial() {
-  if (E.clave) {
-    const h = almacen.leer(`${E.clave}:registros`);
-    return Array.isArray(h) ? h : [];
+  if (!E.clave) return E.sesion?.registros ?? [];
+  const guardado = historialGuardado(E.clave);
+  // Si el teléfono no dejó guardar, los casos de esta ronda siguen contando para «tus patrones».
+  const deLaRonda = E.sesion && !E.sesion.fija && E.claveSesion === E.clave ? E.sesion.registros : [];
+  const faltan = deLaRonda.filter((r) => !guardado.some((x) => x.cuando === r.cuando && x.id === r.id));
+  return [...guardado, ...faltan];
+}
+
+/**
+ * Un caso que quedó abierto (la página se recargó o el alumno salió de la ronda) después de evaluar su
+ * primer intento se cierra con ese intento: recargar ya no borra un fallo (ver M.cerrarPendiente).
+ */
+function cerrarLoPendiente(clave) {
+  const pendiente = almacen.leer(`${clave}:pendiente`);
+  if (!pendiente) return;
+  const hecho = M.cerrarPendiente(E.banco, almacen.leer(clave), pendiente);
+  if (hecho) {
+    almacen.escribir(clave, hecho.perfil);
+    const h = historialGuardado(clave);
+    h.push({ ...hecho.registro, cuando: pendiente.cuando ?? new Date().toISOString(), estimacion: pendiente.estimacion ?? null });
+    almacen.escribir(`${clave}:registros`, h.slice(-500));
   }
-  return E.sesion?.registros ?? [];
+  almacen.borrar(`${clave}:pendiente`);
+}
+
+/**
+ * Al evaluar el primer intento ya quedan decididos los puntos, el nivel y el repaso del caso. Se guardan el
+ * perfil de la sesión y el caso pendiente, para cerrarlo con ese intento si la página se recarga antes de
+ * terminarlo (auditoría de Carbon, 26-nov).
+ */
+function guardarPendiente() {
+  const s = E.sesion;
+  if (!E.clave || !s || s.fija || !s.actual) return;
+  const c = E.c;
+  almacen.escribir(E.clave, s.perfil);
+  almacen.escribir(`${E.clave}:pendiente`, {
+    id: s.actual.caso.id,
+    nivel: s.actual.nivel,
+    motivo: s.actual.motivo,
+    repetido: s.actual.repetido,
+    confianza: c.confianza,
+    intento: c.intentos[0],
+    pistaPedida: c.pistaPedida,
+    razonCorrecta: c.razonCorrecta,
+    explicacion: c.explicacion,
+    primeraLectura: c.primeraLectura,
+    estimacion: c.estimacion,
+    sesion: s.perfil.sesiones,
+    casos_antes: s.perfil.sesion_abierta ? s.perfil.sesion_abierta.casos : null,
+    ahora: s.ahora,
+    cuando: new Date().toISOString(),
+  });
 }
 
 /** Alumnos guardados en este dispositivo más el grupo simulado, para el tablero del docente. */
@@ -112,7 +255,7 @@ function grupoDelTablero() {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
       const m = k && k.match(/^aithena:perfil:(.+):([^:]+)$/);
-      if (!m || m[2] === "registros") continue;
+      if (!m || m[2] === "registros" || m[2] === "pendiente") continue;
       const hist = almacen.leer(`${k}:registros`) ?? [];
       if (!hist.length) continue;
       locales.push({ nombre: `${m[1] === "SIN-GRUPO" ? "" : `${m[1]} · `}lista ${m[2]}`, historial: hist, perfil: almacen.leer(k), local: true });
@@ -120,20 +263,31 @@ function grupoDelTablero() {
   } catch {
     // Sin almacenamiento: solo el grupo simulado.
   }
-  E.grupoSimulado ??= M.grupoSimulado(E.banco, { alumnos: 44 });
+  // El docente puede ocultar el grupo de ejemplo y ver solo a los alumnos de este dispositivo.
+  if (E.ocultarSimulados) return { alumnos: locales, simulados: 0, locales: locales.length };
+  if (!E.grupoSimulado) E.grupoSimulado = M.grupoSimulado(E.banco, { alumnos: 44 });
   return { alumnos: [...locales, ...E.grupoSimulado], simulados: E.grupoSimulado.length, locales: locales.length };
 }
 
+/**
+ * Empieza una ronda. Con la clave del formulario, primero se cierra un caso que quedó a medias y, si hay una
+ * ronda abierta, se retoma con sus casos ya cerrados (M.crearSesion con `historial`).
+ */
 function empezar(demo) {
   if (demo) {
     E.clave = null;
     E.perfil = M.perfilNuevo();
+    E.sesion = M.crearSesion(E.banco, E.perfil, { demo, semilla: Date.now() >>> 0, ahora: Date.now(), areas: areasElegidas() });
   } else {
     E.clave = claveDelFormulario();
-    E.perfil = M.normalizarPerfil(almacen.leer(E.clave), E.banco);
     almacen.escribir("aithena:ultimo", { grupo: E.grupo, lista: E.lista });
+    cerrarLoPendiente(E.clave);
+    E.perfil = M.normalizarPerfil(almacen.leer(E.clave), E.banco);
+    E.sesion = M.crearSesion(E.banco, E.perfil, {
+      semilla: Date.now() >>> 0, ahora: Date.now(), areas: areasElegidas(), historial: historialGuardado(E.clave),
+    });
   }
-  E.sesion = M.crearSesion(E.banco, E.perfil, { demo, semilla: Date.now() >>> 0, ahora: Date.now(), areas: areasElegidas() });
+  E.claveSesion = E.clave;
   avanzar();
 }
 
@@ -186,29 +340,37 @@ function revisarPrueba() {
     c.razonCorrecta = caso.razones[c.razon]?.correcta ?? null;
   }
   c.intentos.push(ev);
+  if (c.intentos.length === 1) guardarPendiente();
   ir("retro");
 }
 
+/** Segundo intento: el veredicto y la prueba se eligen otra vez; la explicación se queda para corregirla. */
 function otroIntento() {
   const c = E.c;
   c.veredicto = null;
   c.linea = null;
   c.respuestas = {};
   c.razon = null;
-  c.explicacion = "";
+  c.borradores = {};
   c.avisoArgumento = null;
   c.faltan = [];
   ir("caso");
 }
 
-/** Cambiar de «está bien» a «tiene error» (o al revés) borra la prueba y el argumento del otro veredicto. */
+/**
+ * Cambiar de «está bien» a «tiene error» (o al revés) cambia el formulario de la prueba. Lo escrito para cada
+ * veredicto se guarda aparte y regresa al volver a él: antes un toque por accidente borraba la prueba y el
+ * argumento sin aviso (auditoría de Carbon, 26-nov).
+ */
 function fijarVeredicto(veredicto, linea) {
   const c = E.c;
   c.avisoArgumento = null;
   if (c.veredicto && c.veredicto !== veredicto) {
-    c.respuestas = {};
-    c.explicacion = "";
-    c.razon = null;
+    c.borradores[c.veredicto] = { respuestas: c.respuestas, explicacion: c.explicacion, razon: c.razon };
+    const b = c.borradores[veredicto];
+    c.respuestas = b ? b.respuestas : {};
+    c.explicacion = b ? b.explicacion : "";
+    c.razon = b ? b.razon : null;
   }
   c.veredicto = veredicto;
   c.linea = linea;
@@ -238,16 +400,17 @@ function cerrar() {
   c.registro.cuando = cuando;
   if (E.clave) {
     almacen.escribir(E.clave, E.sesion.perfil);
-    const previo = almacen.leer(`${E.clave}:registros`);
-    const historial = Array.isArray(previo) ? previo : [];
+    const historial = historialGuardado(E.clave);
     historial.push({ ...c.registro, cuando, estimacion: c.estimacion });
     almacen.escribir(`${E.clave}:registros`, historial.slice(-500));
+    almacen.borrar(`${E.clave}:pendiente`);
   }
   // Claude lee la explicación libre después de revelar. Si no hay servidor o red, no pasa nada más.
   if (c.explicacion.trim()) {
     c.claude = "pendiente";
     const clave = E.clave;
-    calificarConClaude({ caso: E.paso.caso, veredicto: c.veredicto, linea: c.linea, explicacion: c.explicacion }).then((r) => {
+    // Cualquier falla inesperada termina en «no disponible», nunca en «Claude está leyendo…» para siempre.
+    calificarConClaude({ caso: E.paso.caso, veredicto: c.veredicto, linea: c.linea, explicacion: c.explicacion }).catch(() => null).then((r) => {
       c.claude = r ?? "no";
       if (r && clave) {
         // Se busca el registro por su hora: si el alumno ya pasó a otro caso, no se pega al equivocado.
@@ -259,20 +422,21 @@ function cerrar() {
         }
       }
       const slot = document.getElementById("claude");
-      if (slot && E.c === c) slot.innerHTML = bloqueClaude(c.claude);
-    });
+      if (slot && E.c === c) slot.innerHTML = bloqueClaude(c.claude, Boolean(clave));
+    }).catch(() => {});
   }
   ir("revelado");
 }
 
-function bloqueClaude(estado) {
+/** `guardada`: la explicación quedó en el teléfono (ronda con grupo y lista; la demo y los enlaces no guardan). */
+function bloqueClaude(estado, guardada) {
   if (estado === "pendiente") return '<p class="sub">Claude está leyendo tu explicación…</p>';
   if (estado && typeof estado === "object") {
     return `<span class="etiqueta">Lo que dice Claude de tu explicación</span>
       <p><strong>${esc(NOMBRE_PUNTAJE[estado.puntaje])}.</strong> ${esc(estado.motivo)}</p>
       <p class="sub">No cambia tus puntos: esos salen de tu prueba, que revisa el código.</p>`;
   }
-  return '<p class="sub">El comentario de Claude no está disponible ahora. Tu explicación queda guardada para tu docente.</p>';
+  return `<p class="sub">El comentario de Claude no está disponible ahora.${guardada ? " Tu explicación queda guardada en este teléfono: tu docente la ve en el tablero de este dispositivo." : ""}</p>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -351,9 +515,12 @@ function campoDeFormulario(campo, valor, invalido) {
       ${bloqueTexto(E.paso.caso, { accion: "campo-oracion", marcada: Number(valor) || null })}</fieldset>`;
   }
   if (campo.tipo === "modelo") {
-    const modelo = valor ?? Array(campo.n).fill(true);
-    const botones = modelo.map((v, i) => `<button type="button" class="opcion" data-accion="campo-modelo" data-campo="${campo.id}" data-i="${i}" aria-pressed="${v ? "true" : "false"}">Elemento ${i + 1}<small>${v ? "cumple" : "no cumple"}</small></button>`).join("");
-    return `<fieldset class="grupo"><legend>${esc(campo.etiqueta)}: toca para cambiar</legend><div class="modelo">${botones}</div></fieldset>`;
+    // Cada elemento empieza sin marcar y el alumno decide uno por uno: antes empezaban todos en «cumple» y
+    // cualquier toque daba un modelo válido (auditoría de Carbon, 26-nov).
+    const modelo = Array.isArray(valor) ? valor : Array(campo.n).fill(null);
+    const estado = (v) => (v === true ? "cumple" : v === false ? "no cumple" : "sin marcar");
+    const botones = modelo.map((v, i) => `<button type="button" class="opcion${v === null ? " sin-marcar" : ""}" data-accion="campo-modelo" data-campo="${campo.id}" data-i="${i}" aria-pressed="${v === true ? "true" : "false"}">Elemento ${i + 1}<small>${estado(v)}</small></button>`).join("");
+    return `<fieldset class="grupo ${invalido ? "campo invalido" : ""}"><legend>${esc(campo.etiqueta)}: toca cada elemento para marcar si cumple o no cumple</legend><div class="modelo">${botones}</div></fieldset>`;
   }
   return "";
 }
@@ -365,12 +532,13 @@ function campoDeFormulario(campo, valor, invalido) {
 function casosDeLaHoja() {
   const g = grupoDelTablero();
   const d = M.diagnosticarGrupo(g.alumnos, E.banco);
-  const libres = E.banco.casos.filter((c) => !String(c.id).includes("-demo-"));
+  // Sin los de la demo ni los ejemplos resueltos («-ej-»), igual que en una ronda.
+  const libres = E.banco.casos.filter((c) => !String(c.id).includes("-demo-") && !String(c.id).includes("-ej-"));
   const trampa = d.trampas.find((t) => t.area === "mate") ?? d.trampas[0];
   const errorMate = libres.find((c) => c.tiene_error && c.tipo === trampa?.tipo && c.id !== trampa?.caso)
     ?? libres.find((c) => c.tiene_error && M.areaDe(c.tipo) === "mate");
   const lectura = libres.find((c) => c.tiene_error && M.esLectura(c) && c.niveles.includes(2));
-  const control = libres.find((c) => !c.tiene_error && c.tipo !== errorMate.tipo && M.areaDe(c.tipo) === "mate");
+  const control = libres.find((c) => !c.tiene_error && c.tipo !== errorMate?.tipo && M.areaDe(c.tipo) === "mate");
   return [errorMate, lectura, control].filter(Boolean);
 }
 
@@ -410,14 +578,61 @@ function bloquePatrones(lista, { conTitulo = true } = {}) {
     </div>`;
 }
 
+/** Los registros que traen una explicación escrita. */
+function conExplicacion(registros) {
+  return (registros ?? []).filter((x) => x && x.explicacion && String(x.explicacion).trim());
+}
+
+/**
+ * Una explicación con su tema y el veredicto que defendía: el del último intento, que es el de la explicación
+ * guardada (M.veredictoDeRegistro). Antes un control fallado por la prueba salía como «dijo que tenía un error».
+ */
+function textoDeArgumento(x) {
+  const caso = E.banco.casos.find((k) => k.id === x.id);
+  const dijo = M.veredictoDeRegistro(x) === "bien"
+    ? "dijo que estaba bien"
+    : `dijo que tenía un error${x.linea_final ? ` en la línea ${x.linea_final}` : ""}`;
+  const valida = x.acierto || x.corregido_con_pista ? ", con prueba válida" : "";
+  return `${caso?.tema ?? x.tipo} (${dijo}${valida}): ${String(x.explicacion).trim()}`;
+}
+
+function copiar(texto) {
+  const marca = document.getElementById("copiado");
+  const aMano = () => {
+    if (marca) marca.textContent = " No se pudo copiar solo; selecciona el texto de arriba y cópialo.";
+  };
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(texto).then(() => { if (marca) marca.textContent = " Copiado."; }, aMano);
+  else aMano();
+}
+
+/** Imprime solo la hoja del alumno o solo la clave. */
+function imprimir(parte) {
+  const clases = ["imprimir-hoja", "imprimir-clave"];
+  document.body.classList.remove(...clases);
+  if (clases.includes(`imprimir-${parte}`)) document.body.classList.add(`imprimir-${parte}`);
+  const quitar = () => {
+    document.body.classList.remove(...clases);
+    window.removeEventListener("afterprint", quitar);
+  };
+  window.addEventListener("afterprint", quitar);
+  window.print();
+}
+
 // ---------------------------------------------------------------------------
 // Pantallas
 // ---------------------------------------------------------------------------
 
 const PANTALLAS = {
   inicio() {
+    const avisos = {
+      enlace: '<div class="aviso error" role="alert"><strong>No se encontró el caso del enlace.</strong>Revisa el código o pide a tu docente un enlace nuevo.</div>',
+      borrado: '<div class="aviso bien" role="status"><strong>Listo: se borró de este teléfono.</strong>Tu avance, tus patrones y tus explicaciones de ese grupo y número de lista ya no están aquí.</div>',
+      "sin-datos": '<div class="aviso info" role="status"><strong>No hay nada guardado con ese grupo y número de lista.</strong>Revisa que estén escritos igual que cuando practicaste.</div>',
+    };
+    const retomar = (E.grupo || E.lista) && M.rondaPorRetomar(almacen.leer(M.claveDeAlumno(E.grupo, E.lista)), Date.now())
+      ? '<p class="sub">Tienes una ronda a medias en este teléfono: «Empezar» la retoma.</p>' : "";
     return `
-      ${E.aviso === "enlace" ? '<div class="aviso error" role="alert"><strong>No se encontró el caso del enlace.</strong>Revisa el código o pide a tu docente un enlace nuevo.</div>' : ""}
+      ${avisos[E.aviso] ?? ""}
       <h1>Revisa a la IA antes de creerle</h1>
       <p>Las IA responden con mucha seguridad, también cuando se equivocan. Aquí entrenas a decidir cuándo creerle, a encontrar dónde falla y a comprobarlo tú.</p>
       <div class="acciones">
@@ -436,11 +651,13 @@ const PANTALLAS = {
         <div class="campo"><label for="lista">Número de lista</label>
           <input id="lista" type="text" inputmode="numeric" autocomplete="off" data-inicio="lista" value="${esc(E.lista)}"></div>
         ${selectorAreas()}
+        ${retomar}
         <div class="acciones">
           <button type="button" class="boton principal" data-accion="empezar">Empezar</button>
           <button type="button" class="boton texto" data-accion="ver-patrones">Ver mis patrones</button>
         </div>
         <p class="sub">Sin cuenta ni contraseña. Tu avance se guarda solo en este dispositivo.</p>
+        <button type="button" class="boton texto" data-accion="borrar-datos">Borrar mis datos de este dispositivo</button>
       </div>
       <div class="acciones">
         <button type="button" class="boton texto" data-accion="docente">Soy docente: ver el tablero del grupo</button>
@@ -508,7 +725,7 @@ const PANTALLAS = {
     const { caso, nivel, modo } = E.paso;
     const c = E.c;
     const segundo = c.intentos.length > 0;
-    const ultimo = c.intentos.at(-1);
+    const ultimo = c.intentos[c.intentos.length - 1];
     const instruccion = modo.conAviso
       ? `<strong>Esta respuesta tiene un error. Toca la línea donde empieza.</strong>Si el error se arrastra a las líneas siguientes, marca la primera que falla.`
       : `<strong>Esta respuesta puede estar bien o tener un error.</strong>Si tiene un error, toca la línea donde empieza. ${esc(modo.prevalencia)}`;
@@ -563,14 +780,18 @@ const PANTALLAS = {
     const razones = forma.razones.length
       ? `<fieldset class="grupo ${c.faltan.includes("razon") ? "campo invalido" : ""}"><legend>¿Por qué falla la IA?</legend><div class="opciones">
           ${forma.razones.map((r, i) => botonOpcion("razon", i, r.texto, c.razon === i)).join("")}</div></fieldset>` : "";
+    // El aviso antes de enviar: este texto puede salir del teléfono (auditoría de Carbon, 26-nov).
     const explicacion = forma.explicacionLibre ? `
       <div class="campo ${c.faltan.includes("explicacion") ? "invalido" : ""}"><label for="explicacion">${esc(forma.tituloLibre)}: ${esc(forma.preguntaLibre)} <span class="sub">(${forma.obligatorioLibre ? "obligatorio en este nivel" : "opcional"}; no suma ni resta puntos)</span></label>
-        <textarea id="explicacion" maxlength="${forma.maxExplicacion}" data-campo-texto="explicacion">${esc(c.explicacion)}</textarea>
+        <p class="sub aviso-privado" id="aviso-privado">No escribas tu nombre ni otros datos personales: si hay conexión, este texto se envía a Claude para que lo comente, y tu docente puede leerlo.</p>
+        <textarea id="explicacion" maxlength="${forma.maxExplicacion}" data-campo-texto="explicacion" aria-describedby="aviso-privado">${esc(c.explicacion)}</textarea>
         <span class="contador" id="contador">${c.explicacion.length}/${forma.maxExplicacion}</span></div>` : "";
+    // La ayuda del formato de números solo cuando el formulario pide números.
+    const conNumeros = forma.campos.some((f) => f.tipo === "numero" || f.tipo === "fraccion");
     const faltan = c.avisoArgumento
       ? `<div class="aviso error" role="alert"><strong>Revisa tu argumento</strong>${esc(c.avisoArgumento)} Esto no cuenta como intento.</div>`
       : c.faltan.length
-        ? `<div class="aviso error" role="alert"><strong>Falta completar algo</strong>Revisa los campos marcados.${M.esLectura(caso) ? "" : " Si un número no se pudo leer, escríbelo así: −3, 12, 0.5 o 3/4."} Esto no cuenta como intento.</div>` : "";
+        ? `<div class="aviso error" role="alert"><strong>Falta completar algo</strong>Revisa los campos marcados.${conNumeros ? " Si un número no se pudo leer, escríbelo así: −3, 12, 0.5 o 3/4." : ""} Esto no cuenta como intento.</div>` : "";
     return `
       ${progreso()}
       <span class="etiqueta">Tu prueba</span>
@@ -590,7 +811,7 @@ const PANTALLAS = {
   retro() {
     const { caso } = E.paso;
     const c = E.c;
-    const ev = c.intentos.at(-1);
+    const ev = c.intentos[c.intentos.length - 1];
     if (ev.acierto) {
       return `
         ${progreso()}
@@ -696,7 +917,7 @@ const PANTALLAS = {
     }
     // Lectura y matemáticas comparan contra cosas distintas: el texto o la comprobación.
     const lectura = M.esLectura(caso);
-    const guardado = E.clave ? " Queda guardado para que lo revise tu docente." : "";
+    const guardado = E.clave ? " Queda guardado en este teléfono: tu docente lo ve en el tablero de este dispositivo, o se lo entregas al final con «Copiar para entregar»." : "";
     const argumento = c.explicacion.trim() ? `
       <div class="lado-a-lado">
         <div class="tarjeta"><span class="etiqueta">${lectura ? "Tu argumento" : "Tu explicación"}</span><p>${esc(c.explicacion.trim())}</p></div>
@@ -726,7 +947,7 @@ const PANTALLAS = {
       <div class="regla"><strong>La regla:</strong> ${esc(caso.regla)}</div>
       ${bloqueVisual(caso)}
       ${argumento || `<div class="tarjeta"><span class="etiqueta">La comprobación</span><p>${esc(M.comprobacion(caso))}</p></div>`}
-      ${c.claude ? `<div class="tarjeta" id="claude" aria-live="polite">${bloqueClaude(c.claude)}</div>` : ""}
+      ${c.claude ? `<div class="tarjeta" id="claude" aria-live="polite">${bloqueClaude(c.claude, Boolean(E.clave))}</div>` : ""}
       ${aviso ? `<div class="aviso info">${esc(aviso)}</div>` : ""}
       <p>Puntos de este caso: <span class="puntos">${conSigno(reg.puntos)}</span>. <span class="sub">${esc(apuesta)}</span></p>
       ${nivelTexto}
@@ -763,6 +984,11 @@ const PANTALLAS = {
       const x = f.diagnostico;
       const muy = f.historial.filter((r) => r.confianza === 3 && r.sesion !== null);
       const ciegos = x.puntos_ciegos.map((p) => p.tema).join("; ") || "ninguno todavía";
+      // Las explicaciones que el alumno escribió en este teléfono, con el comentario de Claude si lo hubo:
+      // la app le dice al alumno que su docente las ve aquí (auditoría de Carbon, 26-nov).
+      const escritas = f.local ? conExplicacion(f.historial).slice(-10) : [];
+      const explicaciones = escritas.length ? `<li>Sus explicaciones (las últimas ${escritas.length}):<ul class="lista-plana explicaciones">${escritas.map((r) => `
+            <li>${esc(textoDeArgumento(r))}${r.claude && typeof r.claude === "object" ? `<br><span class="sub">Claude: ${esc(NOMBRE_PUNTAJE[r.claude.puntaje] ?? "")}. ${esc(r.claude.motivo ?? "")}</span>` : ""}</li>`).join("")}</ul></li>` : "";
       return `<details class="alumno"><summary><span>${esc(f.nombre)}${f.local ? " (este dispositivo)" : ""}</span><span class="sub">${esc(M.CUADRANTES[x.cuadrante].nombre)}</span></summary>
         <ul class="lista-plana">
           <li>Resolvió con prueba ${x.aciertos} de ${x.casos} casos.</li>
@@ -770,13 +996,17 @@ const PANTALLAS = {
           ${x.deteccion === null ? "" : `<li>Detección (errores encontrados y probados menos falsas alarmas, niveles 2 y 3): ${x.deteccion.toFixed(2)}.</li>`}
           ${x.ubica_sin_probar === null ? "" : `<li>Ubica el error sin poder probarlo en ${Math.round(x.ubica_sin_probar * 100)} % de los casos donde lo ubica.</li>`}
           <li>Puntos ciegos: ${esc(ciegos)}.</li>
+          ${explicaciones}
         </ul></details>`;
     }).join("");
+    const hayExplicaciones = d.fichas.some((f) => f.local && conExplicacion(f.historial).length);
+    const banner = E.ocultarSimulados
+      ? `<strong>Solo este dispositivo</strong>${g.locales ? `${g.locales} alumno(s) guardado(s) en este dispositivo.` : "Todavía no hay alumnos guardados en este dispositivo."} El grupo de ejemplo está oculto.`
+      : `<strong>Grupo de ejemplo</strong>${g.simulados} alumnos simulados con el selector real de AIthena${g.locales ? `, más ${g.locales} alumno(s) guardado(s) en este dispositivo` : ""}. Con un servidor, cada teléfono alimentaría este mismo tablero.`;
     return `
       <h1>Tablero del docente</h1>
-      <div class="aviso info"><strong>${g.simulados ? "Grupo de ejemplo" : "Tu grupo"}</strong>${g.simulados
-        ? `${g.simulados} alumnos simulados con el selector real de AIthena${g.locales ? `, más ${g.locales} alumno(s) guardado(s) en este dispositivo` : ""}. Con un servidor, cada teléfono alimentaría este mismo tablero.`
-        : ""}</div>
+      <div class="aviso info">${banner}</div>
+      <div class="acciones"><button type="button" class="boton texto" data-accion="simulados" aria-pressed="${E.ocultarSimulados}">${E.ocultarSimulados ? "Mostrar el grupo de ejemplo" : "Ocultar el grupo de ejemplo y ver solo este dispositivo"}</button></div>
       <h2>¿Dónde está cada alumno?</h2>
       <p class="sub">Confianza contra acierto, calculados con lo que hicieron, no con lo que creen de sí. Las etiquetas solo las ve el docente.</p>
       <div class="cuadrantes">${tarjetas}</div>
@@ -784,11 +1014,13 @@ const PANTALLAS = {
       <h2>Las trampas que más pasaron</h2>
       ${trampas}
       <h2>Sin teléfonos</h2>
-      <p>Una hoja con tres casos para resolver en el cuaderno: el error de la trampa que más pasó, uno de lectura y una respuesta correcta. La clave va en otra página.</p>
+      <p>Una hoja con tres casos para resolver en el cuaderno: el error de la trampa que más pasó, uno de lectura y una respuesta correcta. La clave se imprime aparte.</p>
       <div class="acciones"><button type="button" class="boton" data-accion="hoja">Hoja para imprimir</button></div>
       <h2>Alumno por alumno</h2>
       <p class="sub">Primero los que más necesitan atención.</p>
       ${filas}
+      ${hayExplicaciones ? `<div class="acciones"><button type="button" class="boton" data-accion="copiar-explicaciones">Copiar las explicaciones de este dispositivo</button>
+        <span class="sub" id="copiado" aria-live="polite"></span></div>` : ""}
       <div class="acciones"><button type="button" class="boton" data-accion="inicio">Inicio</button></div>`;
   },
 
@@ -811,9 +1043,11 @@ const PANTALLAS = {
         <br>${esc(M.comprobacion(c))}<br><span class="sub">La regla: ${esc(c.regla)}</span></li>`).join("");
     return `
       <div class="no-imprimir acciones">
-        <button type="button" class="boton principal" data-accion="imprimir">Imprimir</button>
+        <button type="button" class="boton principal" data-accion="imprimir" data-valor="hoja">Imprimir la hoja del alumno</button>
+        <button type="button" class="boton" data-accion="imprimir" data-valor="clave">Imprimir la clave</button>
         <button type="button" class="boton" data-accion="docente">Volver al tablero</button>
       </div>
+      <p class="no-imprimir sub">La hoja y la clave se imprimen por separado: impresas juntas a doble cara, la clave podía quedar al reverso de una hoja del alumno.</p>
       <div class="hoja">
         <h1>Revisa a la IA antes de creerle</h1>
         <p>Nombre: ______________________ &nbsp; Grupo: ______</p>
@@ -856,7 +1090,7 @@ const PANTALLAS = {
         <p class="sub">Jugada para practicar: ${esc(r.trampa.nombre_jugada)}.</p></div>` : "";
     const repaso = !E.sesion.fija && E.sesion.perfil.repasos.length
       ? '<p class="sub">Lo que fallaste estando muy seguro va a volver en otra sesión, con otro caso del mismo tipo.</p>' : "";
-    const conArgumento = E.sesion.registros.filter((x) => x.explicacion && x.explicacion.trim());
+    const conArgumento = conExplicacion(E.sesion.registros);
     const argumentos = conArgumento.length ? `
       <div class="tarjeta"><h3>Tus argumentos de hoy</h3>
         <ul class="lista-plana">${conArgumento.map((x) => `<li>${esc(x.explicacion.trim())}</li>`).join("")}</ul>
@@ -889,7 +1123,10 @@ const PANTALLAS = {
 // ---------------------------------------------------------------------------
 
 function render(cambioDePantalla) {
-  raiz.innerHTML = PANTALLAS[E.pantalla]();
+  // Si el teléfono no dejó guardar (memoria llena, navegación privada o bloqueado), se dice una vez por pantalla.
+  const sinGuardar = E.sinGuardar && E.pantalla !== "hoja"
+    ? '<div class="aviso error no-imprimir" role="status"><strong>Este teléfono no deja guardar.</strong>La ronda sigue, pero lo que hagas se pierde al cerrar la página. Puede ser la memoria llena o una ventana privada.</div>' : "";
+  raiz.innerHTML = sinGuardar + PANTALLAS[E.pantalla]();
   if (E.paso && !["inicio", "resumen", "patrones", "docente", "hoja"].includes(E.pantalla)) {
     const { numero, total, nivel, caso } = E.paso;
     barraEstado.textContent = `Caso ${numero} de ${total} · Nivel ${nivel}, ${NOMBRE_NIVEL[nivel]} · ${caso.tema}`;
@@ -912,19 +1149,47 @@ raiz.addEventListener("click", (evento) => {
     case "demo": empezar(true); break;
     case "ver-patrones":
       E.clave = claveDelFormulario();
+      cerrarLoPendiente(E.clave);
       E.sesion = null;
       E.paso = null;
       ir("patrones");
       break;
-    case "empezar-desde-patrones":
-      E.perfil = M.normalizarPerfil(almacen.leer(E.clave), E.banco);
-      almacen.escribir("aithena:ultimo", { grupo: E.grupo, lista: E.lista });
-      E.sesion = M.crearSesion(E.banco, E.perfil, { semilla: Date.now() >>> 0, ahora: Date.now(), areas: areasElegidas() });
-      avanzar();
+    case "empezar-desde-patrones": empezar(false); break;
+    case "borrar-datos": {
+      // Teléfonos compartidos: cada alumno puede borrar lo suyo (auditoría de Carbon, 26-nov).
+      const claves = [...new Set([M.claveDeAlumno(E.grupo, E.lista), claveVieja()])];
+      const todas = claves.flatMap((k) => [k, `${k}:registros`, `${k}:pendiente`]);
+      if (!todas.some((k) => almacen.leer(k) !== null)) {
+        E.aviso = "sin-datos";
+        render(false);
+        break;
+      }
+      const grupo = (E.grupo || "").trim().toUpperCase();
+      const quien = `${grupo ? `el grupo ${grupo}, ` : ""}número de lista ${(E.lista || "").trim() || "sin número"}`;
+      if (!window.confirm(`¿Borrar de este teléfono todo lo guardado con ${quien}? Se borran tu avance, tus patrones y tus explicaciones, y no se pueden recuperar.`)) break;
+      for (const k of todas) almacen.borrar(k);
+      const ultimo = almacen.leer("aithena:ultimo");
+      if (ultimo && M.claveDeAlumno(ultimo.grupo, ultimo.lista) === claves[0]) almacen.borrar("aithena:ultimo");
+      if (claves.includes(E.claveSesion)) { E.sesion = null; E.claveSesion = null; }
+      E.aviso = "borrado";
+      render(false);
       break;
+    }
     case "area": E.area = valor; render(false); break;
     case "hoja": ir("hoja"); break;
-    case "imprimir": window.print(); break;
+    case "imprimir": imprimir(valor); break;
+    case "simulados":
+      E.ocultarSimulados = !E.ocultarSimulados;
+      almacen.escribir("aithena:ocultar-simulados", E.ocultarSimulados);
+      render(false);
+      break;
+    case "copiar-explicaciones": {
+      const d = M.diagnosticarGrupo(grupoDelTablero().alumnos, E.banco);
+      const bloques = d.fichas.filter((f) => f.local && conExplicacion(f.historial).length)
+        .map((f) => [`${f.nombre}:`, ...conExplicacion(f.historial).map((x, i) => `${i + 1}. ${textoDeArgumento(x)}`)].join("\n"));
+      copiar([`Explicaciones guardadas en este dispositivo (${new Date().toLocaleDateString("es-MX")}):`, ...bloques].join("\n\n"));
+      break;
+    }
     case "docente":
       E.paso = null;
       E.sesion = null;
@@ -960,18 +1225,8 @@ raiz.addEventListener("click", (evento) => {
     case "copiar-argumentos": {
       // Con grupo, lista, tema y veredicto: un docente con 45 alumnos tiene que saber qué está leyendo.
       const quien = E.clave ? `Grupo ${E.grupo || "sin grupo"}, lista ${E.lista || "sin número"}` : "AIthena (demo o enlace)";
-      const lineas = E.sesion.registros.filter((x) => x.explicacion && x.explicacion.trim()).map((x, i) => {
-        const caso = E.banco.casos.find((k) => k.id === x.id);
-        const veredicto = x.forma === "acepto_error" || (x.acierto && !x.tiene_error) ? "dijo que estaba bien" : "dijo que tenía un error";
-        return `${i + 1}. ${caso?.tema ?? x.tipo} (${veredicto}${x.acierto ? ", con prueba válida" : ""}): ${x.explicacion.trim()}`;
-      });
-      const texto = [`${quien}. Argumentos de la ronda del ${new Date().toLocaleDateString("es-MX")}:`, ...lineas].join("\n");
-      const marca = document.getElementById("copiado");
-      const aMano = () => {
-        if (marca) marca.textContent = " No se pudo copiar solo; selecciona el texto de arriba y cópialo.";
-      };
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(texto).then(() => { if (marca) marca.textContent = " Copiado."; }, aMano);
-      else aMano();
+      const lineas = conExplicacion(E.sesion.registros).map((x, i) => `${i + 1}. ${textoDeArgumento(x)}`);
+      copiar([`${quien}. Argumentos de la ronda del ${new Date().toLocaleDateString("es-MX")}:`, ...lineas].join("\n"));
       break;
     }
     case "confianza": c.confianza = Number(valor); render(false); break;
@@ -986,8 +1241,10 @@ raiz.addEventListener("click", (evento) => {
     case "campo-modelo": {
       const campo = b.dataset.campo;
       const n = M.formulario(E.paso.caso, c.veredicto).campos.find((f) => f.id === campo).n;
-      const modelo = [...(c.respuestas[campo] ?? Array(n).fill(true))];
-      modelo[Number(b.dataset.i)] = !modelo[Number(b.dataset.i)];
+      const modelo = [...(c.respuestas[campo] ?? Array(n).fill(null))];
+      // Sin marcar, el primer toque dice «cumple»; después alterna entre «cumple» y «no cumple».
+      const i = Number(b.dataset.i);
+      modelo[i] = modelo[i] !== true;
       c.respuestas[campo] = modelo;
       render(false);
       break;
@@ -1008,16 +1265,13 @@ raiz.addEventListener("click", (evento) => {
     case "cerrar": cerrar(); break;
     case "siguiente": avanzar(); break;
     case "otra-ronda":
-      E.sesion = M.crearSesion(E.banco, E.sesion.perfil, { semilla: Date.now() >>> 0, ahora: Date.now(), areas: E.sesion.areas });
+      E.sesion = M.crearSesion(E.banco, E.sesion.perfil, {
+        semilla: Date.now() >>> 0, ahora: Date.now(), areas: E.sesion.areas, historial: historialGuardado(E.clave),
+      });
+      E.claveSesion = E.clave;
       avanzar();
       break;
-    case "inicio":
-      E.paso = null;
-      // Al salir de un caso proyectado, la app vuelve a la letra normal y la recarga ya no lo reabre.
-      document.body.classList.remove("proyector");
-      if (location.search) history.replaceState(null, "", location.pathname);
-      ir("inicio");
-      break;
+    case "inicio": volverAlInicio(); break;
     default: break;
   }
 });
@@ -1057,7 +1311,7 @@ raiz.addEventListener("change", (evento) => {
 
 raiz.addEventListener("keydown", (evento) => {
   if (evento.key !== "Enter" || evento.target.tagName !== "INPUT") return;
-  const accion = { estimacion: "estimar", prueba: "revisar" }[E.pantalla];
+  const accion = { inicio: "empezar", estimacion: "estimar", prueba: "revisar", reparacion: "reparar" }[E.pantalla];
   if (accion) {
     evento.preventDefault();
     raiz.querySelector(`[data-accion="${accion}"]`)?.click();
@@ -1105,6 +1359,7 @@ async function cargar() {
       E.grupo = String(ultimo.grupo ?? "");
       E.lista = String(ultimo.lista ?? "");
     }
+    E.ocultarSimulados = almacen.leer("aithena:ocultar-simulados") === true;
     const enlace = colaDelEnlace();
     if (enlace) {
       E.clave = null;
