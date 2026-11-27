@@ -21,7 +21,7 @@ Proyecto para el UniconHub Hack «IA contra el rezago educativo» (noviembre de 
 | Módulo | Qué hace el alumno | Archivos |
 |---|---|---|
 | **Diagnóstico: «¿Por dónde empiezas tú?»** | Unas 20 preguntas en unos 12 minutos, adaptativas, de matemáticas y de lectura. Al final, un mapa de 16 temas de matemáticas, por dónde empezar y, si aparece, el hueco de lectura (le sale la cuenta sola y no la misma cuenta dentro de un problema con texto); nunca una calificación. El modelo tiene 22 temas: 16 de matemáticas y 6 de lectura | `web/brujula.js`, `web/diagnostico.js`, `web/modelo.js` |
-| **Practicar lo que sigue** | Diez preguntas cortas de los dos temas que siguen en su mapa, intercaladas. Si una no sale, ve cómo se hace, y la siguiente de ese tema llega con un ejemplo parecido ya resuelto. Cada tercera pregunta repasa el tema que más se le está olvidando. Si varias seguidas no salen, primero comprueba con dos de lo que ya domina, para separar un tema confuso de algo más amplio | `web/practica.js`, `web/practicar.js`, `web/modelo.js` |
+| **Practicar lo que sigue** | Diez preguntas cortas de los dos temas que siguen en su mapa, intercaladas. Si una no sale, ve cómo se hace, con un dibujo hecho con sus propios números en seis temas: recta con el salto, barras de fracciones, barra del descuento, modelo de área, doble recta de una tasa. La siguiente de ese tema llega con un ejemplo parecido ya resuelto. Cada tercera pregunta repasa el tema que más se le está olvidando. Si varias seguidas no salen, primero comprueba con dos de lo que ya domina, para separar un tema confuso de algo más amplio | `web/practica.js`, `web/practicar.js`, `web/modelo.js` |
 | **Retos integradores** | Tres problemas de regiones de México: el agua del ejido (Comarca Lagunera), el pedido de zapatos (León) y la marea roja (Guaymas). Lee un texto, contesta él primero, revisa la respuesta de una IA, hace sus cuentas, comprueba qué dice exactamente el texto, ve un dibujo interactivo y escribe a alguien que va a decidir con lo que le diga | `web/retos.js`, `web/retos_visual.js`, `web/modulos.js` |
 | **Escritura con lector** | Borrador, preguntas de lector sin red, Claude como el destinatario del texto cuando hay red, y revisión obligatoria. Nadie escribe por el alumno | `web/escritura.js`, `web/lector.js`, `servidor/escritura.mjs` |
 | **Taller de escritura** | Para quien todavía no llega al texto de un reto: juntar tres ideas en una oración con su causa, una oración precisa con números, un párrafo con datos propios. Ejemplo de otro tema, autoevaluación antes de cualquier retroalimentación y revisión obligatoria | `web/taller.js` |
@@ -116,9 +116,10 @@ Lo que Claude dice nunca cambia puntos, nivel ni diagnóstico.
   - con la red cortada, después de abrir la app una vez, cargan el inicio, un reto y el diagnóstico;
   - a 1280×720 con zoom de proyector, el reto se lee completo;
   - sin desbordes a lo ancho y sin errores de consola, salvo el 503 esperado de la ruta de Claude sin clave.
-- **Dos auditorías externas (Gemini Carbon) del código,** con cada hallazgo reproducido antes de corregirlo:
+- **Tres rondas de auditoría externa (Gemini Carbon) del código,** con cada hallazgo reproducido antes de corregirlo:
   - 30 hallazgos en la app de la fase 1;
-  - 28 en los módulos nuevos.
+  - 28 en los módulos nuevos;
+  - 21 al verificar esas correcciones: 17 adoptados y 4 en parte, ninguno falso.
 
   Las tablas de adjudicación están fuera del repositorio, con las notas del proyecto.
 - **No probado todavía:**

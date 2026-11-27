@@ -12,7 +12,7 @@
 //   7. revisar    preguntas del lector (sin red siempre; Claude cuando hay red) y la revisión
 //   8. cierre     lo que hizo, guardado para el docente
 
-import { RETOS, comprobarCuenta, comprobarLectura, comprobarVeredicto, crearReto, miles } from "./retos.js";
+import { RETOS, comprobarCuenta, comprobarLectura, comprobarVeredicto, crearReto, datosDelLector, miles } from "./retos.js";
 import { dibujoAgua, dibujoMarea, dibujoZapatos } from "./retos_visual.js";
 import { DIMENSIONES, NIVELES, analizar, cambioEntreBorradores, preguntasDelLector } from "./escritura.js";
 import { enCola, leerOEncolar, procesarCola, respuestaGuardada } from "./lector.js";
@@ -24,7 +24,9 @@ const HISTORIAL = "aithena:retos";
 let raiz = null;
 let salir = null;
 let R = null;
-let montado = false;
+// Cada nodo nuevo recibe sus propios eventos; antes solo el primero los tenía (auditoría de Carbon F-23).
+const montados = new WeakSet();
+let escuchaRed = false;
 
 function leerAlmacen(k, def) {
   try {
@@ -58,8 +60,10 @@ export function abrirRetos(nodo, { alSalir, semilla = null, reto = null } = {}) 
   salir = alSalir ?? (() => {});
   semillaFija = Number.isInteger(semilla) ? semilla >>> 0 : null;
   R = { pantalla: "menu", activo: true };
-  if (!montado) montar();
-  procesarCola().then((n) => { if (n && R?.activo) pintar(); }).catch(() => {});
+  if (!montados.has(nodo)) montar(nodo);
+  // Solo la tarjeta del lector: repintar todo tiraba el foco y el teclado si el alumno ya estaba en un reto
+  // (auditoría de Carbon R-07).
+  procesarCola().then(() => actualizarLector()).catch(() => {});
   // Con `reto` (enlace ?reto=agua&semilla=15851), entra directo: para proyectarlo en clase o para una demo.
   if (reto && RETOS.some((r) => r.id === reto)) empezarReto(reto);
   else pintar(true);
@@ -75,8 +79,11 @@ function empezarReto(id) {
     lecturaOpcion: null, lecturaOracion: null, lecturaOk: null, intentosLectura: 0,
     ctl: { ha: reto.visual.ha1 ?? 0, clausula: reto.visual.conError ? "total" : "faltan", solo: false },
     borrador1: "", borrador2: "", pegado: 0, preguntas: [], lector: null, reflexion: "",
-    idTexto: `${id}-${semilla}`, inicio: Date.now(),
+    inicio: Date.now(),
   };
+  // Único por corrida: con la semilla fija de un enlace de clase, «agua-15851» le mostraba a un alumno la
+  // respuesta del lector a otro alumno del mismo teléfono (auditoría de Carbon N-02).
+  R.idTexto = `${id}-${semilla}-${R.inicio.toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
   pintar(true);
 }
 
@@ -135,9 +142,12 @@ function lineasIA({ boton = false, marcada = null, revelar = false } = {}) {
   return `<div class="burbuja"><div class="burbuja-titulo">Respuesta de la IA</div>${filas}</div>`;
 }
 
-function opcion(accion, valor, textoBoton, activo) {
-  return `<button type="button" class="opcion" data-r="${accion}" data-rv="${esc(valor)}" aria-pressed="${activo ? "true" : "false"}">${esc(textoBoton)}</button>`;
+function opcion(accion, valor, textoBoton, activo, inactivo = false) {
+  return `<button type="button" class="opcion" data-r="${accion}" data-rv="${esc(valor)}" aria-pressed="${activo ? "true" : "false"}"${inactivo ? " disabled" : ""}>${esc(textoBoton)}</button>`;
 }
+
+/** ¿Escribió algo en alguna cuenta? Con todas vacías no se gasta un intento (auditoría de Carbon R-01). */
+const hayCuentas = () => R.reto.cuentas.some((c) => String(R.cuentas[c.id] ?? "").trim());
 
 function marca(ok) {
   return ok ? '<span class="marca-ok">Correcto</span>' : '<span class="marca-no">Todavía no</span>';
@@ -164,9 +174,12 @@ function dibujo() {
     <p class="visual-pie">${esc(d.pie)}</p></figure>`;
 }
 
-/** Lo que dice el lector (Claude) en la pantalla de revisión: respuesta, «leyendo…», en cola o nada. */
+/** Lo que dice el lector (Claude) en la pantalla de revisión: respuesta, «leyendo…», en cola o que no llegó. */
 function bloqueLector() {
   const e = R.reto.escritura;
+  // «Leyendo…» va antes que cualquier respuesta guardada (auditoría de Carbon N-02). La guardada sigue
+  // sirviendo para un texto que se mandó sin red y cuya respuesta llegó después, en esta misma corrida.
+  if (R.lector?.estado === "esperando") return '<div class="tarjeta lector-claude"><p class="sub">Tu lector está leyendo…</p></div>';
   const lector = R.lector?.estado === "lista" ? R.lector.respuesta : respuestaGuardada(R.idTexto)?.respuesta;
   if (lector) {
     return `<div class="tarjeta lector-claude"><span class="etiqueta">${esc(e.lector)} te escribe</span>
@@ -174,9 +187,13 @@ function bloqueLector() {
       <p><strong>Su pregunta:</strong> <q>${esc(lector.cita_del_alumno)}</q> ${esc(lector.pregunta)}</p>
       <p><strong>Qué revisar:</strong> ${esc(lector.tarea_de_revision)}</p></div>`;
   }
-  if (R.lector?.estado === "esperando") return '<div class="tarjeta lector-claude"><p class="sub">Tu lector está leyendo…</p></div>';
-  if (R.lector?.estado === "sin_red" || enCola(R.idTexto)) {
+  if (enCola(R.idTexto)) {
     return '<div class="tarjeta lector-claude"><p class="sub">Sin internet: tu texto quedó guardado y se manda solo cuando haya señal. Mientras, revisa con las preguntas de arriba.</p></div>';
+  }
+  // Sin servicio, con una respuesta que el validador rechazó, o mandado desde la cola sin respuesta útil:
+  // la tarjeta ya no desaparece ni se queda en «Sin internet» (auditoría de Carbon N-06).
+  if (R.lector?.estado === "no" || R.lector?.estado === "sin_red") {
+    return `<div class="tarjeta lector-claude"><p class="sub">Esta vez no llegó la lectura de ${esc(e.lector)}. Revisa tu texto con las preguntas de arriba.</p></div>`;
   }
   return "";
 }
@@ -197,7 +214,17 @@ function actualizarLector() {
 
 const PANTALLAS = {
   menu() {
-    const hechos = leerAlmacen(HISTORIAL, []);
+    // En un teléfono compartido se cuentan solo los retos de este alumno; sin grupo ni lista, el total del
+    // teléfono, dicho como tal (auditoría de Carbon N-09).
+    const quien = leerAlmacen("aithena:ultimo", {});
+    const grupo = String(quien.grupo ?? "").trim().toUpperCase();
+    const lista = String(quien.lista ?? "").trim();
+    const todos = leerAlmacen(HISTORIAL, []);
+    const conAlumno = Boolean(grupo || lista);
+    const hechos = conAlumno ? todos.filter((h) => h.grupo === grupo && h.lista === lista) : todos;
+    const cuantos = conAlumno
+      ? `Retos que has terminado (grupo ${esc(grupo || "sin grupo")}, lista ${esc(lista || "sin número")}): ${hechos.length}.`
+      : `Retos terminados en este teléfono: ${hechos.length}.`;
     return `
       <span class="etiqueta">Retos integradores</span>
       <h1>Leer, calcular y escribir sobre un problema real</h1>
@@ -211,7 +238,7 @@ const PANTALLAS = {
             <span class="sub">${esc(r.tema)}</span>
           </button>`).join("")}
       </div>
-      ${hechos.length ? `<p class="sub">Retos que has hecho en este teléfono: ${hechos.length}.</p>` : ""}
+      ${hechos.length ? `<p class="sub">${cuantos}</p>` : ""}
       <div class="acciones"><button type="button" class="boton texto" data-r="salir">Volver al inicio</button></div>`;
   },
 
@@ -246,17 +273,21 @@ const PANTALLAS = {
 
   cuentas() {
     const revisado = R.intentosCuentas > 0;
+    const todas = R.reto.cuentas.every((c) => R.cuentasOk[c.id]);
+    const fin = todas || R.intentosCuentas >= 2;
+    // Con una casilla ilegible no se muestran las marcas del intento anterior: ya no corresponden a lo que
+    // está escrito ahora (auditoría de Carbon R-01).
+    const marcas = revisado && !R.ilegibles?.length;
     const campos = R.reto.cuentas.map((c) => {
       const ok = R.cuentasOk[c.id];
       const ilegible = R.ilegibles?.includes(c.id);
-      return `<div class="campo${revisado && !ok ? " invalido" : ""}">
+      // Al terminar, las cuentas quedan de solo lectura (auditoría de Carbon N-08).
+      return `<div class="campo${marcas && !ok ? " invalido" : ""}">
         <label for="rc-${c.id}">${esc(c.pregunta)}</label>
-        <div class="con-unidad"><input id="rc-${c.id}" type="text" inputmode="${c.teclado ?? "decimal"}" autocomplete="off" spellcheck="false" data-rc="cuenta" data-id="${c.id}" value="${esc(R.cuentas[c.id] ?? "")}"><span class="unidad">${esc(c.unidad)}</span></div>
-        ${ilegible ? '<span class="marca-no">Escribe solo el número</span>' : revisado ? marca(ok) : ""}
+        <div class="con-unidad"><input id="rc-${c.id}" type="text" inputmode="${c.teclado ?? "decimal"}" autocomplete="off" spellcheck="false" data-rc="cuenta" data-id="${c.id}" value="${esc(R.cuentas[c.id] ?? "")}"${fin ? " readonly" : ""}><span class="unidad">${esc(c.unidad)}</span></div>
+        ${ilegible ? '<span class="marca-no">Escribe solo el número</span>' : marcas ? marca(ok) : ""}
       </div>`;
     }).join("");
-    const todas = R.reto.cuentas.every((c) => R.cuentasOk[c.id]);
-    const fin = todas || R.intentosCuentas >= 2;
     // Mientras calcula, la respuesta de la IA no está a la vista: sus líneas buenas traen los números
     // (auditoría de Carbon F-07). Solo el texto.
     return `
@@ -266,24 +297,29 @@ const PANTALLAS = {
         <p><strong>Tus cuentas.</strong> Usa los datos del texto, no los de la IA. Puedes usar tu cuaderno.</p>
         ${campos}
       </div>
-      ${revisado && !todas && !fin ? '<div class="aviso pista"><strong>Revisa las que faltan.</strong>Vuelve al texto: ¿cada número sale de la oración correcta? ¿Multiplicaste por lo que había en ese momento?</div>' : ""}
+      ${marcas && !todas && !fin ? '<div class="aviso pista"><strong>Revisa las que faltan.</strong>Vuelve al texto: ¿cada número sale de la oración correcta? ¿Multiplicaste por lo que había en ese momento?</div>' : ""}
       ${fin
         ? '<button type="button" class="boton principal ancho" data-r="a-lectura">Seguir</button>'
-        : '<button type="button" class="boton principal ancho" data-r="revisar-cuentas">Revisar mis cuentas</button>'}`;
+        : `<button type="button" class="boton principal ancho" data-r="revisar-cuentas" ${hayCuentas() ? "" : "disabled"}>Revisar mis cuentas</button>`}`;
   },
 
   lectura() {
     const l = R.reto.lectura;
     const revisado = R.intentosLectura > 0;
     const fin = R.lecturaOk || R.intentosLectura >= 2;
+    // Al terminar: el veredicto, la oración que lo decide marcada y nada más que tocar (auditoría de Carbon N-08).
+    const veredicto = fin
+      ? `<p>${marca(R.lecturaOk)}${R.lecturaOk ? "." : `. La oración que lo decide es la ${LETRA(l.oracion)}, marcada abajo.`}</p>`
+      : "";
     return `
       ${cabecera()}
       <div class="tarjeta">
         <p><strong>${esc(l.pregunta)}</strong></p>
-        <div class="opciones">${l.opciones.map((o) => opcion("lectura", o.id, o.texto, R.lecturaOpcion === o.id)).join("")}</div>
+        <div class="opciones">${l.opciones.map((o) => opcion("lectura", o.id, o.texto, R.lecturaOpcion === o.id, fin)).join("")}</div>
+        ${veredicto}
       </div>
-      <p><strong>Toca la oración del texto que lo dice.</strong></p>
-      ${texto({ accion: "oracion", marcada: R.lecturaOracion })}
+      <p><strong>${fin ? "La oración del texto que lo dice:" : "Toca la oración del texto que lo dice."}</strong></p>
+      ${fin ? texto({ clave: l.oracion }) : texto({ accion: "oracion", marcada: R.lecturaOracion })}
       ${revisado && !R.lecturaOk && !fin ? '<div class="aviso pista"><strong>Todavía no.</strong>Lee la oración completa: ¿quién lo dice y qué dice exactamente, sin agregarle nada?</div>' : ""}
       ${fin
         ? '<button type="button" class="boton principal ancho" data-r="a-dibujo">Ver el dibujo</button>'
@@ -325,7 +361,7 @@ const PANTALLAS = {
       </div>
       ${apoyoParaEscribir()}
       <div class="campo"><label for="borrador1">Tu borrador</label>
-        <textarea id="borrador1" rows="8" data-rc="borrador1" spellcheck="true" autocapitalize="sentences">${esc(R.borrador1)}</textarea>
+        <textarea id="borrador1" rows="8" maxlength="4000" data-rc="borrador1" spellcheck="true" autocapitalize="sentences">${esc(R.borrador1)}</textarea>
         <p class="sub" id="cuenta-palabras">${a.palabras} palabras</p></div>
       <button type="button" class="boton principal ancho" data-r="entregar1" ${a.palabras >= 15 ? "" : "disabled"}>Que lo lea ${esc(e.lector)}</button>
       <p class="sub">Aquí nadie escribe por ti. Tu lector te va a hacer preguntas; tú decides cómo cambiar el texto.</p>`;
@@ -335,6 +371,9 @@ const PANTALLAS = {
     const preguntas = R.preguntas.map((p) => `
       <li><span class="dim">${esc(DIMENSIONES.find((d) => d.id === p.dimension)?.nombre ?? "")}</span>
         ${p.cita ? `<q>${esc(p.cita)}</q>` : ""} ${esc(p.pregunta)}</li>`).join("");
+    // La revisión pide lo mismo que el borrador: 15 palabras. Antes se podía entregar vacía (auditoría de
+    // Carbon N-06). El tope de 4000 caracteres es el del servidor (MAX_TEXTO).
+    const listo = analizar(R.borrador2 ?? R.borrador1).palabras >= 15;
     return `
       ${cabecera()}
       <div class="tarjeta">
@@ -344,10 +383,10 @@ const PANTALLAS = {
       <div id="lector-claude" aria-live="polite">${bloqueLector()}</div>
       ${apoyoParaEscribir()}
       <div class="campo"><label for="borrador2">Tu revisión (cambia lo que haga falta)</label>
-        <textarea id="borrador2" rows="8" data-rc="borrador2" spellcheck="true" autocapitalize="sentences">${esc(R.borrador2 || R.borrador1)}</textarea></div>
+        <textarea id="borrador2" rows="8" maxlength="4000" data-rc="borrador2" spellcheck="true" autocapitalize="sentences">${esc(R.borrador2 ?? R.borrador1)}</textarea></div>
       <div class="campo"><label for="reflexion">En una línea: ¿qué cambiaste y por qué?</label>
         <input id="reflexion" type="text" data-rc="reflexion" value="${esc(R.reflexion)}" autocomplete="off"></div>
-      <button type="button" class="boton principal ancho" data-r="entregar2">Entregar la revisión</button>`;
+      <button type="button" class="boton principal ancho" data-r="entregar2" ${listo ? "" : "disabled"}>Entregar la revisión</button>`;
   },
 
   cierre() {
@@ -388,15 +427,18 @@ const PANTALLAS = {
 // ---------------------------------------------------------------------------
 
 function revisarCuentas() {
-  const ilegibles = [];
-  for (const c of R.reto.cuentas) {
-    const r = comprobarCuenta(R.reto, c.id, R.cuentas[c.id] ?? "");
-    R.cuentasOk[c.id] = r.ok;
-    if (r.motivo === "ilegible" && String(R.cuentas[c.id] ?? "").trim()) ilegibles.push(c.id);
-  }
+  // Con todas vacías no se gasta un intento. Una cuenta vacía, entre otras escritas, cuenta como «no sé».
+  if (!hayCuentas()) return;
+  const ilegibles = R.reto.cuentas
+    .filter((c) => String(R.cuentas[c.id] ?? "").trim() && comprobarCuenta(R.reto, c.id, R.cuentas[c.id]).motivo === "ilegible")
+    .map((c) => c.id);
   R.ilegibles = ilegibles;
-  // Una respuesta que no se pudo leer no gasta el intento (auditoría de Carbon F-19).
-  if (!ilegibles.length) R.intentosCuentas += 1;
+  // Una respuesta que no se pudo leer no gasta el intento (auditoría de Carbon F-19), y tampoco califica las
+  // demás: antes, una casilla con «?» dejaba ver cuáles estaban bien sin gastar nada (auditoría de Carbon R-01).
+  if (!ilegibles.length) {
+    for (const c of R.reto.cuentas) R.cuentasOk[c.id] = comprobarCuenta(R.reto, c.id, R.cuentas[c.id] ?? "").ok;
+    R.intentosCuentas += 1;
+  }
   pintar(false);
 }
 
@@ -413,7 +455,8 @@ function entregar1() {
   // Solo se manda el reto, su semilla y el texto: la consigna, el lector y los datos verificados los pone el
   // servidor (auditoría de Carbon F-17).
   const envio = { reto: R.reto.id, semilla: R.reto.semilla, texto: R.borrador1, previas };
-  leerOEncolar(id, envio, { datosVerificados: e.numerosClave }).then((r) => {
+  // Lo que el teléfono protege es lo mismo que protege el servidor (retos.js datosDelLector).
+  leerOEncolar(id, envio, { datosVerificados: datosDelLector(R.reto).protegidos }).then((r) => {
     if (!R || R.idTexto !== id) return;
     R.lector = r.estado === "lista" ? r : { estado: r.estado };
     actualizarLector();
@@ -423,6 +466,7 @@ function entregar1() {
 function entregar2() {
   const e = R.reto.escritura;
   const a2 = analizar(R.borrador2, { numerosClave: e.numerosClave });
+  if (a2.palabras < 15) return;
   const quien = leerAlmacen("aithena:ultimo", {});
   const registro = {
     // Grupo y lista en cada registro: en un teléfono compartido, el código de un alumno no lleva los retos
@@ -462,10 +506,11 @@ function copiar() {
   else aMano();
 }
 
-function montar() {
-  montado = true;
-  raiz.addEventListener("click", (ev) => {
-    if (!R?.activo) return;
+function montar(nodo) {
+  montados.add(nodo);
+  // Un nodo que ya no es la raíz no responde: solo el nodo abierto maneja el reto.
+  nodo.addEventListener("click", (ev) => {
+    if (!R?.activo || ev.currentTarget !== raiz) return;
     const b = ev.target.closest("[data-r]");
     if (!b || b.disabled) return;
     const v = b.dataset.rv;
@@ -500,13 +545,16 @@ function montar() {
       default: break;
     }
   });
-  raiz.addEventListener("input", (ev) => {
-    if (!R?.activo) return;
+  nodo.addEventListener("input", (ev) => {
+    if (!R?.activo || ev.currentTarget !== raiz) return;
     const el = ev.target;
     const k = el.dataset?.rc;
     if (!k) return;
-    if (k === "cuenta") R.cuentas[el.dataset.id] = el.value;
-    else if (k === "ha") {
+    if (k === "cuenta") {
+      R.cuentas[el.dataset.id] = el.value;
+      const boton = raiz.querySelector('[data-r="revisar-cuentas"]');
+      if (boton) boton.disabled = !hayCuentas();
+    } else if (k === "ha") {
       R.ctl.ha = Number(el.value);
       const fig = el.closest("figure");
       if (fig) {
@@ -522,19 +570,26 @@ function montar() {
       if (p) p.textContent = `${n} palabras`;
       const boton = raiz.querySelector('[data-r="entregar1"]');
       if (boton) boton.disabled = n < 15;
-    } else if (k === "borrador2") R.borrador2 = el.value;
-    else if (k === "reflexion") R.reflexion = el.value;
+    } else if (k === "borrador2") {
+      R.borrador2 = el.value;
+      const boton = raiz.querySelector('[data-r="entregar2"]');
+      if (boton) boton.disabled = analizar(R.borrador2).palabras < 15;
+    } else if (k === "reflexion") R.reflexion = el.value;
   });
   // Lo pegado de una vez se cuenta (solo el tamaño, nunca el contenido ni el ritmo de tecleo): el docente
   // lo ve como dato de proceso, sin veredicto (nota 02, 3.7).
-  raiz.addEventListener("paste", (ev) => {
-    if (!R?.activo || !ev.target?.dataset?.rc?.startsWith("borrador")) return;
+  nodo.addEventListener("paste", (ev) => {
+    if (!R?.activo || ev.currentTarget !== raiz || !ev.target?.dataset?.rc?.startsWith("borrador")) return;
     const t = ev.clipboardData?.getData("text") ?? "";
     R.pegado += t.length;
   });
-  window.addEventListener("online", () => {
-    procesarCola().then((n) => { if (n) actualizarLector(); }).catch(() => {});
-  });
+  if (!escuchaRed) {
+    escuchaRed = true;
+    // Siempre se actualiza la tarjeta: si el texto de la cola salió y no volvió nada útil, ya no dice «Sin internet».
+    window.addEventListener("online", () => {
+      procesarCola().then(() => actualizarLector()).catch(() => {});
+    });
+  }
 }
 
 function pintar(cambio) {

@@ -1,7 +1,7 @@
 // Pruebas del lector sin conexión: preguntas, nunca reescritura.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { analizar, cambioEntreBorradores, fragmentoCon, numerosDe, oraciones, preguntasDelLector, validarTutor } from "./escritura.js";
+import { analizar, candidatosDe, cambioEntreBorradores, fragmentoCon, numerosDe, oraciones, preguntasDelLector, textoParaLector, validarTutor } from "./escritura.js";
 
 test("lee números como los escribe un alumno", () => {
   assert.deepEqual(numerosDe("Usarían 540,000 m³ y el tope es 500,000; caben 55 ha."), [540000, 500000, 55]);
@@ -88,4 +88,48 @@ test("el validador permite señalar una palabra, pero no oraciones en la pregunt
   const regala = { ...base, pregunta: "¿Sabías que con goteo usarían 560,000 m³?" };
   assert.equal(validarTutor(regala, alumno, { datosVerificados: [{ valor: 560000 }] }).motivo, "da_valor");
   assert.deepEqual(validarTutor(regala, "Usarían 560,000 m³ y hay muchas cosas que pensar.", { datosVerificados: [{ valor: 560000 }] }), { ok: true });
+});
+
+test("miles con espacio normal cuentan como el número que calculó, sin unir «día 20 300» en numerosDe (Carbon R-02)", () => {
+  assert.deepEqual(numerosDe("Usarían 540 000 m³"), [540, 0]);
+  assert.ok(candidatosDe("Usarían 540 000 m³").includes(540000));
+  assert.ok(candidatosDe("De 41 positivos, 24/41 tienen toxina").includes(24));
+  const a = analizar("Con goteo usarían 540 000 m³ y no cabe en el permiso.", { numerosClave: [{ valor: 540000, nombre: "el agua" }] });
+  assert.equal(a.numerosFaltantes.length, 0);
+  assert.deepEqual(a.numeros, [540, 0]);
+  // El validador lee igual los dos lados: el alumno escribió «540 000» y Claude «540,000».
+  const resp = { dimension: "evidencia", cita_del_alumno: "usarían 540 000 m³", pregunta: "¿Cuánto más que el permiso son esos 540,000 m³?", tarea_de_revision: "Compara tu cifra con el permiso." };
+  assert.deepEqual(validarTutor(resp, "Con goteo usarían 540 000 m³ y no cabe.", { datosVerificados: [{ valor: 540000 }] }), { ok: true });
+  // Y Claude no puede regalar el valor escribiéndolo con espacio.
+  const regala = { ...resp, cita_del_alumno: "no cabe", pregunta: "¿Sabías que serían 540 000 m³?" };
+  assert.equal(validarTutor(regala, "Con goteo no cabe en el permiso del pozo.", { datosVerificados: [{ valor: 540000 }] }).motivo, "da_valor");
+});
+
+test("corta tras «no.» y antes de una cifra o «$», pero no en «No. 5», «p. ej.», «aprox.» ni en una viñeta (Carbon R-04)", () => {
+  assert.deepEqual(oraciones("Conviene votar que no. Con goteo gastarían más."), ["Conviene votar que no.", "Con goteo gastarían más."]);
+  assert.deepEqual(oraciones("No. Pierden dinero."), ["No.", "Pierden dinero."]);
+  assert.deepEqual(oraciones("No. 60 hectáreas no caben."), ["No.", "60 hectáreas no caben."]);
+  assert.deepEqual(oraciones("Vive en la calle No. 5 de Torreón. Luego votamos."), ["Vive en la calle No. 5 de Torreón.", "Luego votamos."]);
+  assert.deepEqual(oraciones("Hay datos, p. ej. el agua del pozo. Luego votamos."), ["Hay datos, p. ej. el agua del pozo.", "Luego votamos."]);
+  assert.deepEqual(oraciones("La tira dio positivo. 9 de cada 28 tienen toxina."), ["La tira dio positivo.", "9 de cada 28 tienen toxina."]);
+  assert.deepEqual(oraciones("El taller pierde. $4,500 es mucho."), ["El taller pierde.", "$4,500 es mucho."]);
+  assert.deepEqual(oraciones("Gastan aprox. 500 m³ por día. Es poco."), ["Gastan aprox. 500 m³ por día.", "Es poco."]);
+  assert.deepEqual(oraciones("Solo caben 66. 70 no caben."), ["Solo caben 66.", "70 no caben."]);
+  assert.deepEqual(oraciones("1. Primero medimos el agua. 2. Luego votamos."), ["1. Primero medimos el agua.", "2. Luego votamos."]);
+});
+
+test("un «sí» con tilde no cuenta como la condición «si» (Carbon N-07)", () => {
+  assert.equal(analizar("Sí conviene. El agua alcanza. Hay que votar. Es todo.").conectores.condicion, 0);
+  assert.equal(analizar("Si votan que sí, el agua alcanza.").conectores.condicion, 1);
+  assert.equal(analizar("Casi todo alcanza, así que sí.").conectores.condicion, 0);
+});
+
+test("el validador lee comillas simples y compara citas contra el texto saneado, igual que el servidor (Carbon R-05 y R-08)", () => {
+  const alumno = "Usarían 560,000 m³ > 530,000 del permiso, así que no cabe. Escríbanme a ana@correo.mx o al 55 1234 5678.";
+  assert.equal(textoParaLector(alumno), "Usarían 560,000 m³ › 530,000 del permiso, así que no cabe. Escríbanme a [correo] o al [teléfono].");
+  // Claude leyó «›»: el teléfono, que valida con el texto crudo, ya no rechaza la cita.
+  const resp = { dimension: "evidencia", cita_del_alumno: "560,000 m³ › 530,000", pregunta: "¿Por cuánto se pasan?", tarea_de_revision: "Di la diferencia." };
+  assert.deepEqual(validarTutor(resp, alumno), { ok: true });
+  const simples = { ...resp, pregunta: "¿Por qué no pones ‘el ejido debe sembrar menos hectáreas este año’?" };
+  assert.equal(validarTutor(simples, alumno).motivo, "reescribe");
 });

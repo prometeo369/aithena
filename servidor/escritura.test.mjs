@@ -1,9 +1,10 @@
 // Pruebas del lector de escritura con Claude. Sin red: un cliente falso hace de Claude.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ESQUEMA, construirPeticionEscritura, leerRespuestaEscritura, quitarDatosPersonales } from "./escritura.mjs";
+import { ESQUEMA, construirPeticionEscritura, leerRespuestaEscritura, quitarDatosPersonales, tareaDelServidor } from "./escritura.mjs";
 import { escritura } from "./api.mjs";
 import { crearReto } from "../web/retos.js";
+import { pedirLector } from "../web/lector.js";
 
 // Semilla 15851, agua: 70 hectáreas con goteo a 8,000 m³ = 560,000 m³; permiso de 530,000; caben 66.
 const RETO = crearReto("agua", 15851);
@@ -78,4 +79,58 @@ test("dos rechazos seguidos: la ruta lo dice y la app se queda con las preguntas
   const r = await escritura(DATOS, { cliente });
   assert.equal(r.status, 502);
   assert.equal(r.cuerpo.motivo, "validacion_sin_pregunta");
+});
+
+test("el prompt lleva todas las cuentas que el alumno ve al escribir, redondeadas (auditoría de Carbon N-03)", () => {
+  const z = crearReto("zapatos", 15851);
+  const pz = construirPeticionEscritura({ reto: "zapatos", semilla: 15851, texto: TEXTO }).peticion.messages[0].content;
+  const eq = z.cuentas.find((c) => c.id === "equilibrio").valor;
+  assert.match(pz, new RegExp(`- los pares que tiene que vender como mínimo para no perder, sin descuento: ${eq}\n`));
+  for (let s = 1; s < 40; s++) {
+    const m = crearReto("marea", s);
+    const pm = construirPeticionEscritura({ reto: "marea", semilla: s, texto: TEXTO }).peticion.messages[0].content;
+    const pct = Math.round(m.cuentas.find((c) => c.id === "probabilidad").valor * 10) / 10;
+    assert.ok(pm.includes(`- la probabilidad de que un banco con tira positiva tenga toxina, en %: ${pct}
+`), pm);
+  }
+});
+
+test("marea: Claude puede nombrar «9 de cada 10» del texto, pero no el total de positivos que el alumno no escribió (auditoría de Carbon R-05)", () => {
+  // Semilla con 10 bancos con toxina y la tira que detecta 9 de cada 10: el resultado (9) es una cifra del texto.
+  let semilla = 0;
+  while (!(crearReto("marea", semilla).visual.c === 10 && crearReto("marea", semilla).visual.det === 9)) semilla += 1;
+  const texto = "Si la tira sale positiva no tiren la cosecha. La tira detecta nueve de cada diez bancos con toxina, pero no todos los positivos tienen toxina.";
+  const { texto: limpio, verificados } = construirPeticionEscritura({ reto: "marea", semilla, texto });
+  const base = { dimension: "evidencia", cita_del_alumno: "no todos los positivos tienen toxina", tarea_de_revision: "Agrega tus conteos.", fortaleza: { cita: "no tiren la cosecha", por_que: "Dices qué hacer." } };
+  const nombra = leerRespuestaEscritura(respuesta({ ...base, pregunta: "Si la tira detecta 9 de cada 10, ¿cuántos positivos tienen toxina de verdad?" }), limpio, verificados);
+  assert.equal(nombra.rechazo, undefined);
+  const regala = leerRespuestaEscritura(respuesta({ ...base, pregunta: "¿Sabías que dan positivo 28 bancos?" }), limpio, verificados);
+  assert.equal(regala.rechazo, "da_valor");
+  assert.deepEqual(tareaDelServidor({ reto: "marea", semilla }).protegidos.map((d) => d.valor), [28, 32.1]);
+});
+
+test("una respuesta demasiado larga se rechaza entera en vez de recortarla (auditoría de Carbon R-08)", () => {
+  const { texto, verificados } = construirPeticionEscritura(DATOS);
+  const larga = `¿${"Qué haría la asamblea si nadie sabe cuánta agua queda en el pozo este año, ".repeat(4)}y qué le contestarías?`;
+  assert.ok(larga.length > 300);
+  assert.equal(leerRespuestaEscritura(respuesta({ ...BUENA, pregunta: larga }), texto, verificados).rechazo, "larga");
+  assert.equal(leerRespuestaEscritura(respuesta({ ...BUENA, tarea_de_revision: "Agrega la cuenta. ".repeat(30) }), texto, verificados).rechazo, "larga");
+  const r = leerRespuestaEscritura(respuesta(BUENA), texto, verificados);
+  assert.equal(r.pregunta, BUENA.pregunta);
+});
+
+test("ida y vuelta: lo que acepta el servidor también lo acepta el teléfono, con «<», correo y teléfono en el texto (auditoría de Carbon R-08)", async () => {
+  const crudo = "Con goteo usaríamos 560,000 m³ > 530,000 del permiso, así que no conviene ampliar. Dudas a ana@correo.mx o al 55 1234 5678.";
+  const datos = { reto: "agua", semilla: 15851, texto: crudo };
+  const { texto, verificados } = construirPeticionEscritura(datos);
+  const servidor = leerRespuestaEscritura(respuesta({ ...BUENA, cita_del_alumno: "560,000 m³ › 530,000", pregunta: "¿Por cuánto se pasan del permiso?", fortaleza: { cita: "no conviene ampliar", por_que: "Dices qué votar." } }), texto, verificados);
+  assert.equal(servidor.rechazo, undefined);
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ disponible: true, ...servidor }) });
+  try {
+    const r = await pedirLector(datos, { datosVerificados: verificados });
+    assert.equal(r.estado, "lista", JSON.stringify(r));
+  } finally {
+    globalThis.fetch = original;
+  }
 });

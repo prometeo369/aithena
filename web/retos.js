@@ -7,6 +7,7 @@
 // entrenar a discernir, no a sospechar.
 
 import { generador } from "./motor.js";
+import { numerosDe } from "./escritura.js";
 
 const MENOS = "−";
 export function miles(n) {
@@ -97,7 +98,10 @@ function retoAgua(rng) {
     },
     escritura: {
       lector: "la asamblea del ejido",
-      consigna: "Escribe a la asamblea del ejido, en 4 a 6 oraciones, qué conviene votar y por qué. Usa tus cuentas y reconoce lo que sí tiene de bueno la propuesta.",
+      // Sirve para votar a favor o en contra: en la mitad de los retos ampliar sí cabe en el permiso, y la
+      // consigna anterior («reconoce lo que sí tiene de bueno la propuesta») suponía votar en contra
+      // (auditoría de Carbon N-04).
+      consigna: "Escribe a la asamblea del ejido, en 4 a 6 oraciones, qué conviene votar y por qué. Usa tus cuentas y contesta lo que diría quien piensa votar distinto.",
       numerosClave: [
         { valor: t1, nombre: `el agua que usarían ${ha1} hectáreas con goteo` },
         { valor: maxHa, nombre: "el máximo de hectáreas que cabe en el permiso" },
@@ -163,7 +167,7 @@ function retoZapatos(rng) {
       { id: "descuento", pregunta: "¿De cuánto es el descuento según la cláusula 7?", unidad: "pesos", valor: penReal },
       // Teclado completo: el de números de iPhone no trae el signo menos (auditoría de Carbon F-02).
       { id: "resultado", pregunta: "¿Cuánto gana el taller con el descuento? (Si pierde, escríbelo con signo menos.)", unidad: "pesos", valor: ganReal, teclado: "text" },
-      { id: "equilibrio", pregunta: "Sin descuento, ¿cuántos pares tiene que vender como mínimo para no perder?", unidad: "pares", valor: equilibrio },
+      { id: "equilibrio", pregunta: "Sin descuento, ¿cuántos pares tiene que vender como mínimo para no perder?", unidad: "pares", valor: equilibrio, nombre: "los pares que tiene que vender como mínimo para no perder, sin descuento" },
     ],
     lectura: {
       pregunta: "Según la cláusula 7, ¿sobre qué se calcula el descuento?",
@@ -233,7 +237,7 @@ function retoMarea(rng) {
     cuentas: [
       { id: "positivos", pregunta: `De ${T} bancos, ¿cuántos darían tira positiva?`, unidad: "bancos", valor: pos },
       { id: "con_toxina", pregunta: "De los que dan positivo, ¿cuántos tienen toxina de verdad?", unidad: "bancos", valor: det },
-      { id: "probabilidad", pregunta: "Si un banco dio positivo, ¿qué tan probable es que tenga toxina? (Escribe un porcentaje o una fracción.)", unidad: "%", valor: (100 * det) / pos, tolerancia: 1.2, porcentaje: true, teclado: "text" },
+      { id: "probabilidad", pregunta: "Si un banco dio positivo, ¿qué tan probable es que tenga toxina? (Escribe un porcentaje o una fracción.)", unidad: "%", valor: (100 * det) / pos, tolerancia: 1.2, porcentaje: true, teclado: "text", nombre: "la probabilidad de que un banco con tira positiva tenga toxina, en %" },
     ],
     lectura: {
       pregunta: "Según el texto, ¿qué indica el laboratorio estatal si una tira sale positiva?",
@@ -248,9 +252,11 @@ function retoMarea(rng) {
     escritura: {
       lector: "los socios de la cooperativa",
       consigna: "Escribe el aviso para el pizarrón del muelle, en 3 a 5 oraciones, para los socios de la cooperativa: qué significa una tira positiva y qué hacer con la cosecha. Usa tus números.",
+      // El porcentaje resume los dos conteos: un aviso que dice «58.5 %» ya usa sus cuentas (auditoría de
+      // Carbon N-03; antes contaba 0 de 2).
       numerosClave: [
-        { valor: det, nombre: "los bancos positivos que sí tienen toxina" },
-        { valor: pos, nombre: "el total de bancos que dan positivo" },
+        { valor: det, nombre: "los bancos positivos que sí tienen toxina", equivalentes: [{ valor: pct, tolerancia: 1.2 }] },
+        { valor: pos, nombre: "el total de bancos que dan positivo", equivalentes: [{ valor: pct, tolerancia: 1.2 }] },
       ],
       pideContraargumento: false,
       nivel: 3,
@@ -275,12 +281,37 @@ export function crearReto(id, semilla) {
   };
 }
 
+/**
+ * Los datos verificados de un reto para el lector con IA. Los usan igual el servidor (servidor/escritura.mjs)
+ * y el teléfono (modulos.js), para que los dos validen lo mismo.
+ * - verificados: todas las cuentas que el alumno ve resueltas mientras escribe; van al prompt como dato
+ *   confiable. Antes faltaban el punto de equilibrio y la probabilidad, y Claude podía objetar una cifra
+ *   correcta (auditoría de Carbon N-03).
+ * - protegidos: los que Claude no puede decir si el alumno no los escribió. Se quitan las cifras que ya están
+ *   en el texto del reto («9 de cada 10», «24 horas»): nombrarlas no regala ninguna cuenta (auditoría de
+ *   Carbon R-05). Las líneas de la IA no cuentan: cuando están bien, traen los resultados.
+ */
+export function datosDelLector(reto) {
+  const clave = reto.escritura.numerosClave;
+  const extra = reto.cuentas
+    .filter((c) => !clave.some((k) => Math.abs(k.valor - c.valor) < 1e-9))
+    .map((c) => ({ valor: Math.round(c.valor * 10) / 10, nombre: c.nombre ?? c.pregunta }));
+  const verificados = [...clave.map(({ valor, nombre }) => ({ valor, nombre })), ...extra];
+  const delTexto = numerosDe(reto.texto.join(" ")).map(Math.abs);
+  const cerca = (x, y) => Math.abs(x - y) <= Math.max(0.5, x * 0.005);
+  const protegidos = verificados.filter((d) => !delTexto.some((y) => cerca(Math.abs(d.valor), y)));
+  return { verificados, protegidos };
+}
+
 /** Lee lo que escribe el alumno en una cuenta: «540,000», «−4,350», «32 %», «9/28». */
 export function leerValor(texto, { porcentaje = false } = {}) {
   // Se quitan las palabras de unidad («28 bancos», «−4,350 pesos», «x = 5») y el signo de pesos
-  // (auditoría de Carbon F-19 y F-26).
+  // (auditoría de Carbon F-19 y F-26), también sin tilde («metros cubicos») y «por ciento» como «%»
+  // (auditoría de Carbon N-10).
   let s = String(texto ?? "").trim().toLowerCase().replace(/[−–—]/g, "-").replace(/\$/g, "")
-    .replace(/^[a-z]\s*=\s*/, "").replace(/\s*(m³|m3|metros? cúbicos?|hect[aá]reas?|ha|pesos|pares|bancos|tortillas|kg|°c)\.?$/, "")
+    .replace(/\s*por\s*ciento\.?$/, "%")
+    .replace(/^[a-z]\s*=\s*/, "")
+    .replace(/\s*(m³|m3|metros?\s*c[uú]bicos?|hect[aá]reas?|ha|pesos|pares|bancos|tortillas|kg|°\s*c?|grados?(?:\s*cent[ií]grados?)?)\.?$/, "")
     .replace(/\s+/g, "");
   if (!s) return null;
   const conPorciento = /%$/.test(s);

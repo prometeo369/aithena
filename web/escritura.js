@@ -58,20 +58,27 @@ const UNIDADES = /(m³|m3|metros? cúbicos?|hect[aá]reas?|\bha\b|pesos|\$|%|por
 const normal = (s) => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const palabrasDe = (s) => normal(s).replace(/[^a-z0-9ñ\s]/g, " ").split(/\s+/).filter(Boolean);
 
-const ABREVIATURAS = /(^|\s)(sr|sra|srta|dr|dra|lic|ing|prof|profa|mtro|mtra|núm|num|no|etc|p\. ej|aprox|av|col|cp|tel|pág|vol)\.$/i;
+// «no» ya no está aquí: «Conviene votar que no.» y «No.» terminan oración (auditoría de Carbon R-04). El «No.»
+// de número («calle No. 5») se reconoce aparte, por la cifra que sigue.
+const ABREVIATURAS = /(^|\s)(sr|sra|srta|dr|dra|lic|ing|prof|profa|mtro|mtra|núm|num|etc|p\.\s?ej|aprox|av|col|cp|tel|pág|vol|ud|uds)\.$/i;
 
 /**
- * Oraciones del texto. No corta en decimales («0.45»), en «3.° A» ni en abreviaturas («Sr.», «etc.»). Sí
- * corta aunque el alumno siga en minúscula después del punto (auditoría de Carbon F-18).
+ * Oraciones del texto. No corta en decimales («0.45»), en «3.° A», en abreviaturas («Sr.», «etc.», «p. ej.»),
+ * en «No. 5» ni después de una viñeta «1.». Sí corta aunque el alumno siga en minúscula (auditoría de Carbon
+ * F-18) o empiece la oración siguiente con una cifra o con «$» (auditoría de Carbon R-04).
  */
 export function oraciones(texto) {
   const t = String(texto ?? "").replace(/\s+/g, " ").trim();
   const partes = [];
   let ini = 0;
-  for (const m of t.matchAll(/[.!?…]+\s+(?=[¿¡«"(]?[A-Za-zÁÉÍÓÚÑáéíóúñ])/g)) {
+  for (const m of t.matchAll(/[.!?…]+\s+(?=[¿¡«"(]?[A-Za-zÁÉÍÓÚÑáéíóúñ0-9$])/g)) {
     const fin = m.index + m[0].trimEnd().length;
     const previo = t.slice(ini, fin);
+    const sigue = t.slice(m.index + m[0].length);
     if (ABREVIATURAS.test(previo)) continue;
+    if (/(^|\s)p\.$/i.test(previo) && /^ej\./i.test(sigue)) continue;      // la «p.» de «p. ej.»
+    if (/\sNo\.$/.test(previo) && /^\d/.test(sigue)) continue;            // «la calle No. 5»
+    if (/^\d{1,2}\.$/.test(previo.trim())) continue;                       // una viñeta «1.» sola
     partes.push(previo);
     ini = m.index + m[0].length;
   }
@@ -79,7 +86,10 @@ export function oraciones(texto) {
   return partes.map((o) => o.trim()).filter((o) => palabrasDe(o).length > 0);
 }
 
-/** Números que escribió el alumno, ya normalizados: «540,000», «540 000», «$5,310», «32.1 %», «9/28». */
+/**
+ * Números que escribió el alumno, ya normalizados: «540,000», «$5,310», «32.1 %», «9/28». Un espacio normal
+ * separa números («540 000» da 540 y 0); para comparar con cifras conocidas, candidatosDe sí los une.
+ */
 export function numerosDe(texto) {
   const s = String(texto ?? "").replace(/[−–—]/g, "-").replace(/\$/g, "");
   const out = [];
@@ -97,6 +107,20 @@ export function numerosDe(texto) {
     if (Number.isFinite(v)) out.push(v);
   }
   return out;
+}
+
+/**
+ * Los números del alumno más otras lecturas posibles, solo para compararlos con cifras conocidas (auditoría
+ * de Carbon R-02): «540 000» con espacio normal también como 540000 (así separan miles los libros de la SEP)
+ * y «24/41» también como 24 y 41. Una lectura de más («el día 20 300 pares» también da 20300) solo cuenta si
+ * coincide con una cifra verificada.
+ */
+export function candidatosDe(texto) {
+  const s = String(texto ?? "").replace(/[−–—]/g, "-").replace(/\$/g, "");
+  const extra = [];
+  for (const m of s.matchAll(/(?<![\d.,])-?\d{1,3}(?: \d{3})+(?!\d)/g)) extra.push(Number(m[0].replace(/ /g, "")));
+  for (const m of s.matchAll(/(?<![\d.,])(-?\d+)\/(\d+)(?!\d)/g)) extra.push(Number(m[1]), Number(m[2]));
+  return [...numerosDe(texto), ...extra];
 }
 
 function contiene(textoNormal, frase) {
@@ -117,27 +141,37 @@ export function proporcionCopiada(texto, fuentes = []) {
 }
 
 /**
- * Análisis del texto. `numerosClave`: [{ valor, nombre, tolerancia? }] que el texto debería usar (los que el
- * alumno calculó). `fuentes`: lo que está en pantalla, para la copia.
+ * Análisis del texto. `numerosClave`: [{ valor, nombre, tolerancia?, equivalentes? }] que el texto debería
+ * usar (los que el alumno calculó); `equivalentes` son otras formas que cuentan igual, como el porcentaje
+ * que resume dos conteos. `fuentes`: lo que está en pantalla, para la copia.
  */
 export function analizar(texto, { numerosClave = [], fuentes = [] } = {}) {
   const t = String(texto ?? "");
   const tn = ` ${normal(t)} `;
+  // «sí» con tilde afirma; solo «si» sin tilde es condición. Se cuenta sobre el texto con sus tildes, porque
+  // normal() las quita (auditoría de Carbon N-07).
+  const conTildes = ` ${t.normalize("NFC").toLowerCase()} `;
+  const cuenta = (c) => (c === "si" ? (conTildes.match(/(?<![\p{L}\p{N}])si(?![\p{L}\p{N}])/gu) ?? []).length : contiene(tn, c));
   const ors = oraciones(t);
   const palabras = palabrasDe(t);
   const largos = ors.map((o) => palabrasDe(o).length);
   const conectores = {};
-  for (const [cat, lista] of Object.entries(CONECTORES)) conectores[cat] = lista.reduce((n, c) => n + contiene(tn, c), 0);
-  const subordinantes = SUBORDINANTES.reduce((n, c) => n + contiene(tn, c), 0);
+  for (const [cat, lista] of Object.entries(CONECTORES)) conectores[cat] = lista.reduce((n, c) => n + cuenta(c), 0);
+  const subordinantes = SUBORDINANTES.reduce((n, c) => n + cuenta(c), 0);
   const genericas = FRASES_GENERICAS.filter((f) => contiene(tn, f) > 0);
   const vagas = PALABRAS_VAGAS.filter((f) => contiene(tn, f) > 0);
   const numeros = numerosDe(t);
+  const candidatos = candidatosDe(t);
   const usados = [];
   const faltan = [];
   for (const k of numerosClave) {
-    const tol = k.tolerancia ?? Math.max(0.011, Math.abs(k.valor) * 0.011);
+    const formas = [{ valor: k.valor, tolerancia: k.tolerancia }, ...(k.equivalentes ?? [])];
     // Por valor absoluto: «pierde $4,500» usa el −4,500 que calculó (auditoría de Carbon F-08).
-    (numeros.some((x) => Math.abs(Math.abs(x) - Math.abs(k.valor)) <= tol) ? usados : faltan).push(k);
+    const usado = formas.some((f) => {
+      const tol = f.tolerancia ?? Math.max(0.011, Math.abs(f.valor) * 0.011);
+      return candidatos.some((x) => Math.abs(Math.abs(x) - Math.abs(f.valor)) <= tol);
+    });
+    (usado ? usados : faltan).push(k);
   }
   const unidades = (t.match(UNIDADES) ?? []).length;
   const propios = ors.flatMap((o) => o.split(/\s+/).slice(1)).filter((w) => /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,}/.test(w)).length;
@@ -237,35 +271,61 @@ export function cambioEntreBorradores(b1, b2) {
   return total ? 1 - comun / total : 0;
 }
 
+/** Correos y teléfonos fuera antes de mandar el texto de un menor (auditoría de Carbon F-17). */
+export function quitarDatosPersonales(s) {
+  return String(s ?? "")
+    .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[correo]")
+    .replace(/(\+?52[\s-]?)?(\(?\d{2,3}\)?[\s-]?)?\d{3,4}[\s-]?\d{4}\b/g, (m) => (m.replace(/\D/g, "").length >= 10 ? "[teléfono]" : m));
+}
+
 /**
- * Valida la respuesta del tutor (Claude) antes de mostrarla (nota 02, 3.2). Rechaza si la cita no es un
- * fragmento exacto del alumno, si la pregunta no termina en «?», o si la tarea de revisión trae 8 o más
- * palabras seguidas que no están ni en el texto del alumno ni en la rúbrica (sería escribir por él).
+ * El texto del alumno tal como lo lee Claude: sin correos ni teléfonos y sin «<» ni «>», que podrían cerrar
+ * la etiqueta del prompt. El servidor lo manda así y el validador compara las citas contra esto mismo en los
+ * dos lados; antes el teléfono comparaba contra el texto crudo y rechazaba una cita de «560,000 › 530,000»
+ * que el servidor sí aceptaba (auditoría de Carbon R-08).
+ */
+export function textoParaLector(s) {
+  return quitarDatosPersonales(s).replace(/</g, "‹").replace(/>/g, "›").trim();
+}
+
+/**
+ * Valida la respuesta del tutor (Claude) antes de mostrarla (nota 02, 3.2). Rechaza (motivo entre paréntesis):
+ * - una dimensión que no es de la rúbrica (dimension);
+ * - una cita que no es un fragmento exacto del texto del alumno tal como lo leyó Claude (cita_no_literal);
+ * - una pregunta que no termina en «?» o una tarea vacía (sin_pregunta, sin_tarea);
+ * - en la pregunta, la tarea o el porqué de la fortaleza, una cita entre comillas de 5 o más palabras que el
+ *   alumno no escribió, o una frase como «podrías escribir» (reescribe);
+ * - un valor de `datosVerificados` que el alumno no escribió (da_valor). Quien llama pasa solo los valores
+ *   protegidos: retos.js datosDelLector ya quitó los que están en el texto del reto (auditoría de Carbon R-05).
  */
 export function validarTutor(resp, textoAlumno, { datosVerificados = [] } = {}) {
   if (!resp || typeof resp !== "object") return { ok: false, motivo: "sin_json" };
   const { dimension, cita_del_alumno: cita, pregunta, tarea_de_revision: tarea } = resp;
+  const alumno = textoParaLector(textoAlumno);
   if (!DIMENSIONES.some((d) => d.id === dimension)) return { ok: false, motivo: "dimension" };
-  if (typeof cita !== "string" || !cita.trim() || !String(textoAlumno).includes(cita.trim())) return { ok: false, motivo: "cita_no_literal" };
+  if (typeof cita !== "string" || !cita.trim() || !alumno.includes(cita.trim())) return { ok: false, motivo: "cita_no_literal" };
   if (typeof pregunta !== "string" || !/[?]\s*$/.test(pregunta.trim())) return { ok: false, motivo: "sin_pregunta" };
   if (typeof tarea !== "string" || !tarea.trim()) return { ok: false, motivo: "sin_tarea" };
   // Lo que el alumno va a leer: pregunta, tarea y el porqué de la fortaleza (auditoría de Carbon F-16).
   const leido = [pregunta, tarea, resp.fortaleza?.por_que ?? ""].join(" ");
-  const delAlumno = ` ${palabrasDe(textoAlumno).join(" ")} `;
+  const delAlumno = ` ${palabrasDe(alumno).join(" ")} `;
   // Una cita de 5 o más palabras que el alumno no escribió es una oración puesta en su boca. Una cita de
-  // una o dos palabras («cosas», «mucho») es señalar, y se permite.
-  for (const m of leido.matchAll(/[«"“]([^»"”]+)[»"”]/g)) {
+  // una o dos palabras («cosas», «mucho») es señalar, y se permite. También entre comillas simples
+  // (auditoría de Carbon R-05).
+  for (const m of leido.matchAll(/[«"“‘']([^»"”’']+)[»"”’']/g)) {
     const ws = palabrasDe(m[1]);
     if (ws.length >= 5 && !delAlumno.includes(` ${ws.join(" ")} `)) return { ok: false, motivo: "reescribe" };
   }
   if (/podr[ií]as escribir|quedar[ií]a (as[ií]|mejor)|escr[ií]belo as[ií]|tu (p[aá]rrafo|texto) (mejorado|corregido)|versi[oó]n mejorada/i.test(leido)) {
     return { ok: false, motivo: "reescribe" };
   }
-  // Claude no da el valor correcto de un número que el alumno no escribió.
-  const delTexto = numerosDe(textoAlumno).map(Math.abs);
-  for (const x of numerosDe(leido).map(Math.abs)) {
-    const verificado = datosVerificados.some((d) => Math.abs(Math.abs(Number(d.valor)) - x) <= Math.max(0.5, x * 0.005));
-    if (verificado && !delTexto.some((y) => Math.abs(y - x) <= Math.max(0.5, x * 0.005))) return { ok: false, motivo: "da_valor" };
+  // Claude no da el valor correcto de un número que el alumno no escribió. En los dos lados cuentan los miles
+  // con espacio y las partes de una fracción (auditoría de Carbon R-02).
+  const cerca = (x, y) => Math.abs(x - y) <= Math.max(0.5, x * 0.005);
+  const delTexto = candidatosDe(alumno).map(Math.abs);
+  for (const x of candidatosDe(leido).map(Math.abs)) {
+    const verificado = datosVerificados.some((d) => cerca(x, Math.abs(Number(d.valor))));
+    if (verificado && !delTexto.some((y) => cerca(x, y))) return { ok: false, motivo: "da_valor" };
   }
   return { ok: true };
 }

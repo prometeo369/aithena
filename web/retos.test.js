@@ -1,8 +1,8 @@
 // Pruebas de los retos integradores: la verdad de cada línea sale de las cuentas, en 600 semillas.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { RETOS, comprobarCuenta, comprobarLectura, comprobarVeredicto, crearReto, leerValor, miles } from "./retos.js";
-import { numerosDe } from "./escritura.js";
+import { RETOS, comprobarCuenta, comprobarLectura, comprobarVeredicto, crearReto, datosDelLector, leerValor, miles } from "./retos.js";
+import { analizar, numerosDe, validarTutor } from "./escritura.js";
 
 const SEMILLAS = Array.from({ length: 600 }, (_, i) => i * 7919 + 13);
 
@@ -131,4 +131,66 @@ test("comprobar cuentas, veredicto y lectura", () => {
   if (r.tiene_error) assert.equal(comprobarVeredicto(r, "error", r.linea_error).ok, true);
   assert.equal(comprobarLectura(r, "confirmar", 4).ok, true);
   assert.equal(comprobarLectura(r, "confirmar", 2).ok, false);
+});
+
+test("lee unidades sin tilde, «por ciento» y grados (Carbon N-10)", () => {
+  assert.equal(leerValor("540,000 metros cubicos"), 540000);
+  assert.equal(leerValor("540,000 metros cúbicos"), 540000);
+  assert.equal(leerValor("32 por ciento", { porcentaje: true }), 32);
+  assert.equal(leerValor("58.5 porciento", { porcentaje: true }), 58.5);
+  assert.equal(leerValor("-3°"), -3);
+  assert.equal(leerValor("-3 °C"), -3);
+  assert.equal(leerValor("-3 grados centígrados"), -3);
+});
+
+test("agua: la consigna no supone el sentido del voto (Carbon N-04)", () => {
+  const consignas = new Set();
+  let sinError = 0;
+  for (const s of SEMILLAS.slice(0, 100)) {
+    const r = crearReto("agua", s);
+    if (!r.tiene_error) sinError += 1;
+    consignas.add(r.escritura.consigna);
+  }
+  assert.ok(sinError > 30);
+  assert.equal(consignas.size, 1);
+  const [c] = consignas;
+  assert.doesNotMatch(c, /lo que sí tiene de bueno/);
+  assert.match(c, /quien piensa votar distinto/);
+});
+
+test("el lector con IA recibe todas las cuentas y solo protege las que no están en el texto del reto, en 600 semillas (Carbon N-03 y R-05)", () => {
+  const sinNumeros = "Hay que pensar bien qué conviene antes de decidir, con calma y con todos los datos a la mano.";
+  for (const { id } of RETOS) {
+    for (const s of SEMILLAS) {
+      const r = crearReto(id, s);
+      const { verificados, protegidos } = datosDelLector(r);
+      // Cada cuenta que el alumno ve resuelta al escribir está en los datos verificados.
+      for (const c of r.cuentas) assert.ok(verificados.some((d) => Math.abs(d.valor - c.valor) <= 0.05), `${id} ${s}: ${c.id}`);
+      assert.ok(protegidos.length > 0, `${id} ${s}: nada protegido`);
+      const base = { dimension: "evidencia", cita_del_alumno: "conviene antes de decidir", tarea_de_revision: "Agrega tus cuentas." };
+      // Una cifra del texto del reto se puede nombrar aunque el alumno no la haya escrito…
+      for (const x of numerosDe(r.texto.join(" "))) {
+        const v = validarTutor({ ...base, pregunta: `¿Qué pasa con el ${x} del texto?` }, sinNumeros, { datosVerificados: protegidos });
+        assert.deepEqual(v, { ok: true }, `${id} ${s}: ${x}`);
+      }
+      // …pero un valor protegido que el alumno no escribió, no.
+      for (const d of protegidos) {
+        const v = validarTutor({ ...base, pregunta: `¿Sabías que son ${miles(d.valor)}?` }, sinNumeros, { datosVerificados: protegidos });
+        assert.equal(v.motivo, "da_valor", `${id} ${s}: ${d.valor}`);
+      }
+    }
+  }
+});
+
+test("marea: el porcentaje o la fracción cuentan como haber usado las cuentas (Carbon N-03)", () => {
+  for (const s of SEMILLAS.slice(0, 60)) {
+    const r = crearReto("marea", s);
+    const det = r.cuentas.find((c) => c.id === "con_toxina").valor;
+    const pos = r.cuentas.find((c) => c.id === "positivos").valor;
+    const pct = Math.round((1000 * det) / pos) / 10;
+    const opciones = { numerosClave: r.escritura.numerosClave };
+    assert.equal(analizar(`No tiren la cosecha: solo ${pct} % de las tiras positivas tienen toxina.`, opciones).numerosUsados.length, 2);
+    assert.equal(analizar(`No tiren la cosecha: solo ${det}/${pos} de las tiras positivas tienen toxina.`, opciones).numerosUsados.length, 2);
+    assert.equal(analizar("No tiren la cosecha: guárdenla en frío y confirmen.", opciones).numerosUsados.length, 0);
+  }
 });

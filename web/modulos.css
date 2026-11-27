@@ -21,6 +21,10 @@
 .con-unidad { display: flex; align-items: center; gap: 8px; }
 .con-unidad input { flex: 1; min-width: 0; }
 .unidad { color: var(--tinta-suave); font-size: 15px; white-space: nowrap; }
+/* Opciones de una pregunta ya terminada: se ve lo que eligió, sin poder cambiarlo. */
+.opcion:disabled { cursor: default; color: inherit; }
+.opcion:disabled:not([aria-pressed="true"]) { opacity: 0.6; }
+.con-unidad input[readonly] { background: var(--fondo, transparent); }
 .marca-ok, .marca-no { display: inline-block; margin-top: 4px; font-size: 14px; font-weight: 700; }
 .marca-ok { color: var(--bien); }
 .marca-no { color: var(--error); }
