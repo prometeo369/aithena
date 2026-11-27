@@ -1,0 +1,190 @@
+// modelo.js: el modelo del alumno, en el teléfono y sin datos previos. Diseño: research_notes/
+// final_2026-11-26/03, decisiones D1 a D8.
+//
+// - Elo jerárquico: una habilidad global θ_g y una por nodo θ_k, con incertidumbre U(n) = 1/(1 + 0.05 n).
+// - Olvido: vida media por nodo, h = 2^(√aciertos − √errores) días, acotada a [0.5, 60]; recuerdo 2^(−Δ/h).
+// - Cambio de estado: CUSUM hacia abajo sobre los residuos; una alarma solo activa una verificación
+//   (prerrequisitos ya dominados), nunca una etiqueta ni una emoción.
+// - Diagnóstico inicial: al cerrar, θ_g se reestima por máxima verosimilitud.
+//
+// Lo que este modelo no hace: medir cada habilidad por separado con 20 reactivos (el error es de unos 0.55
+// logit en la escala global), ni decir por qué un alumno bajó.
+
+export const DIA = 86400000;
+
+/** El grafo mínimo de habilidades (nota 03, D3). `grado` fija la dificultad semilla: d = 0.5 (grado − 6). */
+export const GRAFO = {
+  M1: { nombre: "Valor posicional y comparar enteros", grado: 3, pre: [] },
+  M2: { nombre: "Suma y resta con sentido", grado: 3, pre: ["M1"] },
+  M3: { nombre: "Multiplicar y dividir como grupos iguales", grado: 4, pre: ["M2"] },
+  M4: { nombre: "Recta numérica con enteros y decimales", grado: 4, pre: ["M1"] },
+  M5: { nombre: "La fracción como número en la recta", grado: 5, pre: ["M3", "M4"] },
+  M6: { nombre: "Equivalencia y comparación de fracciones", grado: 5, pre: ["M5"] },
+  M7: { nombre: "Decimal y porcentaje como fracción", grado: 6, pre: ["M4", "M5"] },
+  M8: { nombre: "Suma y resta de fracciones", grado: 6, pre: ["M6"] },
+  M9: { nombre: "Multiplicación y división de fracciones", grado: 6, pre: ["M3", "M6"] },
+  M10: { nombre: "Razón y tasa", grado: 6, pre: ["M3", "M6"] },
+  M11: { nombre: "Proporcionalidad y porcentaje en contexto", grado: 7, pre: ["M7", "M10"] },
+  M12: { nombre: "Números con signo", grado: 7, pre: ["M4"] },
+  M13: { nombre: "El signo igual como equilibrio", grado: 6, pre: ["M2"] },
+  M14: { nombre: "Expresiones con variable", grado: 7, pre: ["M3", "M13"] },
+  M15: { nombre: "Ecuaciones de uno y dos pasos", grado: 8, pre: ["M12", "M13", "M14"] },
+  M16: { nombre: "Relación lineal: tabla, gráfica y expresión", grado: 9, pre: ["M11", "M15"] },
+  L1: { nombre: "Vocabulario de las matemáticas cotidianas", grado: 4, pre: [] },
+  L2: { nombre: "Encontrar datos en un texto, una tabla o un ticket", grado: 4, pre: [] },
+  L3: { nombre: "Saber qué se pregunta y qué dato sobra", grado: 5, pre: ["L1", "L2"] },
+  L4: { nombre: "Leer gráficas y tablas", grado: 6, pre: ["L2"] },
+  L5: { nombre: "Pasar del texto a un modelo (barra, recta, ecuación)", grado: 7, pre: ["L3"] },
+  L6: { nombre: "Explicar por escrito en pocas frases", grado: 6, pre: ["L3"] },
+};
+
+export const dificultadSemilla = (grado) => 0.5 * (grado - 6);
+const sigma = (z) => 1 / (1 + Math.exp(-z));
+export const U = (n) => 1 / (1 + 0.05 * n);
+const GAMMA = 0.5;
+
+export function modeloNuevo() {
+  return { version: 1, g: { theta: 0, n: 0 }, nodos: {}, cusum: { S: 0, n: 0, alarmas: 0 }, respuestas: 0 };
+}
+
+function nodo(m, k) {
+  m.nodos[k] ??= { theta: 0, n: 0, aciertos: 0, errores: 0, ultimo: null, ultimoAcierto: null };
+  return m.nodos[k];
+}
+
+/** P de acertar: c + (1 − c) σ(θ_g + θ_k − d). c = 1/opciones en opción múltiple, 0 en respuesta abierta. */
+export function probabilidad(m, k, d, c = 0) {
+  const t = m.nodos[k]?.theta ?? 0;
+  return c + (1 - c) * sigma(m.g.theta + t - d);
+}
+
+/** Descendientes de un nodo (los que lo tienen como prerrequisito, directo o no). */
+export function descendientes(k) {
+  const out = new Set();
+  const pila = [k];
+  while (pila.length) {
+    const x = pila.pop();
+    for (const [h, v] of Object.entries(GRAFO)) if (v.pre.includes(x) && !out.has(h)) { out.add(h); pila.push(h); }
+  }
+  return [...out];
+}
+export function ancestros(k) {
+  const out = new Set();
+  const pila = [...(GRAFO[k]?.pre ?? [])];
+  while (pila.length) {
+    const x = pila.pop();
+    if (out.has(x)) continue;
+    out.add(x);
+    pila.push(...(GRAFO[x]?.pre ?? []));
+  }
+  return [...out];
+}
+
+/**
+ * Registra una respuesta. y = 1 acierto, 0 error. Con `propagar` (diagnóstico), un acierto sube a los
+ * ancestros y un error baja a los descendientes con medio paso (espacios de conocimiento, nota 03 D6).
+ */
+export function registrar(m, { nodo: k, d, y, c = 0, ahora = Date.now(), propagar = false }) {
+  const nk = nodo(m, k);
+  if (nk.ultimo !== null && ahora - nk.ultimo > 14 * DIA) nk.n = Math.min(nk.n, 5);   // regla de los 14 días
+  const P = probabilidad(m, k, d, c);
+  const e = y - P;
+  m.g.theta += U(m.g.n) * e;
+  nk.theta += GAMMA * U(nk.n) * e;
+  m.g.n += 1;
+  nk.n += 1;
+  if (y) nk.aciertos += 1; else nk.errores += 1;
+  nk.ultimo = ahora;
+  nk.ultimoAcierto = y === 1;
+  if (propagar) {
+    const otros = y ? ancestros(k) : descendientes(k);
+    for (const o of otros) {
+      const no = nodo(m, o);
+      no.theta += 0.5 * U(no.n) * e;
+    }
+  }
+  // CUSUM hacia abajo (D8): r recortado a [−3, 3]; alarma si S > 4 con al menos 6 respuestas.
+  const r = Math.max(-3, Math.min(3, e / Math.sqrt(Math.max(1e-6, P * (1 - P)))));
+  m.cusum.S = Math.max(0, m.cusum.S - r - 0.5);
+  m.cusum.n += 1;
+  m.respuestas += 1;
+  let alarma = false;
+  if (m.cusum.S > 4 && m.cusum.n >= 6) {
+    alarma = true;
+    m.cusum.alarmas += 1;
+    m.cusum.S = 0;
+    m.cusum.n = 0;
+  }
+  return { P, alarma };
+}
+
+/** Vida media en días (D7). */
+export function vidaMedia(nk) {
+  const h = 2 ** (Math.sqrt(nk.aciertos) - Math.sqrt(nk.errores));
+  return Math.max(0.5, Math.min(60, h));
+}
+/** Probabilidad de recordar hoy. */
+export function recuerdo(nk, ahora = Date.now()) {
+  if (nk?.ultimo === null || nk?.ultimo === undefined) return 0;
+  return 2 ** (-((ahora - nk.ultimo) / DIA) / vidaMedia(nk));
+}
+
+/** Probabilidad de dominio del nodo con una dificultad de referencia (la semilla del nodo). */
+export function pDominio(m, k) {
+  return probabilidad(m, k, dificultadSemilla(GRAFO[k].grado));
+}
+/** Dominado: P ≥ 0.80, al menos 5 respuestas y la última correcta (D4). En el diagnóstico basta P ≥ 0.80. */
+export function dominado(m, k, { estricto = true } = {}) {
+  const nk = m.nodos[k];
+  if (pDominio(m, k) < 0.8) return false;
+  if (!estricto) return true;
+  return !!nk && nk.n >= 5 && nk.ultimoAcierto === true;
+}
+/** Nodos de la frontera: no dominados con todos sus prerrequisitos dominados, los menos profundos primero. */
+export function frontera(m, opciones = {}) {
+  const prof = (k) => (GRAFO[k].pre.length ? 1 + Math.max(...GRAFO[k].pre.map(prof)) : 0);
+  return Object.keys(GRAFO)
+    .filter((k) => !dominado(m, k, opciones) && GRAFO[k].pre.every((p) => dominado(m, p, opciones)))
+    .sort((a, b) => prof(a) - prof(b) || GRAFO[a].grado - GRAFO[b].grado);
+}
+
+/**
+ * Máxima verosimilitud de θ_g con las respuestas del diagnóstico (D6): 5 pasos de Newton sobre
+ * P = c + (1 − c) σ(θ − d). Devuelve { theta, se }.
+ */
+export function estimarMV(respuestas, inicio = 0) {
+  let t = inicio;
+  for (let paso = 0; paso < 8; paso++) {
+    let g = 0;
+    let h = 0;
+    for (const { d, y, c = 0 } of respuestas) {
+      const s = sigma(t - d);
+      const P = c + (1 - c) * s;
+      const dP = (1 - c) * s * (1 - s);
+      g += ((y - P) / (P * (1 - P))) * dP;
+      h += (dP * dP) / (P * (1 - P));
+    }
+    if (h < 1e-9) break;
+    t = Math.max(-4, Math.min(4, t + g / h));
+  }
+  let info = 0;
+  for (const { d, c = 0 } of respuestas) {
+    const s = sigma(t - d);
+    const P = c + (1 - c) * s;
+    const dP = (1 - c) * s * (1 - s);
+    info += (dP * dP) / (P * (1 - P));
+  }
+  return { theta: t, se: info > 0 ? 1 / Math.sqrt(info) : Infinity };
+}
+
+/** Recorre una semilla aleatoria reproducible (mulberry32) para las simulaciones de las pruebas. */
+export function azar(semilla) {
+  let s = semilla >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let x = s;
+    x = Math.imul(x ^ (x >>> 15), x | 1);
+    x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
