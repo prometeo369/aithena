@@ -47,6 +47,27 @@ export async function pedirAClaude(peticion, { cliente } = {}) {
   }
 }
 
+/**
+ * POST /api/escritura: Claude lee el texto del alumno como su destinatario y devuelve una prioridad, una
+ * cita literal, una pregunta y una tarea de revisión. Si la respuesta no pasa el validador (cita inventada,
+ * sin pregunta, o una oración de reemplazo), se pide una vez más; si vuelve a fallar, la app se queda con
+ * las preguntas sin conexión.
+ */
+export async function escritura(datos, opciones = {}) {
+  const { construirPeticionEscritura, leerRespuestaEscritura } = await import("./escritura.mjs");
+  const { peticion, texto, error } = construirPeticionEscritura(datos ?? {});
+  if (error) return no(400, error);
+  let ultimo = "respuesta";
+  for (let intento = 0; intento < 2; intento++) {
+    const { mensaje, error: fallo } = await pedirAClaude(peticion, opciones);
+    if (fallo) return fallo;
+    const r = leerRespuestaEscritura(mensaje, texto);
+    if (r && !r.rechazo) return { status: 200, cuerpo: { disponible: true, ...r } };
+    ultimo = r?.rechazo ? `validacion_${r.rechazo}` : "respuesta";
+  }
+  return no(502, ultimo);
+}
+
 /** POST /api/razonamiento: Claude lee la explicación libre del alumno y la califica de 0 a 2. */
 export async function razonamiento(banco, datos, opciones = {}) {
   const caso = banco.casos.find((c) => c.id === datos?.caso);

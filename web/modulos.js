@@ -1,0 +1,503 @@
+// modulos.js: la pantalla de los retos integradores. Toma el <main> de la app mientras el alumno está en un
+// reto y lo devuelve al salir. Usa sus propios atributos (data-r, data-rv, data-rc) para no cruzarse con los
+// eventos de app.js.
+//
+// Un reto, paso por paso:
+//   1. leer       el texto y la pregunta; el alumno contesta él primero, antes de ver a la IA
+//   2. ia         la respuesta de la IA: ¿está bien o dónde empieza el error?
+//   3. cuentas    las cuentas, comprobadas por el código, con un segundo intento
+//   4. lectura    qué dice exactamente el texto y en qué oración
+//   5. dibujo     el dibujo interactivo, la respuesta y la regla
+//   6. escribir   borrador 1 para un lector concreto
+//   7. revisar    preguntas del lector (sin red siempre; Claude cuando hay red) y la revisión
+//   8. cierre     lo que hizo, guardado para el docente
+
+import { RETOS, comprobarCuenta, comprobarLectura, comprobarVeredicto, crearReto, miles } from "./retos.js";
+import { dibujoAgua, dibujoMarea, dibujoZapatos } from "./retos_visual.js";
+import { DIMENSIONES, NIVELES, analizar, cambioEntreBorradores, preguntasDelLector } from "./escritura.js";
+import { enCola, leerOEncolar, procesarCola, respuestaGuardada } from "./lector.js";
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+const LETRA = (n) => "ABCDEFGH"[n - 1];
+const HISTORIAL = "aithena:retos";
+
+let raiz = null;
+let salir = null;
+let R = null;
+let montado = false;
+
+function leerAlmacen(k, def) {
+  try {
+    const t = localStorage.getItem(k);
+    return t ? JSON.parse(t) : def;
+  } catch {
+    return def;
+  }
+}
+function escribirAlmacen(k, v) {
+  try {
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch {
+    // Sin almacenamiento: el reto sigue, solo no se guarda.
+  }
+}
+
+let semillaFija = null;
+
+/**
+ * Abre los retos en el nodo dado. `alSalir` regresa a la pantalla de inicio de la app. Con `semilla`, todos
+ * los retos salen con los mismos números (para proyectar uno en clase y discutirlo juntos, o para probar).
+ */
+export function abrirRetos(nodo, { alSalir, semilla = null } = {}) {
+  raiz = nodo;
+  salir = alSalir ?? (() => {});
+  semillaFija = Number.isInteger(semilla) ? semilla >>> 0 : null;
+  R = { pantalla: "menu", activo: true };
+  if (!montado) montar();
+  procesarCola().then((n) => { if (n && R?.activo) pintar(); }).catch(() => {});
+  pintar(true);
+}
+
+function empezarReto(id) {
+  const semilla = semillaFija ?? ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0);
+  const reto = crearReto(id, semilla);
+  R = {
+    activo: true, pantalla: "leer", reto,
+    primera: null, veredicto: null, linea: null, veredictoOk: null,
+    cuentas: {}, cuentasOk: {}, intentosCuentas: 0,
+    lecturaOpcion: null, lecturaOracion: null, lecturaOk: null, intentosLectura: 0,
+    ctl: { ha: reto.visual.ha1 ?? 0, clausula: reto.visual.conError ? "total" : "faltan", solo: false },
+    borrador1: "", borrador2: "", pegado: 0, preguntas: [], lector: null, reflexion: "",
+    idTexto: `${id}-${semilla}`, inicio: Date.now(),
+  };
+  pintar(true);
+}
+
+function ir(p) {
+  R.pantalla = p;
+  pintar(true);
+}
+
+// ---------------------------------------------------------------------------
+// Piezas
+// ---------------------------------------------------------------------------
+
+function cabecera() {
+  const { reto } = R;
+  return `<span class="etiqueta">${esc(reto.region)}</span><h2>${esc(reto.titulo)}</h2>`;
+}
+
+function texto({ accion = null, marcada = null, clave = null } = {}) {
+  const filas = R.reto.texto.map((t, i) => {
+    const n = i + 1;
+    const cls = ["oracion"];
+    if (clave === n) cls.push("clave");
+    const contenido = `<span class="oracion-letra">${LETRA(n)}</span><span>${esc(t)}</span>`;
+    return accion
+      ? `<button type="button" class="${cls.join(" ")}" data-r="${accion}" data-rv="${n}" aria-pressed="${marcada === n}">${contenido}</button>`
+      : `<div class="${cls.join(" ")}">${contenido}</div>`;
+  }).join("");
+  return `<div class="texto-lectura"><div class="burbuja-titulo">El texto</div>${filas}</div>`;
+}
+
+function lineasIA({ boton = false, marcada = null, revelar = false } = {}) {
+  const { reto } = R;
+  const filas = reto.lineas.map((t, i) => {
+    const n = i + 1;
+    const cls = ["linea"];
+    if (marcada === n) cls.push("marcada");
+    if (revelar && !reto.verdad[i]) cls.push("tachada");
+    const nota = revelar ? `<span class="nota-linea ${reto.verdad[i] ? "bien" : "error"}">${reto.verdad[i] ? "Correcta" : "Falsa"}</span>` : "";
+    const cont = `<span class="linea-num">${n}</span><span><span class="linea-texto">${esc(t)}</span>${nota}</span>`;
+    return boton
+      ? `<button type="button" class="${cls.join(" ")} linea-boton" data-r="linea" data-rv="${n}" aria-pressed="${marcada === n}">${cont}</button>`
+      : `<div class="${cls.join(" ")}">${cont}</div>`;
+  }).join("");
+  return `<div class="burbuja"><div class="burbuja-titulo">Respuesta de la IA</div>${filas}</div>`;
+}
+
+function opcion(accion, valor, textoBoton, activo) {
+  return `<button type="button" class="opcion" data-r="${accion}" data-rv="${esc(valor)}" aria-pressed="${activo ? "true" : "false"}">${esc(textoBoton)}</button>`;
+}
+
+function marca(ok) {
+  return ok ? '<span class="marca-ok">Correcto</span>' : '<span class="marca-no">Todavía no</span>';
+}
+
+function dibujo() {
+  const v = R.reto.visual;
+  if (v.tipo === "agua") {
+    const d = dibujoAgua(v, R.ctl.ha);
+    return `<figure class="visual">${d.svg}
+      <label class="deslizador">Hectáreas con goteo: <strong>${R.ctl.ha}</strong>
+        <input type="range" min="${v.ha0}" max="${v.ha1 + 15}" step="1" value="${R.ctl.ha}" data-rc="ha"></label>
+      <p class="visual-pie">${esc(d.pie)}</p></figure>`;
+  }
+  if (v.tipo === "zapatos") {
+    const d = dibujoZapatos(v, R.ctl.clausula);
+    return `<figure class="visual">${d.svg}
+      <div class="opciones dos">${opcion("clausula", "total", "Cláusula sobre el total", R.ctl.clausula === "total")}${opcion("clausula", "faltan", "Sobre lo que falte", R.ctl.clausula === "faltan")}</div>
+      <p class="visual-pie">${esc(d.pie)}</p></figure>`;
+  }
+  const d = dibujoMarea(v, R.ctl.solo);
+  return `<figure class="visual">${d.svg}
+    <div class="opciones dos">${opcion("solo", "no", "Todos los bancos", !R.ctl.solo)}${opcion("solo", "si", "Solo positivos", R.ctl.solo)}</div>
+    <p class="visual-pie">${esc(d.pie)}</p></figure>`;
+}
+
+function datosEscritura() {
+  const e = R.reto.escritura;
+  return {
+    consigna: e.consigna,
+    lector: e.lector,
+    nivel: e.nivel,
+    datos_verificados: e.numerosClave.map((k) => ({ nombre: k.nombre, valor: k.valor })),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Pantallas
+// ---------------------------------------------------------------------------
+
+const PANTALLAS = {
+  menu() {
+    const hechos = leerAlmacen(HISTORIAL, []);
+    return `
+      <span class="etiqueta">Retos integradores</span>
+      <h1>Leer, calcular y escribir sobre un problema real</h1>
+      <p>Cada reto sale de una región de México. Lees un texto corto, revisas la respuesta de una IA, haces tus cuentas, compruebas qué dice exactamente el texto y le escribes a alguien que va a decidir con lo que le digas.</p>
+      <p class="sub">Tus números son distintos a los de tus compañeros: nadie puede copiar la respuesta.</p>
+      <div class="lista-retos">
+        ${RETOS.map((r) => `
+          <button type="button" class="reto-tarjeta" data-r="elegir" data-rv="${r.id}">
+            <span class="reto-region">${esc(r.region)}</span>
+            <strong>${esc(r.titulo)}</strong>
+            <span class="sub">${esc(r.tema)}</span>
+          </button>`).join("")}
+      </div>
+      ${hechos.length ? `<p class="sub">Retos que has hecho en este teléfono: ${hechos.length}.</p>` : ""}
+      <div class="acciones"><button type="button" class="boton texto" data-r="salir">Volver al inicio</button></div>`;
+  },
+
+  leer() {
+    const { reto } = R;
+    return `
+      ${cabecera()}
+      ${texto()}
+      <p class="enunciado">${esc(reto.pregunta)}</p>
+      <div class="tarjeta">
+        <p><strong>Antes de ver a la IA, ¿qué contestas tú?</strong></p>
+        <div class="opciones tres">${opcion("primera", "si", "Sí", R.primera === "si")}${opcion("primera", "no", "No", R.primera === "no")}${opcion("primera", "nose", "No sé todavía", R.primera === "nose")}</div>
+        <p class="sub">No cuenta para nada. Sirve para tener tu propia idea antes de leer la de la IA.</p>
+      </div>
+      <button type="button" class="boton principal ancho" data-r="a-ia" ${R.primera ? "" : "disabled"}>Ver la respuesta de la IA</button>`;
+  },
+
+  ia() {
+    const elegido = R.veredicto === "bien" ? "bien" : R.linea;
+    return `
+      ${cabecera()}
+      <details class="plegable"><summary>Ver el texto otra vez</summary>${texto()}</details>
+      <p class="enunciado">${esc(R.reto.pregunta)}</p>
+      ${lineasIA({ boton: true, marcada: R.veredicto === "error" ? R.linea : null })}
+      <div class="tarjeta">
+        <p><strong>¿La IA tiene razón?</strong> Si tiene un error, toca la línea donde empieza.</p>
+        <div class="opciones">${opcion("bien", "1", "Está bien en todo", R.veredicto === "bien")}</div>
+        <p class="sub">Más o menos la mitad de estas respuestas están bien. No decidas por corazonada: en el siguiente paso vas a hacer las cuentas.</p>
+      </div>
+      <button type="button" class="boton principal ancho" data-r="a-cuentas" ${elegido ? "" : "disabled"}>Comprobarlo con mis cuentas</button>`;
+  },
+
+  cuentas() {
+    const revisado = R.intentosCuentas > 0;
+    const campos = R.reto.cuentas.map((c) => {
+      const ok = R.cuentasOk[c.id];
+      return `<div class="campo${revisado && !ok ? " invalido" : ""}">
+        <label for="rc-${c.id}">${esc(c.pregunta)}</label>
+        <div class="con-unidad"><input id="rc-${c.id}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-rc="cuenta" data-id="${c.id}" value="${esc(R.cuentas[c.id] ?? "")}"><span class="unidad">${esc(c.unidad)}</span></div>
+        ${revisado ? marca(ok) : ""}
+      </div>`;
+    }).join("");
+    const todas = R.reto.cuentas.every((c) => R.cuentasOk[c.id]);
+    const fin = todas || R.intentosCuentas >= 2;
+    return `
+      ${cabecera()}
+      <details class="plegable"><summary>Ver el texto y la respuesta de la IA</summary>${texto()}${lineasIA()}</details>
+      <div class="tarjeta">
+        <p><strong>Tus cuentas.</strong> Usa los datos del texto, no los de la IA. Puedes usar tu cuaderno.</p>
+        ${campos}
+      </div>
+      ${revisado && !todas && !fin ? '<div class="aviso pista"><strong>Revisa las que faltan.</strong>Vuelve al texto: ¿cada número sale de la oración correcta? ¿Multiplicaste por lo que había en ese momento?</div>' : ""}
+      ${fin
+        ? '<button type="button" class="boton principal ancho" data-r="a-lectura">Seguir</button>'
+        : '<button type="button" class="boton principal ancho" data-r="revisar-cuentas">Revisar mis cuentas</button>'}`;
+  },
+
+  lectura() {
+    const l = R.reto.lectura;
+    const revisado = R.intentosLectura > 0;
+    const fin = R.lecturaOk || R.intentosLectura >= 2;
+    return `
+      ${cabecera()}
+      <div class="tarjeta">
+        <p><strong>${esc(l.pregunta)}</strong></p>
+        <div class="opciones">${l.opciones.map((o) => opcion("lectura", o.id, o.texto, R.lecturaOpcion === o.id)).join("")}</div>
+      </div>
+      <p><strong>Toca la oración del texto que lo dice.</strong></p>
+      ${texto({ accion: "oracion", marcada: R.lecturaOracion })}
+      ${revisado && !R.lecturaOk && !fin ? '<div class="aviso pista"><strong>Todavía no.</strong>Lee la oración completa: ¿quién lo dice y qué dice exactamente, sin agregarle nada?</div>' : ""}
+      ${fin
+        ? '<button type="button" class="boton principal ancho" data-r="a-dibujo">Ver el dibujo</button>'
+        : `<button type="button" class="boton principal ancho" data-r="revisar-lectura" ${R.lecturaOpcion && R.lecturaOracion ? "" : "disabled"}>Revisar</button>`}`;
+  },
+
+  dibujo() {
+    const { reto } = R;
+    const cuentasBien = reto.cuentas.filter((c) => R.cuentasOk[c.id]).length;
+    return `
+      ${cabecera()}
+      <h3>Míralo en un dibujo</h3>
+      ${dibujo()}
+      <div class="tarjeta">
+        <span class="etiqueta">Lo que hiciste</span>
+        <ul class="lista-plana">
+          <li>Sobre la IA: ${R.veredictoOk ? "acertaste." : reto.tiene_error ? `el error empezaba en la línea ${reto.linea_error}.` : "la respuesta estaba bien."}</li>
+          <li>Cuentas: ${cuentasBien} de ${reto.cuentas.length}.</li>
+          <li>Lectura: ${R.lecturaOk ? "encontraste la oración que lo decide." : `la decidía la oración ${LETRA(reto.lectura.oracion)}.`}</li>
+        </ul>
+      </div>
+      ${lineasIA({ revelar: true })}
+      <div class="regla"><strong>La respuesta:</strong> ${esc(reto.respuesta)}</div>
+      <div class="regla"><strong>La idea:</strong> ${esc(reto.regla)}</div>
+      <button type="button" class="boton principal ancho" data-r="a-escribir">Ahora escríbelo</button>`;
+  },
+
+  escribir() {
+    const e = R.reto.escritura;
+    const nivel = NIVELES[e.nivel - 1];
+    const a = analizar(R.borrador1);
+    return `
+      ${cabecera()}
+      <div class="tarjeta">
+        <span class="etiqueta">Para ${esc(e.lector)}</span>
+        <p><strong>${esc(e.consigna)}</strong></p>
+        <p class="sub">Estrategia: ${esc(nivel.estrategia)} Meta: ${esc(nivel.meta)}</p>
+        <p class="sub">Primero dilo en voz alta, como se lo dirías a esa persona. Luego escríbelo. Si el teclado de tu teléfono tiene micrófono, puedes dictarlo y después arreglarlo.</p>
+      </div>
+      <div class="campo"><label for="borrador1">Tu borrador</label>
+        <textarea id="borrador1" rows="8" data-rc="borrador1" spellcheck="true" autocapitalize="sentences">${esc(R.borrador1)}</textarea>
+        <p class="sub" id="cuenta-palabras">${a.palabras} palabras</p></div>
+      <button type="button" class="boton principal ancho" data-r="entregar1" ${a.palabras >= 15 ? "" : "disabled"}>Que lo lea ${esc(e.lector)}</button>
+      <p class="sub">Aquí nadie escribe por ti. Tu lector te va a hacer preguntas; tú decides cómo cambiar el texto.</p>`;
+  },
+
+  revisar() {
+    const e = R.reto.escritura;
+    const lector = R.lector?.estado === "lista" ? R.lector.respuesta : respuestaGuardada(R.idTexto)?.respuesta;
+    const preguntas = R.preguntas.map((p) => `
+      <li><span class="dim">${esc(DIMENSIONES.find((d) => d.id === p.dimension)?.nombre ?? "")}</span>
+        ${p.cita ? `<q>${esc(p.cita)}</q>` : ""} ${esc(p.pregunta)}</li>`).join("");
+    let bloqueClaude;
+    if (lector) {
+      bloqueClaude = `<div class="tarjeta lector-claude"><span class="etiqueta">${esc(e.lector)} te escribe</span>
+        ${lector.fortaleza ? `<p><strong>Lo que funciona:</strong> <q>${esc(lector.fortaleza.cita)}</q> ${esc(lector.fortaleza.por_que)}</p>` : ""}
+        <p><strong>Su pregunta:</strong> <q>${esc(lector.cita_del_alumno)}</q> ${esc(lector.pregunta)}</p>
+        <p><strong>Qué revisar:</strong> ${esc(lector.tarea_de_revision)}</p></div>`;
+    } else if (R.lector?.estado === "esperando") {
+      bloqueClaude = '<div class="tarjeta lector-claude" aria-live="polite"><p class="sub">Tu lector está leyendo…</p></div>';
+    } else if (R.lector?.estado === "sin_red" || enCola(R.idTexto)) {
+      bloqueClaude = '<div class="tarjeta lector-claude"><p class="sub">Sin internet: tu texto quedó guardado y se manda solo cuando haya señal. Mientras, revisa con las preguntas de arriba.</p></div>';
+    } else {
+      bloqueClaude = "";
+    }
+    return `
+      ${cabecera()}
+      <div class="tarjeta">
+        <span class="etiqueta">Preguntas de tu lector</span>
+        ${preguntas ? `<ul class="lista-plana preguntas">${preguntas}</ul>` : "<p>Tu texto responde lo que tu lector necesita. Revísalo una vez más: ¿hay una palabra que puedas hacer más exacta?</p>"}
+      </div>
+      ${bloqueClaude}
+      <div class="campo"><label for="borrador2">Tu revisión (cambia lo que haga falta)</label>
+        <textarea id="borrador2" rows="8" data-rc="borrador2" spellcheck="true">${esc(R.borrador2 || R.borrador1)}</textarea></div>
+      <div class="campo"><label for="reflexion">En una línea: ¿qué cambiaste y por qué?</label>
+        <input id="reflexion" type="text" data-rc="reflexion" value="${esc(R.reflexion)}" autocomplete="off"></div>
+      <button type="button" class="boton principal ancho" data-r="entregar2">Entregar la revisión</button>`;
+  },
+
+  cierre() {
+    const ultimo = leerAlmacen(HISTORIAL, []).slice(-1)[0];
+    const cambio = Math.round((ultimo?.cambio ?? 0) * 100);
+    return `
+      ${cabecera()}
+      <h3>Listo</h3>
+      <div class="tarjeta">
+        <ul class="lista-plana">
+          <li>Revisar a la IA: ${ultimo.veredictoOk ? "acertaste" : "no esta vez"}.</li>
+          <li>Cuentas: ${ultimo.cuentasOk} de ${ultimo.cuentasTotal}.</li>
+          <li>Lectura precisa: ${ultimo.lecturaOk ? "sí" : "no esta vez"}.</li>
+          <li>Escritura: ${ultimo.palabras2} palabras; usaste ${ultimo.numerosUsados} de ${ultimo.numerosClave} números de tus cuentas; cambiaste ${cambio} % del texto al revisar.</li>
+        </ul>
+      </div>
+      <div class="tarjeta"><span class="etiqueta">Tu texto final</span><p class="texto-final">${esc(R.borrador2)}</p></div>
+      <div class="acciones">
+        <button type="button" class="boton" data-r="copiar">Copiar para entregar</button><span id="copiado-reto" class="sub" aria-live="polite"></span>
+      </div>
+      <div class="acciones">
+        <button type="button" class="boton principal" data-r="otro">Otro reto</button>
+        <button type="button" class="boton texto" data-r="salir">Volver al inicio</button>
+      </div>`;
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Acciones
+// ---------------------------------------------------------------------------
+
+function revisarCuentas() {
+  for (const c of R.reto.cuentas) {
+    R.cuentasOk[c.id] = comprobarCuenta(R.reto, c.id, R.cuentas[c.id] ?? "").ok;
+  }
+  R.intentosCuentas += 1;
+  pintar(false);
+}
+
+function entregar1() {
+  const e = R.reto.escritura;
+  const fuentes = [...R.reto.texto, ...R.reto.lineas];
+  const a = analizar(R.borrador1, { numerosClave: e.numerosClave, fuentes });
+  R.preguntas = preguntasDelLector(R.borrador1, a, { nivel: e.nivel, pideContraargumento: e.pideContraargumento });
+  R.borrador2 = R.borrador1;
+  R.lector = { estado: "esperando" };
+  ir("revisar");
+  const previas = R.preguntas.map((p) => p.dimension);
+  const id = R.idTexto;
+  leerOEncolar(id, { ...datosEscritura(), texto: R.borrador1, previas }).then((r) => {
+    if (!R || R.idTexto !== id) return;
+    R.lector = r.estado === "lista" ? r : { estado: r.estado };
+    if (R.pantalla === "revisar") pintar(false);
+  });
+}
+
+function entregar2() {
+  const e = R.reto.escritura;
+  const a2 = analizar(R.borrador2, { numerosClave: e.numerosClave });
+  const registro = {
+    reto: R.reto.id, semilla: R.reto.semilla, fecha: Date.now(),
+    minutos: Math.round((Date.now() - R.inicio) / 60000),
+    tiene_error: R.reto.tiene_error, veredictoOk: R.veredictoOk,
+    cuentasOk: R.reto.cuentas.filter((c) => R.cuentasOk[c.id]).length, cuentasTotal: R.reto.cuentas.length,
+    intentosCuentas: R.intentosCuentas, lecturaOk: R.lecturaOk,
+    palabras1: analizar(R.borrador1).palabras, palabras2: a2.palabras,
+    numerosUsados: a2.numerosUsados.length, numerosClave: e.numerosClave.length,
+    cambio: cambioEntreBorradores(R.borrador1, R.borrador2),
+    senaladas: R.preguntas.map((p) => p.dimension),
+    pegado: R.pegado,
+    borrador1: R.borrador1, borrador2: R.borrador2, reflexion: R.reflexion,
+  };
+  const h = leerAlmacen(HISTORIAL, []);
+  h.push(registro);
+  escribirAlmacen(HISTORIAL, h.slice(-60));
+  ir("cierre");
+}
+
+function copiar() {
+  const quien = leerAlmacen("aithena:ultimo", {});
+  const texto = [
+    `${R.reto.titulo} (${R.reto.region}). Grupo ${quien.grupo || "sin grupo"}, lista ${quien.lista || "sin número"}.`,
+    `Borrador 1:\n${R.borrador1}`,
+    `Revisión:\n${R.borrador2}`,
+    R.reflexion ? `Qué cambié y por qué: ${R.reflexion}` : "",
+  ].filter(Boolean).join("\n\n");
+  const marcaEl = document.getElementById("copiado-reto");
+  const aMano = () => { if (marcaEl) marcaEl.textContent = " No se pudo copiar solo; selecciona el texto y cópialo."; };
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(texto).then(() => { if (marcaEl) marcaEl.textContent = " Copiado."; }, aMano);
+  else aMano();
+}
+
+function montar() {
+  montado = true;
+  raiz.addEventListener("click", (ev) => {
+    if (!R?.activo) return;
+    const b = ev.target.closest("[data-r]");
+    if (!b || b.disabled) return;
+    const v = b.dataset.rv;
+    switch (b.dataset.r) {
+      case "salir": R.activo = false; salir(); break;
+      case "elegir": empezarReto(v); break;
+      case "otro": R = { activo: true, pantalla: "menu" }; pintar(true); break;
+      case "primera": R.primera = v; pintar(false); break;
+      case "a-ia": ir("ia"); break;
+      case "linea": R.veredicto = "error"; R.linea = Number(v); pintar(false); break;
+      case "bien": R.veredicto = "bien"; R.linea = null; pintar(false); break;
+      case "a-cuentas":
+        R.veredictoOk = comprobarVeredicto(R.reto, R.veredicto, R.linea).ok;
+        ir("cuentas");
+        break;
+      case "revisar-cuentas": revisarCuentas(); break;
+      case "a-lectura": ir("lectura"); break;
+      case "lectura": R.lecturaOpcion = v; pintar(false); break;
+      case "oracion": R.lecturaOracion = Number(v); pintar(false); break;
+      case "revisar-lectura":
+        R.lecturaOk = comprobarLectura(R.reto, R.lecturaOpcion, R.lecturaOracion).ok;
+        R.intentosLectura += 1;
+        pintar(false);
+        break;
+      case "a-dibujo": ir("dibujo"); break;
+      case "clausula": R.ctl.clausula = v; pintar(false); break;
+      case "solo": R.ctl.solo = v === "si"; pintar(false); break;
+      case "a-escribir": ir("escribir"); break;
+      case "entregar1": entregar1(); break;
+      case "entregar2": entregar2(); break;
+      case "copiar": copiar(); break;
+      default: break;
+    }
+  });
+  raiz.addEventListener("input", (ev) => {
+    if (!R?.activo) return;
+    const el = ev.target;
+    const k = el.dataset?.rc;
+    if (!k) return;
+    if (k === "cuenta") R.cuentas[el.dataset.id] = el.value;
+    else if (k === "ha") {
+      R.ctl.ha = Number(el.value);
+      const fig = el.closest("figure");
+      if (fig) {
+        const d = dibujoAgua(R.reto.visual, R.ctl.ha);
+        fig.querySelector("svg").outerHTML = d.svg;
+        fig.querySelector(".deslizador strong").textContent = String(R.ctl.ha);
+        fig.querySelector(".visual-pie").textContent = d.pie;
+      }
+    } else if (k === "borrador1") {
+      R.borrador1 = el.value;
+      const n = analizar(R.borrador1).palabras;
+      const p = document.getElementById("cuenta-palabras");
+      if (p) p.textContent = `${n} palabras`;
+      const boton = raiz.querySelector('[data-r="entregar1"]');
+      if (boton) boton.disabled = n < 15;
+    } else if (k === "borrador2") R.borrador2 = el.value;
+    else if (k === "reflexion") R.reflexion = el.value;
+  });
+  // Lo pegado de una vez se cuenta (solo el tamaño, nunca el contenido ni el ritmo de tecleo): el docente
+  // lo ve como dato de proceso, sin veredicto (nota 02, 3.7).
+  raiz.addEventListener("paste", (ev) => {
+    if (!R?.activo || !ev.target?.dataset?.rc?.startsWith("borrador")) return;
+    const t = ev.clipboardData?.getData("text") ?? "";
+    R.pegado += t.length;
+  });
+  window.addEventListener("online", () => {
+    procesarCola().then((n) => { if (n && R?.activo && R.pantalla === "revisar") pintar(false); }).catch(() => {});
+  });
+}
+
+function pintar(cambio) {
+  if (!R?.activo || !raiz) return;
+  raiz.innerHTML = PANTALLAS[R.pantalla]();
+  const estado = document.getElementById("estado");
+  if (estado) estado.textContent = R.reto ? `Reto: ${R.reto.titulo}` : "Retos integradores";
+  if (cambio) {
+    window.scrollTo(0, 0);
+    raiz.focus({ preventScroll: true });
+  }
+}
+
+export { miles };

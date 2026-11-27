@@ -1,0 +1,59 @@
+/* modulos.css: estilos de los retos integradores, la escritura y los dibujos interactivos. Usa los tokens de
+   color de estilos.css, así que funciona en claro y en oscuro. */
+
+.lista-retos { display: grid; gap: 12px; margin: 16px 0; }
+.reto-tarjeta {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left;
+  padding: 14px 16px; border: 1px solid var(--borde); border-radius: var(--radio);
+  background: var(--superficie); color: var(--tinta); font: inherit; cursor: pointer; box-shadow: var(--sombra);
+}
+.reto-tarjeta:hover, .reto-tarjeta:focus-visible { border-color: var(--acento); }
+.reto-tarjeta strong { font-size: 1.1em; }
+.reto-region { font-size: 13px; font-weight: 600; color: var(--acento); text-transform: uppercase; letter-spacing: 0.03em; }
+
+.opciones.tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.linea-boton { width: 100%; text-align: left; font: inherit; color: inherit; background: transparent; border: 0; cursor: pointer; }
+.linea-boton[aria-pressed="true"] { outline: 2px solid var(--error); outline-offset: -2px; border-radius: 8px; }
+
+.plegable { margin: 12px 0; }
+.plegable > summary { cursor: pointer; color: var(--acento); font-weight: 600; }
+
+.con-unidad { display: flex; align-items: center; gap: 8px; }
+.con-unidad input { flex: 1; min-width: 0; }
+.unidad { color: var(--tinta-suave); font-size: 15px; white-space: nowrap; }
+.marca-ok, .marca-no { display: inline-block; margin-top: 4px; font-size: 14px; font-weight: 700; }
+.marca-ok { color: var(--bien); }
+.marca-no { color: var(--error); }
+
+.deslizador { display: block; margin: 10px 0 4px; font-size: 15px; }
+.deslizador input[type="range"] { display: block; width: 100%; margin-top: 6px; accent-color: var(--acento); }
+
+textarea {
+  width: 100%; box-sizing: border-box; padding: 10px 12px; font: inherit; line-height: 1.5;
+  color: var(--tinta); background: var(--superficie); border: 1px solid var(--borde); border-radius: 10px; resize: vertical;
+}
+textarea:focus { outline: 2px solid var(--acento); outline-offset: 1px; }
+
+.preguntas li { margin-bottom: 10px; }
+.preguntas .dim { display: block; font-size: 12px; font-weight: 700; color: var(--acento); text-transform: uppercase; letter-spacing: 0.03em; }
+.preguntas q, .lector-claude q { font-style: italic; }
+.lector-claude { border-left: 4px solid var(--acento); }
+.texto-final { white-space: pre-wrap; }
+
+/* Dibujos de los retos */
+svg.v .v-curva { fill: none; stroke: var(--error); stroke-width: 2; }
+svg.v .v-quitado-neutro { fill: none; stroke: var(--tinta-suave); stroke-width: 1.5; stroke-dasharray: 5 4; }
+svg.v .v-acento-t { fill: var(--acento); }
+svg.v .v-linea-costo { stroke: var(--tinta); stroke-width: 2.5; }
+svg.v .v-linea-ingreso { stroke: var(--acento); stroke-width: 2.5; }
+svg.v .v-caida { stroke: var(--bien); stroke-width: 3; stroke-dasharray: 4 3; }
+svg.v .v-caida-error { stroke: var(--error); stroke-width: 3; stroke-dasharray: 4 3; }
+svg.v .v-tox-pos { fill: var(--error); }
+svg.v .v-tox-neg { fill: var(--error-suave); stroke: var(--error); stroke-width: 1.2; }
+svg.v .v-lim-pos { fill: var(--aviso); }
+svg.v .v-lim-neg { fill: var(--ia); stroke: var(--ia-borde); stroke-width: 0.8; }
+svg.v .v-apagado { opacity: 0.12; }
+
+@media (max-width: 360px) {
+  .opciones.tres { grid-template-columns: 1fr; }
+}
