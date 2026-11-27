@@ -99,7 +99,7 @@ function terminar() {
   h.push({
     fecha: Date.now(), grupo: g, lista: l, respuestas: P.s.respuestas.length,
     bien: P.s.respuestas.filter((r) => r.y).length, temas: P.resumen.temas.map((t) => t.nodo),
-    siguiente: P.resumen.siguiente, dia: P.resumen.dia ? 1 : 0, comprobaciones: P.s.respuestas.filter((r) => r.clase === "comprobacion").length,
+    siguiente: P.resumen.siguiente, tema: P.resumen.tema, alertas: P.resumen.alertas, comprobaciones: P.s.respuestas.filter((r) => r.clase === "comprobacion").length,
   });
   escribir(PRACTICAS, h.slice(-40));
   P.pantalla = "fin";
@@ -137,7 +137,7 @@ const PANTALLAS = {
       <ul class="lista-plana">
         <li>Después de cada respuesta ves si salió y, si no, cómo se hace.</li>
         <li>De vez en cuando vuelve un tema que ya sabías y se te puede estar olvidando: así se queda.</li>
-        <li>Si varias seguidas no salen, primero van dos de lo que ya sabes. Si esas salen, fue el día y no lo que sabes: tu nivel no baja.</li>
+        <li>Si varias seguidas no salen, primero van dos de lo que ya sabes, para ver si es el tema o algo más. Nada de eso es una calificación.</li>
       </ul>
       ${hoy ? "" : '<div class="aviso info"><strong>Todavía no haces el diagnóstico.</strong>Sin él, la práctica empieza por lo más básico. Con él, empieza justo donde vas.</div>'}
       <button type="button" class="boton principal ancho" data-p="empezar">Empezar</button>
@@ -169,14 +169,15 @@ const PANTALLAS = {
   },
 
   respuesta() {
-    const { y, correcta, solucion, aviso } = P.res;
+    const { y, correcta, solucion, aviso, pausa } = P.res;
     const r = P.item;
-    const nota = {
-      comprobar: '<div class="aviso info" role="status"><strong>Antes de seguir, dos de lo que ya sabes.</strong>Varias seguidas no salieron. Puede ser el tema o puede ser el día: estas dos lo distinguen.</div>',
-      dia: '<div class="aviso bien" role="status"><strong>Lo que ya sabías te salió bien.</strong>Lo de hace rato fue el día, no lo que sabes: tu nivel no baja. Lo que sigue llega con un ejemplo resuelto antes de cada pregunta. Si quieres, toma una pausa.</div>',
-      base: `<div class="aviso info" role="status"><strong>Esto también costó.</strong>Practicamos primero ${esc(nombre(P.s.objetivos[0]).toLowerCase())}: es la base de lo que seguía.</div>`,
-      dominado: `<div class="aviso bien" role="status"><strong>${esc(nombre(r.nodo))}: ya te sale.</strong>Lo que sigue: ${esc(conY(P.s.objetivos.map((k) => nombre(k).toLowerCase())))}.</div>`,
-    }[aviso] ?? "";
+    // Cada aviso se arma solo si toca: armarlos todos de una vez leía temas que todavía no existen.
+    const nota = ({
+      comprobar: () => '<div class="aviso info" role="status"><strong>Antes de seguir, dos de lo que ya sabes.</strong>Varias seguidas no salieron. Puede ser este tema o algo más general: estas dos lo distinguen.</div>',
+      tema: () => `<div class="aviso bien" role="status"><strong>Lo básico lo tienes.</strong>Lo que cuesta es ${esc(nombre(P.s.tema[P.s.tema.length - 1]).toLowerCase())}, y eso se aprende. Lo que sigue llega con un ejemplo resuelto antes de cada pregunta. Tu nivel general no baja por este tema.</div>`,
+      base: () => `<div class="aviso info" role="status"><strong>Esto también costó.</strong>Practicamos primero ${esc(nombre(P.s.objetivos[0]).toLowerCase())}: es la base de lo que seguía, y cada pregunta llega con un ejemplo resuelto. Si hoy no es buen momento, toma una pausa. Tu código para el docente lo dice, para que lo repasen juntos.</div>`,
+      dominado: () => `<div class="aviso bien" role="status"><strong>${esc(nombre(r.nodo))}: ya te sale.</strong>Lo que sigue: ${esc(conY(P.s.objetivos.map((k) => nombre(k).toLowerCase())))}.</div>`,
+    })[aviso]?.() ?? "";
     return `
       <span class="etiqueta">${CLASE[r.clase]} · ${esc(nombre(r.nodo))}</span>
       <p class="enunciado">${esc(r.enunciado)}</p>
@@ -185,7 +186,7 @@ const PANTALLAS = {
       ${nota}
       <div class="acciones">
         <button type="button" class="boton principal" data-p="siguiente">Siguiente</button>
-        ${aviso === "dia" ? '<button type="button" class="boton" data-p="pausa">Pausa de dos minutos</button>' : ""}
+        ${pausa ? '<button type="button" class="boton" data-p="pausa">Pausa de dos minutos</button>' : ""}
       </div>`;
   },
 
@@ -205,7 +206,8 @@ const PANTALLAS = {
       <span class="etiqueta">Práctica terminada</span>
       <h1>Lo de hoy</h1>
       <ul class="lista-plana">${temas}</ul>
-      ${r.dia ? '<p class="sub">Hubo un tramo difícil y lo que ya sabías salió bien: tu nivel no bajó por ese tramo.</p>' : ""}
+      ${r.tema.length ? `<p class="sub">Hubo un tramo difícil en ${esc(conY(r.tema.map((k) => nombre(k).toLowerCase())))} y lo básico salió bien: es cosa de practicar ese tema con ejemplos.</p>` : ""}
+      ${r.alertas.length ? `<p class="sub">También costó ${esc(conY(r.alertas.map((a) => nombre(a.base).toLowerCase())))}, que ya dominabas. Tu código para el docente lo lleva, para que lo repasen juntos.</p>` : ""}
       <div class="tarjeta destacado"><p><strong>La próxima vez:</strong> ${esc(conY(r.siguiente.map((k) => nombre(k).toLowerCase())))}.</p></div>
       <div class="acciones">
         <button type="button" class="boton principal" data-p="otra">Otra ronda</button>

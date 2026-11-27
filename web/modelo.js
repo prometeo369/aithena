@@ -4,8 +4,9 @@
 // - Elo jerárquico: una habilidad global θ_g y una por nodo θ_k, con incertidumbre U(n) = 1/(1 + 0.05 n).
 // - Olvido: vida media por nodo, h = 2^(√aciertos − √errores) días, acotada a [0.5, 60]; recuerdo 2^(−Δ/h).
 // - Cambio de estado: CUSUM hacia abajo sobre los residuos; una alarma solo activa una verificación
-//   (prerrequisitos ya dominados), nunca una etiqueta ni una emoción. Si la verificación sale bien, la
-//   caída se deshace (`deshacerCaida`). Quien lo usa: practica.js; el diagnóstico inicial no corre CUSUM.
+//   (prerrequisitos ya dominados), nunca una etiqueta ni una emoción. Si la verificación sale bien, el nivel
+//   global vuelve al de antes de la racha (`deshacerCaida`). Quien lo usa: practica.js; el diagnóstico
+//   inicial no corre CUSUM.
 // - Diagnóstico inicial: al cerrar, θ_g se reestima por máxima verosimilitud.
 //
 // Lo que este modelo no hace: medir cada habilidad por separado con 20 reactivos (el error es de unos 0.55
@@ -150,15 +151,18 @@ export function registrar(m, { nodo: k, d, y, c = 0, ahora = Date.now(), propaga
 }
 
 /**
- * La comprobación tras una alarma salió bien (sabe lo que ya sabía): la caída fue del día. El nivel global
- * y el de los temas de la racha vuelven al ancla, nunca más abajo de donde están ahora. Los conteos de
+ * Regresa al ancla lo que bajó durante la racha, nunca más abajo de donde está ahora. Con `temas: false`
+ * solo el nivel global: es lo que hace la práctica cuando la comprobación sale bien (nota 03, D8: es una
+ * confusión del tema, así que el tema conserva su baja y el nivel global no la absorbe). Los conteos de
  * aciertos y errores se quedan: son lo que pasó.
  */
-export function deshacerCaida(m, ancla) {
+export function deshacerCaida(m, ancla, { temas = true } = {}) {
   if (!ancla) return false;
   m.g.theta = Math.max(m.g.theta, ancla.g);
-  for (const [k, t] of Object.entries(ancla.nodos ?? {})) {
-    if (m.nodos[k]) m.nodos[k].theta = Math.max(m.nodos[k].theta, t);
+  if (temas) {
+    for (const [k, t] of Object.entries(ancla.nodos ?? {})) {
+      if (m.nodos[k]) m.nodos[k].theta = Math.max(m.nodos[k].theta, t);
+    }
   }
   return true;
 }

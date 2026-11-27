@@ -77,46 +77,54 @@ test("después de un error, la siguiente pregunta del tema llega con un ejemplo 
   assert.notEqual(sig.ejemplo.enunciado, sig.enunciado);
 });
 
-test("un mal día: alarma, comprobación con lo que ya domina y el nivel vuelve al de antes de la racha", () => {
+test("confusión del tema: alarma, comprobación con lo que ya domina, ejemplo resuelto y el nivel global vuelve (D8)", () => {
   const ahora = Date.UTC(2026, 10, 27);
   const m = modeloCon(1, ahora);
   const s = sesionNueva(m, { semilla: 3, ahora });
   const theta0 = m.g.theta;
   const avisos = [];
   let it;
+  let tema = null;
   // Falla todo lo de práctica hasta la alarma; acierta la comprobación.
   for (let i = 0; i < 14 && (it = siguienteItem(s, m, ahora)); i++) {
     const r = responderItem(s, m, it, it.clase === "comprobacion" ? bien(it) : mal(it), { ahora });
     if (r.aviso) avisos.push([r.aviso, it.clase, it.nodo]);
-    if (r.aviso === "dia") break;
+    if (r.aviso === "comprobar") tema = it.nodo;
+    if (r.aviso === "tema") break;
   }
-  const comprobar = avisos.find((a) => a[0] === "comprobar");
-  assert.ok(comprobar, `debía dar alarma; avisos: ${JSON.stringify(avisos)}`);
+  assert.ok(tema, `debía dar alarma; avisos: ${JSON.stringify(avisos)}`);
   const comp = s.respuestas.filter((r) => r.clase === "comprobacion");
   assert.equal(comp.length, 2);
   for (const r of comp) assert.ok(!s.iniciales.includes(r.nodo), "la comprobación no es de lo que se practicaba");
-  assert.ok(avisos.some((a) => a[0] === "dia"));
+  assert.ok(avisos.some((a) => a[0] === "tema"));
+  assert.deepEqual(s.tema, [tema]);
   assert.ok(m.g.theta >= theta0 - 1e-9, `el nivel global debía volver: ${m.g.theta} contra ${theta0}`);
+  assert.ok(m.nodos[tema].theta < 0, "el tema conserva su baja");
   assert.equal(s.modo, "corto");
+  assert.equal(s.alertas.length, 0);
   const sig = siguienteItem(s, m, ahora);
-  if (sig?.clase === "practica") assert.ok(sig.ejemplo, "en pasos cortos llega con ejemplo");
+  if (sig?.clase === "practica") assert.ok(sig.ejemplo, "después de la alarma llega con ejemplo");
 });
 
-test("si la comprobación falla, ese tema pasa a practicarse primero", () => {
+test("si la comprobación falla, esa base va primero, se ofrece pausa y queda la alerta para el docente (D8)", () => {
   const ahora = Date.UTC(2026, 10, 27);
   const m = modeloCon(1, ahora);
   const s = sesionNueva(m, { semilla: 5, ahora });
   let it;
-  let aviso = null;
+  let res = null;
   let fallado = null;
   for (let i = 0; i < 14 && (it = siguienteItem(s, m, ahora)); i++) {
     const r = responderItem(s, m, it, mal(it), { ahora });
     if (it.clase === "comprobacion" && !fallado) fallado = it.nodo;
-    if (r.aviso === "base") { aviso = r.aviso; break; }
+    if (r.aviso === "base") { res = r; break; }
   }
-  assert.equal(aviso, "base");
+  assert.equal(res?.aviso, "base");
+  assert.equal(res.pausa, true);
   assert.equal(s.objetivos[0], fallado);
+  assert.equal(s.alertas.length, 1);
+  assert.equal(s.alertas[0].base, fallado);
   assert.ok(m.g.theta < 1, "sin comprobación aprobada la caída se queda");
+  assert.deepEqual(resumenSesion(s, m).alertas, s.alertas);
 });
 
 test("lo que se olvida vuelve como repaso en la tercera pregunta", () => {
@@ -205,39 +213,39 @@ test("el ancla de CUSUM guarda el nivel de antes de la racha", () => {
   assert.equal(m.cusum.ancla, null);
 });
 
-// Simulación: alumnos con nivel estable y alumnos con un mal día (sus probabilidades bajan 1.5 logit en
-// toda la sesión, pero lo que sabe no cambia). Mide cuántas sesiones disparan la comprobación y, en las de mal
-// día con comprobación aprobada, que el nivel global no termine abajo del inicial.
-test("simulación: comprobaciones en alumnos estables y con mal día", () => {
+// Simulación con tres clases de sesión: estable; un tema confuso (solo las preguntas de práctica son 1.5 logit
+// más difíciles); y una caída amplia (todo, también la comprobación, 1.5 logit más difícil). Mide cuántas
+// sesiones disparan la comprobación y qué decide: «tema» debería salir con el tema confuso y «base» con la
+// caída amplia. En las de «tema», el nivel global no debería absorber la baja.
+test("simulación: la comprobación separa un tema confuso de una caída amplia", () => {
   const ahora = Date.UTC(2026, 10, 27);
-  const correr = (caida, semilla) => {
+  const correr = (clase, semilla) => {
     const rng = azar(semilla);
     const verdad = -1 + 2 * rng();
     const m = modeloCon(verdad, ahora);
     const s = sesionNueva(m, { semilla, ahora });
     const theta0 = m.g.theta;
     let it;
-    let comprobo = false;
-    let dia = false;
+    const avisos = [];
     while ((it = siguienteItem(s, m, ahora))) {
-      const malDia = it.clase === "comprobacion" ? 0 : caida;
-      const p = it.c + (1 - it.c) * sigma(verdad - malDia - it.d);
+      const caida = clase === "amplia" ? 1.5 : clase === "tema" && it.clase === "practica" ? 1.5 : 0;
+      const p = it.c + (1 - it.c) * sigma(verdad - caida - it.d);
       const r = responderItem(s, m, it, rng() < p ? bien(it) : mal(it), { ahora });
-      if (r.aviso === "comprobar") comprobo = true;
-      if (r.aviso === "dia") dia = true;
+      if (r.aviso) avisos.push(r.aviso);
     }
-    return { comprobo, dia, baja: theta0 - m.g.theta };
+    return { comprobo: avisos.includes("comprobar"), tema: avisos.includes("tema"), base: avisos.includes("base"), baja: theta0 - m.g.theta };
   };
-  const estables = Array.from({ length: 300 }, (_, i) => correr(0, 1000 + i));
-  const malos = Array.from({ length: 300 }, (_, i) => correr(1.5, 5000 + i));
-  const fEst = estables.filter((x) => x.comprobo).length / estables.length;
-  const fMal = malos.filter((x) => x.comprobo).length / malos.length;
-  const conDia = malos.filter((x) => x.dia);
-  const bajaDia = conDia.reduce((a, x) => a + x.baja, 0) / Math.max(1, conDia.length);
-  const sinDia = malos.filter((x) => !x.dia);
-  const bajaSin = sinDia.reduce((a, x) => a + x.baja, 0) / Math.max(1, sinDia.length);
-  console.log(`[simulación práctica] comprobación en estables ${(100 * fEst).toFixed(1)} %, en mal día ${(100 * fMal).toFixed(1)} %; ` +
-    `mal día con comprobación aprobada ${conDia.length}/300, baja media del nivel ${bajaDia.toFixed(2)} logit (sin ella ${bajaSin.toFixed(2)})`);
-  assert.ok(fMal > fEst, "la comprobación debe dispararse más con mal día");
-  assert.ok(bajaDia < bajaSin, "con la comprobación aprobada el nivel debe bajar menos");
+  const N = 300;
+  const de = (clase, base) => Array.from({ length: N }, (_, i) => correr(clase, base + i));
+  const est = de("estable", 1000);
+  const tem = de("tema", 5000);
+  const amp = de("amplia", 9000);
+  const pct = (xs, f) => (100 * xs.filter(f).length) / xs.length;
+  const entre = (xs, f) => { const c = xs.filter((x) => x.comprobo); return c.length ? (100 * c.filter(f).length) / c.length : 0; };
+  const media = (xs) => xs.reduce((a, x) => a + x.baja, 0) / Math.max(1, xs.length);
+  console.log(`[simulación práctica] comprobación: estables ${pct(est, (x) => x.comprobo).toFixed(1)} %, tema confuso ${pct(tem, (x) => x.comprobo).toFixed(1)} %, caída amplia ${pct(amp, (x) => x.comprobo).toFixed(1)} %. ` +
+    `Decide «tema» en ${entre(tem, (x) => x.tema).toFixed(0)} % de las comprobaciones con tema confuso y en ${entre(amp, (x) => x.tema).toFixed(0)} % con caída amplia. ` +
+    `Baja del nivel global con tema confuso: ${media(tem.filter((x) => x.tema)).toFixed(2)} logit si decidió «tema», ${media(tem.filter((x) => !x.comprobo)).toFixed(2)} sin comprobación.`);
+  assert.ok(pct(tem, (x) => x.comprobo) > pct(est, (x) => x.comprobo));
+  assert.ok(entre(tem, (x) => x.tema) > entre(amp, (x) => x.tema), "«tema» debe salir más con el tema confuso que con la caída amplia");
 });

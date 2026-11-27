@@ -51,3 +51,12 @@ test("el grupo de ejemplo sale del diagnóstico real, va marcado y forma grupos 
   assert.ok(t.temas.length >= 2, `temas: ${t.temas.length}`);
   assert.equal(t.sinDiagnostico.length, 0);
 });
+
+test("una práctica con comprobación fallida llega al tablero como «repasar la base»", () => {
+  const conAlerta = { ...ALUMNO, l: "7", x: [["M8", "M6"]] };
+  const t = gruposDeTrabajo([ALUMNO, conAlerta]);
+  assert.equal(t.repasar.length, 1);
+  assert.equal(t.repasar[0].base, "Equivalencia y comparación de fracciones");
+  assert.equal(t.repasar[0].tema, "Suma y resta de fracciones");
+  assert.deepEqual(leerResumen(urlParaDocente(conAlerta, "https://ejemplo.mx/")), conAlerta);
+});

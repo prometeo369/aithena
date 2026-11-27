@@ -5,10 +5,12 @@
 //   pregunta cuya probabilidad de acierto quede cerca de 70 %.
 // - Lo que se olvida vuelve: cada tercera pregunta es un repaso del tema ya acertado que menos se recuerda
 //   hoy (vida media por tema), si alguno bajó de 90 %.
-// - Un mal día no baja el nivel: si el detector de caídas (CUSUM) da alarma, siguen dos preguntas de temas
-//   que ya domina. Si salen bien, la caída fue del día: el nivel vuelve al de antes de la racha y lo que
-//   sigue va en pasos más cortos (un ejemplo resuelto antes de cada pregunta y una pausa si la quiere). Si
-//   no salen, el que falló pasa a practicarse primero.
+// - Una racha mala no se vuelve etiqueta (nota 03, D8): si el detector de caídas (CUSUM) da alarma, siguen
+//   dos preguntas de temas que ya domina. Si salen bien, es una confusión del tema: el tema conserva su baja,
+//   el nivel global vuelve al de antes de la racha y lo que sigue llega con un ejemplo resuelto antes de cada
+//   pregunta. Si no salen, es un cambio más amplio (olvido o un mal momento): el tema que falló pasa a
+//   practicarse primero, se ofrece una pausa y el código para el docente lo lleva.
+// - La pausa también se ofrece si la alarma llega al final de la sesión.
 // - Ejemplo resuelto: después de un error se ve cómo se hace, y la siguiente pregunta de ese tema llega con
 //   un ejemplo parecido ya resuelto.
 //
@@ -85,7 +87,7 @@ export function sesionNueva(m, { semilla = 1, preferidos = [], ahora = Date.now(
   return {
     semilla: semilla >>> 0, inicio: ahora, objetivos, iniciales: [...objetivos],
     antes: Object.fromEntries(CON_GENERADOR.map((k) => [k, pDominio(m, k)])),
-    respuestas: [], repasados: [], verif: null, modo: "normal", dia: 0, base: [], cerrado: false,
+    respuestas: [], repasados: [], verif: null, modo: "normal", tema: [], base: [], alertas: [], cerrado: false,
   };
 }
 
@@ -163,9 +165,10 @@ export function respuestaCorrecta(it) {
 
 /**
  * Registra la respuesta en el modelo (sin propagar: ya no es el diagnóstico) y decide lo que sigue.
- * Devuelve { y, aviso, correcta, solucion }. `aviso`: "comprobar" (alarma: siguen dos de lo que ya domina),
- * "dia" (la comprobación salió: fue el día, el nivel vuelve), "base" (la comprobación falló: ese tema va
- * primero), "dominado" (un tema de hoy ya quedó; entra el siguiente) o null.
+ * Devuelve { y, aviso, pausa, correcta, solucion }. `aviso`: "comprobar" (alarma: siguen dos de lo que ya
+ * domina), "tema" (la comprobación salió: confusión del tema, ejemplos resueltos), "base" (la comprobación
+ * falló: ese tema va primero y el docente lo sabe), "dominado" (un tema de hoy ya quedó; entra el siguiente)
+ * o null. `pausa`: se ofrece una pausa.
  */
 export function responderItem(s, m, it, valor, { ahora = Date.now(), segundos = null } = {}) {
   const y = esCorrecta(it, valor) ? 1 : 0;
@@ -173,26 +176,32 @@ export function responderItem(s, m, it, valor, { ahora = Date.now(), segundos = 
   s.respuestas.push({ nodo: it.nodo, y, clase: it.clase, segundos });
   if (it.clase === "repaso") s.repasados.push(it.nodo);
   let aviso = null;
+  let pausa = false;
   if (it.clase === "comprobacion" && s.verif) {
     s.verif.pendientes.shift();
     s.verif.resultados.push(y);
     if (!s.verif.pendientes.length) {
+      // Después de la alarma, la meta de acierto sube a 85 % y cada pregunta llega con ejemplo (D8).
+      s.modo = "corto";
       if (s.verif.resultados.every(Boolean)) {
-        deshacerCaida(m, s.verif.ancla);
-        s.modo = "corto";
-        s.dia += 1;
-        aviso = "dia";
+        // Lo básico está: es el tema. El tema conserva su baja; el nivel global no la absorbe.
+        deshacerCaida(m, s.verif.ancla, { temas: false });
+        s.tema.push(s.verif.de);
+        aviso = "tema";
+        pausa = s.respuestas.length >= 7;
       } else {
         const fallo = s.verif.nodos[s.verif.resultados.indexOf(0)];
         s.objetivos = [fallo, ...s.objetivos.filter((k) => k !== fallo)].slice(0, 2);
         s.base.push(fallo);
+        s.alertas.push({ nodo: s.verif.de, base: fallo });
         aviso = "base";
+        pausa = true;
       }
       s.verif = null;
     }
   } else if (alarma && !s.verif) {
     const nodos = temasDeComprobacion(m, s, ancla);
-    s.verif = { nodos, pendientes: [...nodos], resultados: [], ancla };
+    s.verif = { nodos, pendientes: [...nodos], resultados: [], ancla, de: it.nodo };
     aviso = "comprobar";
   } else if (it.clase === "practica" && y && pDominio(m, it.nodo) >= 0.8) {
     const ultimas = s.respuestas.filter((r) => r.nodo === it.nodo).slice(-3);
@@ -202,7 +211,7 @@ export function responderItem(s, m, it, valor, { ahora = Date.now(), segundos = 
       if (nuevos.length) { s.objetivos = nuevos; aviso = "dominado"; }
     }
   }
-  return { y, aviso, correcta: respuestaCorrecta(it), solucion: y ? null : it.solucion ?? null };
+  return { y, aviso, pausa, correcta: respuestaCorrecta(it), solucion: y ? null : it.solucion ?? null };
 }
 
 /** Cuándo repasar un tema: el día en que su recuerdo baja a la mitad (una vida media). */
@@ -218,11 +227,11 @@ export function resumenSesion(s, m) {
     const ahoraP = pDominio(m, k);
     return {
       nodo: k, nombre: GRAFO[k].nombre, bien: rs.filter((r) => r.y).length, total: rs.length,
-      // «Ya te sale» pide también que hoy saliera al menos la mitad: tras deshacer un mal día el nivel puede
-      // estar alto con 1 de 4, y decirle «ya te sale» contradice lo que acaba de vivir (recorrido del 27-nov).
+      // «Ya te sale» pide también que hoy saliera al menos la mitad: con 1 de 4 el nivel puede seguir alto, y
+      // decirle «ya te sale» contradice lo que acaba de vivir (recorrido del 27-nov).
       repaso: proximoRepaso(m.nodos[k]), subio: ahoraP - (s.antes[k] ?? ahoraP) > 0.05,
       domina: ahoraP >= 0.8 && 2 * rs.filter((r) => r.y).length >= rs.length,
     };
   });
-  return { temas, siguiente: objetivosDe(m, s.objetivos), dia: s.dia > 0, base: s.base };
+  return { temas, siguiente: objetivosDe(m, s.objetivos), tema: s.tema, base: s.base, alertas: s.alertas };
 }

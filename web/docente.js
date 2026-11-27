@@ -40,11 +40,16 @@ export function resumenAlumno() {
   const casos = Array.isArray(regs) ? regs : [];
   // Por dónde empezar hoy: el modelo del alumno, que la práctica va moviendo; sin práctica, el diagnóstico.
   const hoy = diag ? temasDeHoy(quien) : null;
-  const practicas = leer("aithena:practicas", []).filter(esDeEl).length;
+  const suyas = leer("aithena:practicas", []).filter(esDeEl);
+  const practicas = suyas.length;
+  // La última práctica en que la comprobación falló: la base que costó y el tema que se practicaba (nota 03,
+  // D8: un cambio amplio se le avisa al docente).
+  const alerta = suyas.filter((x) => x.alertas?.length).slice(-1)[0];
   return {
     v: 1, g, l, t: Math.floor(Date.now() / 60000),
     d: diag ? { e: (hoy?.length ? hoy : diag.empezar ?? []).slice(0, 2), h: diag.huecoDeLectura ? 1 : 0, c: diag.cierre === "cansancio" ? 1 : 0 } : null,
     p: practicas,
+    x: alerta ? alerta.alertas.slice(0, 2).map((a) => [a.nodo, a.base]) : undefined,
     r: retos.map((x) => [x.reto, x.veredictoOk ? 1 : 0, x.cuentasOk, x.cuentasTotal, x.lecturaOk ? 1 : 0, x.numerosUsados, x.numerosClave]),
     a: casos.length ? [casos.length, casos.filter((x) => x.acierto).length, casos.filter((x) => x.forma === "acepto_error").length, casos.filter((x) => x.forma === "falsa_alarma").length] : null,
   };
@@ -139,7 +144,10 @@ export function gruposDeTrabajo(alumnos) {
     return { id: rt.id, titulo: rt.titulo, n: hechos.length, ia: pct((x) => x[1]), cuentas: pct((x) => x[2] === x[3]), lectura: pct((x) => x[4]), numeros: pct((x) => x[5] === x[6]) };
   }).filter(Boolean);
   const sinDiagnostico = alumnos.filter((a) => !a.d).map(nombre);
-  return { temas, lectura, aceptan, retos, sinDiagnostico };
+  const repasar = alumnos.filter((a) => Array.isArray(a.x) && a.x.length).map((a) => ({
+    quien: nombre(a), base: GRAFO[a.x[0][1]]?.nombre ?? a.x[0][1], tema: GRAFO[a.x[0][0]]?.nombre ?? a.x[0][0],
+  }));
+  return { temas, lectura, aceptan, retos, sinDiagnostico, repasar };
 }
 
 // ---------------------------------------------------------------------------
@@ -211,6 +219,7 @@ const PANTALLAS = {
       <p class="sub">Alumnos recibidos en este teléfono: ${alumnos.length}. Pide a cada alumno que abra «Mi código para el docente» y escanéalo con tu cámara.</p>
       ${g.temas.length ? `<div class="tarjeta"><span class="etiqueta">Junta a estos alumnos</span>
         <ul class="lista-plana">${g.temas.map((t) => `<li><strong>${esc(t.tema)}:</strong> ${lista(t.quienes)}. <span class="sub">15 minutos con un ejemplo resuelto de este tema y luego que lo expliquen en voz alta.</span></li>`).join("")}</ul></div>` : ""}
+      ${g.repasar.length ? `<div class="tarjeta"><span class="etiqueta">Repasar la base con calma</span><ul class="lista-plana">${g.repasar.map((r) => `<li><strong>${esc(r.quien)}:</strong> al practicar ${esc(r.tema.toLowerCase())} también le costó ${esc(r.base.toLowerCase())}, que ya dominaba.</li>`).join("")}</ul><p class="sub">Puede ser olvido o un mal momento: pregúntale cómo va y repasen juntos la base antes de seguir.</p></div>` : ""}
       ${g.lectura.length ? `<div class="tarjeta"><span class="etiqueta">Practicar leer el problema antes de calcular</span><p>${lista(g.lectura)}.</p><p class="sub">Les salió la cuenta sola, no la misma cuenta dentro de un texto. Lean juntos qué se pregunta y qué dato sobra antes de calcular.</p></div>` : ""}
       ${g.aceptan.length ? `<div class="tarjeta"><span class="etiqueta">Practicar comprobar antes de creerle a la IA</span><p>${lista(g.aceptan)}.</p><p class="sub">Proyecta un caso con error y pídeles la jugada de verificación antes de decidir.</p></div>` : ""}
       ${g.retos.length ? `<div class="tarjeta"><span class="etiqueta">Retos integradores</span><ul class="lista-plana">${g.retos.map((r) => `<li><strong>${esc(r.titulo)}</strong> (${r.n}): revisar a la IA ${r.ia} %, cuentas completas ${r.cuentas} %, lectura precisa ${r.lectura} %, escribieron con sus números ${r.numeros} %.</li>`).join("")}</ul></div>` : ""}

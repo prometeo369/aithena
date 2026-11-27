@@ -21,6 +21,7 @@ Proyecto para el UniconHub Hack «IA contra el rezago educativo» (noviembre de 
 | Módulo | Qué hace el alumno | Archivos |
 |---|---|---|
 | **Diagnóstico: «¿Por dónde empiezas tú?»** | Unas 20 preguntas en unos 12 minutos, adaptativas, de matemáticas y de lectura. Al final, un mapa de 16 temas de matemáticas, por dónde empezar y, si aparece, el hueco de lectura (le sale la cuenta sola y no la misma cuenta dentro de un problema con texto); nunca una calificación. El modelo tiene 22 temas: 16 de matemáticas y 6 de lectura | `web/brujula.js`, `web/diagnostico.js`, `web/modelo.js` |
+| **Practicar lo que sigue** | Diez preguntas cortas de los dos temas que siguen en su mapa, intercaladas. Si una no sale, ve cómo se hace, y la siguiente de ese tema llega con un ejemplo parecido ya resuelto. Cada tercera pregunta repasa el tema que más se le está olvidando. Si varias seguidas no salen, primero comprueba con dos de lo que ya domina, para separar un tema confuso de algo más amplio | `web/practica.js`, `web/practicar.js`, `web/modelo.js` |
 | **Retos integradores** | Tres problemas de regiones de México: el agua del ejido (Comarca Lagunera), el pedido de zapatos (León) y la marea roja (Guaymas). Lee un texto, contesta él primero, revisa la respuesta de una IA, hace sus cuentas, comprueba qué dice exactamente el texto, ve un dibujo interactivo y escribe a alguien que va a decidir con lo que le diga | `web/retos.js`, `web/retos_visual.js`, `web/modulos.js` |
 | **Escritura con lector** | Borrador, preguntas de lector sin red, Claude como el destinatario del texto cuando hay red, y revisión obligatoria. Nadie escribe por el alumno | `web/escritura.js`, `web/lector.js`, `servidor/escritura.mjs` |
 | **Taller de escritura** | Para quien todavía no llega al texto de un reto: juntar tres ideas en una oración con su causa, una oración precisa con números, un párrafo con datos propios. Ejemplo de otro tema, autoevaluación antes de cualquier retroalimentación y revisión obligatoria | `web/taller.js` |
@@ -37,10 +38,13 @@ Proyecto para el UniconHub Hack «IA contra el rezago educativo» (noviembre de 
 
 ## El modelo del alumno: estado, no etiquetas
 
-- **Lo que domina:** Elo jerárquico, una habilidad global y una por cada uno de 22 temas con prerrequisitos (Pelánek 2016). Arranca sin datos y corre en el teléfono.
-- **Lo que olvida:** una vida media por tema; lo que se acerca al olvido vuelve como repaso.
-- **El estado del día:** un detector de caídas (CUSUM) sobre las respuestas del propio alumno. Una alarma solo dispara una verificación con temas que ya domina; un mal día no le baja el nivel.
-- **El hueco de lectura:** el diagnóstico pregunta la misma cuenta con y sin texto; si sale la cuenta y no el problema verbal, el mapa lo dice.
+- **Lo que domina:** Elo jerárquico, una habilidad global y una por cada uno de 22 temas con prerrequisitos (Pelánek 2016). Arranca sin datos y corre en el teléfono. El diagnóstico lo siembra y la práctica lo mueve: un tema que sale tres veces seguidas con dominio de 80 % deja su lugar al siguiente de la frontera.
+- **Lo que olvida:** una vida media por tema, h = 2^(√aciertos − √errores) días; cuando el recuerdo de un tema ya acertado baja de 90 %, vuelve como repaso en la práctica, y el resumen le dice cuándo repasar cada tema.
+- **El estado del día:** un detector de caídas (CUSUM) que compara cada respuesta contra el nivel de antes de la racha. Una alarma solo dispara dos preguntas de temas que ya domina.
+  - Si salen, es una confusión del tema: el tema conserva su baja, el nivel global no la absorbe y lo que sigue llega con un ejemplo resuelto antes de cada pregunta.
+  - Si no salen, es algo más amplio (olvido o un mal momento): esa base pasa a practicarse primero, se ofrece una pausa de dos minutos y el código para el docente lo lleva, para que lo repasen juntos.
+  - Nunca se lee como emoción ni se vuelve etiqueta.
+- **El hueco de lectura:** el diagnóstico pregunta la misma cuenta con y sin texto, en dos pares; si en los dos sale la cuenta y no el problema verbal, el mapa lo dice.
 
 **Lo que AIthena no hace:**
 - diagnosticar memoria de trabajo, funciones ejecutivas, TDAH, trastornos del lenguaje ni pobreza;
@@ -92,15 +96,23 @@ Lo que Claude dice nunca cambia puntos, nivel ni diagnóstico.
 - **Pruebas automáticas** (verde al 27-nov-2026):
   - `npm test`: motor, dibujos, retos (600 semillas por reto), escritura, diagnóstico, puente al docente, servidor y rutas de Claude con un cliente falso;
   - `python -m pytest`: banco, verificador y QR leídos con OpenCV.
-- **Simulación del diagnóstico** con 400 alumnos simulados: el diagnóstico de 20 preguntas ubica con un error de 0.61 logit (estimación MAP). El detector de caídas da 0.84 falsas alarmas por cada 100 respuestas, y ante una caída real de 1.5 logit la detecta con una mediana de 6 respuestas en 121 de 200 casos.
+- **Simulación del diagnóstico:** con 5 semillas de 400 alumnos simulados, el diagnóstico de 20 preguntas ubica la habilidad global con un error medio de 0.63 logit (entre 0.59 y 0.68 según la semilla; estimación MAP).
+- **Simulación del detector de caídas:** 0.96 falsas alarmas por cada 100 respuestas. Ante una caída real de 1.5 logit, detecta 179 de 200 en 60 respuestas, con una mediana de 9. Antes de medir contra el nivel de antes de la racha, 12 errores seguidos no daban alarma.
+- **Simulación de la práctica,** con 300 sesiones de cada clase:
+  - La comprobación se dispara en 6 % de las sesiones estables, en 34 % de las que tienen un tema confuso (solo las preguntas de práctica, 1.5 logit más difíciles) y en 38 % de las que tienen una caída amplia (todo 1.5 logit más difícil).
+  - Decide «es el tema» en 61 % de las comprobaciones con tema confuso y en 31 % con caída amplia: con dos preguntas separa, pero no del todo.
+  - Cuando decide «es el tema», el nivel global no baja (−0.01 logit), contra 0.53 sin comprobación.
 - **QR:** 54 códigos de 1 a 540 bytes, con acentos, se leyeron con el lector de OpenCV. El QR tal como lo dibuja el navegador, leído de una captura, dio la dirección completa con el resumen del alumno.
 - **Navegador real (Chromium, con un guion que pulsa los botones):**
   - a 375 px:
     - los tres retos completos, con y sin error en la respuesta de la IA, en claro y en oscuro;
-    - el diagnóstico completo hasta el mapa;
+    - el diagnóstico completo hasta el mapa, y del mapa a la práctica;
+    - tres rondas de práctica: una normal (solución tras el error, ejemplo resuelto antes de la siguiente), una con un tema confuso (alarma, comprobación aprobada, ejemplos resueltos) y una con caída amplia (comprobación fallida, pausa y el aviso en el tablero del docente);
+    - la ruta de Claude con respuestas fijas en lugar de la API: una respuesta tardía no mueve el foco ni el texto de la revisión, una respuesta que reescribe al alumno no se muestra, y un texto escrito sin red sale una sola vez al volver la señal;
     - los dibujos de los 10 tipos de caso;
     - cada módulo abre y regresa al inicio, y «atrás» dentro de un reto vuelve al inicio;
-    - el código del alumno abierto en otro navegador sin datos llega al tablero del docente y lo agrupa;
+    - el código del alumno abierto en otro navegador sin datos llega al tablero del docente y lo agrupa, también con la app ya abierta en esa pestaña;
+    - el grupo de ejemplo del tablero: ocho alumnos simulados con el diagnóstico real de la app, marcados como simulados;
   - con la red cortada, después de abrir la app una vez, cargan el inicio, un reto y el diagnóstico;
   - a 1280×720 con zoom de proyector, el reto se lee completo;
   - sin desbordes a lo ancho y sin errores de consola, salvo el 503 esperado de la ruta de Claude sin clave.
@@ -112,7 +124,7 @@ Lo que Claude dice nunca cambia puntos, nivel ni diagnóstico.
 - **No probado todavía:**
   - alumnos reales;
   - un teléfono real, y el escaneo del QR con su cámara;
-  - Claude contra la API (falta la clave en el servidor).
+  - Claude contra la API (falta la clave en el servidor): la ruta está probada con un cliente falso y con respuestas fijas en el navegador, no con respuestas reales del modelo.
 
 ## Cómo correrlo
 
@@ -134,8 +146,9 @@ Un reto con números fijos, para proyectarlo y discutirlo con todo el grupo: `ht
 
 ```
 web/          la app: index.html, app.js (inicio y «Revisar a la IA»), modulos.js (retos), brujula.js
-              (diagnóstico), docente.js (QR y tablero), motor.js, modelo.js, diagnostico.js, retos.js,
-              escritura.js, lector.js, visual.js, retos_visual.js, qr.js, sw.js
+              (diagnóstico), practicar.js (práctica), docente.js (QR y tablero), motor.js, modelo.js,
+              diagnostico.js, practica.js, retos.js, escritura.js, lector.js, visual.js, retos_visual.js,
+              qr.js, sw.js
 servidor/     servidor local, rutas de Claude y su parte pura (calificar.mjs, escritura.mjs)
 banco/        generadores y verificador de los 114 casos (Python, sin dependencias)
 data/         banco.json verificado
