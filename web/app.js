@@ -3,6 +3,12 @@
 import * as M from "./motor.js";
 import { NOMBRE_PUNTAJE, calificarConClaude } from "./claude.js";
 import { bloqueVisual } from "./visual.js";
+import { abrirRetos, cerrarRetos } from "./modulos.js";
+import { abrirBrujula, cerrarBrujula, ultimoDiagnostico } from "./brujula.js";
+import { abrirMiCodigo, abrirTablero, alumnosDelTablero, cerrarDocente, recibirDesdeUrl } from "./docente.js";
+import { abrirTaller, cerrarTaller } from "./taller.js";
+import { procesarCola } from "./lector.js";
+import { GRAFO } from "./modelo.js";
 
 const raiz = document.getElementById("app");
 const barraEstado = document.getElementById("estado");
@@ -111,11 +117,40 @@ function conSigno(n) {
 }
 
 function ir(pantalla) {
+  cerrarModulos();
   E.pantalla = pantalla;
   E.aviso = null;
   if (pantalla !== "inicio") armarGuarda();
   render(true);
 }
+
+// ---------------------------------------------------------------------------
+// Módulos (diagnóstico, retos, taller, código del alumno, tablero del docente)
+// ---------------------------------------------------------------------------
+//
+// Cada módulo toma el <main> mientras está abierto y lo devuelve al salir. La app los apaga al cambiar de
+// pantalla, y mientras uno está abierto la pantalla es «modulo»: «atrás» pregunta antes de salir.
+
+function cerrarModulos() {
+  cerrarRetos();
+  cerrarBrujula();
+  cerrarDocente();
+  cerrarTaller();
+}
+
+function abrirModulo(abrir, opciones = {}) {
+  // El grupo y el número de lista identifican al alumno en todos los módulos (y en su código QR).
+  almacen.escribir("aithena:ultimo", { grupo: E.grupo, lista: E.lista });
+  cerrarModulos();
+  E.pantalla = "modulo";
+  E.aviso = null;
+  E.paso = null;
+  armarGuarda();
+  barraEstado.textContent = "";
+  abrir(raiz, { alSalir: volverAlInicio, ...opciones });
+}
+
+const abrirLosRetos = () => abrirModulo(abrirRetos);
 
 // ---------------------------------------------------------------------------
 // Botón «atrás» del teléfono
@@ -151,6 +186,9 @@ window.addEventListener("popstate", () => {
   if (p === "inicio") {
     if (location.search) history.replaceState(history.state, "", location.pathname);
     history.back();
+  } else if (p === "modulo") {
+    if (window.confirm("¿Volver al inicio? Lo que no hayas terminado aquí se pierde.")) volverAlInicio();
+    else armarGuarda();
   } else if (p === "prueba") {
     ir("caso");
   } else if (EN_RONDA.has(p)) {
@@ -631,36 +669,52 @@ const PANTALLAS = {
     };
     const retomar = (E.grupo || E.lista) && M.rondaPorRetomar(almacen.leer(M.claveDeAlumno(E.grupo, E.lista)), Date.now())
       ? '<p class="sub">Tienes una ronda a medias en este teléfono: «Empezar» la retoma.</p>' : "";
+    const diag = ultimoDiagnostico();
+    const porDonde = diag?.empezar?.length ? ` Tu mapa dice: empieza por ${GRAFO[diag.empezar[0]].nombre.toLowerCase()}.` : "";
+    const enTablero = alumnosDelTablero().length;
     return `
       ${avisos[E.aviso] ?? ""}
-      <h1>Revisa a la IA antes de creerle</h1>
-      <p>Las IA responden con mucha seguridad, también cuando se equivocan. Aquí entrenas a decidir cuándo creerle, a encontrar dónde falla y a comprobarlo tú.</p>
-      <div class="acciones">
-        <button type="button" class="boton" data-accion="demo">Ver la demo (${E.banco.demo.length} casos)</button>
-      </div>
-      <div class="tarjeta">
-        <ul class="lista-plana">
-          <li>Verás respuestas de una IA a problemas de matemáticas y lógica, y a preguntas sobre textos cortos. Unas están bien y otras tienen un error en una línea.</li>
-          <li>Para decir que una respuesta está bien o que tiene un error, das una prueba. Aquí nadie decide por corazonada.</li>
-          <li>Equivocarte es parte del entrenamiento: cada tropiezo te dice qué revisar.</li>
-        </ul>
-      </div>
+      <h1>Leer, calcular y escribir para que te entiendan</h1>
+      <p>Español y matemáticas en el mismo problema: lees, haces tus cuentas, revisas lo que dice una IA y lo explicas para alguien real. Funciona sin internet.</p>
       <div class="tarjeta">
         <div class="campo"><label for="grupo">Código de grupo (si tu docente te dio uno)</label>
           <input id="grupo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" data-inicio="grupo" value="${esc(E.grupo)}"></div>
         <div class="campo"><label for="lista">Número de lista</label>
           <input id="lista" type="text" inputmode="numeric" autocomplete="off" data-inicio="lista" value="${esc(E.lista)}"></div>
+        <p class="sub">Sin cuenta ni contraseña. Tu avance se guarda solo en este teléfono.</p>
+      </div>
+      <div class="modulos-inicio">
+        <button type="button" class="modulo-tarjeta" data-accion="abrir-diagnostico">
+          <span class="reto-region">Empieza aquí</span><strong>¿Por dónde empiezas tú?</strong>
+          <span class="sub">Unas 20 preguntas en unos 12 minutos, sin calificación.${esc(porDonde)}</span></button>
+        <button type="button" class="modulo-tarjeta" data-accion="abrir-retos">
+          <span class="reto-region">Español y matemáticas</span><strong>Retos integradores</strong>
+          <span class="sub">El agua del ejido, el pedido de zapatos y la marea roja: leer, calcular y escribirle a alguien.</span></button>
+        <button type="button" class="modulo-tarjeta" data-accion="abrir-taller">
+          <span class="reto-region">Escritura</span><strong>Taller: escribir para que te entiendan</strong>
+          <span class="sub">Una oración precisa, juntar ideas, un párrafo con datos tuyos.</span></button>
+      </div>
+      <div class="tarjeta">
+        <span class="etiqueta">Revisar a la IA</span>
+        <p>Respuestas de una IA a problemas de matemáticas, lógica y lectura. Unas están bien y otras tienen un error en una línea: decides con una prueba, no por corazonada.</p>
         ${selectorAreas()}
         ${retomar}
         <div class="acciones">
           <button type="button" class="boton principal" data-accion="empezar">Empezar</button>
+          <button type="button" class="boton" data-accion="demo">Ver la demo (${E.banco.demo.length} casos)</button>
           <button type="button" class="boton texto" data-accion="ver-patrones">Ver mis patrones</button>
         </div>
-        <p class="sub">Sin cuenta ni contraseña. Tu avance se guarda solo en este dispositivo.</p>
-        <button type="button" class="boton texto" data-accion="borrar-datos">Borrar mis datos de este dispositivo</button>
       </div>
       <div class="acciones">
-        <button type="button" class="boton texto" data-accion="docente">Soy docente: ver el tablero del grupo</button>
+        <button type="button" class="boton" data-accion="mi-codigo">Mi código para el docente</button>
+        <button type="button" class="boton texto" data-accion="borrar-datos">Borrar mis datos de este dispositivo</button>
+      </div>
+      <div class="tarjeta">
+        <span class="etiqueta">Para docentes</span>
+        <div class="acciones">
+          <button type="button" class="boton" data-accion="tablero">Tablero de mi grupo${enTablero ? ` (${enTablero})` : ""}</button>
+          <button type="button" class="boton texto" data-accion="docente">Ver un grupo de ejemplo</button>
+        </div>
       </div>`;
   },
 
@@ -1123,6 +1177,8 @@ const PANTALLAS = {
 // ---------------------------------------------------------------------------
 
 function render(cambioDePantalla) {
+  // Con un módulo abierto, la pantalla es suya: la app no la repinta.
+  if (E.pantalla === "modulo") return;
   // Si el teléfono no dejó guardar (memoria llena, navegación privada o bloqueado), se dice una vez por pantalla.
   const sinGuardar = E.sinGuardar && E.pantalla !== "hoja"
     ? '<div class="aviso error no-imprimir" role="status"><strong>Este teléfono no deja guardar.</strong>La ronda sigue, pero lo que hagas se pierde al cerrar la página. Puede ser la memoria llena o una ventana privada.</div>' : "";
@@ -1158,7 +1214,9 @@ raiz.addEventListener("click", (evento) => {
     case "borrar-datos": {
       // Teléfonos compartidos: cada alumno puede borrar lo suyo (auditoría de Carbon, 26-nov).
       const claves = [...new Set([M.claveDeAlumno(E.grupo, E.lista), claveVieja()])];
-      const todas = claves.flatMap((k) => [k, `${k}:registros`, `${k}:pendiente`]);
+      // Retos, diagnóstico y textos en cola se guardan por teléfono, no por alumno: también se borran.
+      const delTelefono = ["aithena:retos", "aithena:diagnosticos", "aithena:cola-lector", "aithena:respuestas-lector"];
+      const todas = [...claves.flatMap((k) => [k, `${k}:registros`, `${k}:pendiente`]), ...delTelefono];
       if (!todas.some((k) => almacen.leer(k) !== null)) {
         E.aviso = "sin-datos";
         render(false);
@@ -1166,7 +1224,7 @@ raiz.addEventListener("click", (evento) => {
       }
       const grupo = (E.grupo || "").trim().toUpperCase();
       const quien = `${grupo ? `el grupo ${grupo}, ` : ""}número de lista ${(E.lista || "").trim() || "sin número"}`;
-      if (!window.confirm(`¿Borrar de este teléfono todo lo guardado con ${quien}? Se borran tu avance, tus patrones y tus explicaciones, y no se pueden recuperar.`)) break;
+      if (!window.confirm(`¿Borrar de este teléfono todo lo guardado con ${quien}? Se borran tu avance, tus patrones, tus explicaciones, tus retos y tu diagnóstico, y no se pueden recuperar.`)) break;
       for (const k of todas) almacen.borrar(k);
       const ultimo = almacen.leer("aithena:ultimo");
       if (ultimo && M.claveDeAlumno(ultimo.grupo, ultimo.lista) === claves[0]) almacen.borrar("aithena:ultimo");
@@ -1175,6 +1233,11 @@ raiz.addEventListener("click", (evento) => {
       render(false);
       break;
     }
+    case "abrir-diagnostico": abrirModulo(abrirBrujula, { alRetos: abrirLosRetos }); break;
+    case "abrir-retos": abrirLosRetos(); break;
+    case "abrir-taller": abrirModulo(abrirTaller); break;
+    case "mi-codigo": abrirModulo(abrirMiCodigo); break;
+    case "tablero": abrirModulo(abrirTablero); break;
     case "area": E.area = valor; render(false); break;
     case "hoja": ir("hoja"); break;
     case "imprimir": imprimir(valor); break;
@@ -1360,6 +1423,15 @@ async function cargar() {
       E.lista = String(ultimo.lista ?? "");
     }
     E.ocultarSimulados = almacen.leer("aithena:ocultar-simulados") === true;
+    // Textos que esperaban red para que Claude los leyera: se mandan ahora y cada vez que vuelve la señal.
+    procesarCola().catch(() => {});
+    window.addEventListener("online", () => procesarCola().catch(() => {}));
+    // La app se abrió desde el QR de un alumno (#docente=...): se guarda en el tablero de este teléfono.
+    const recibido = recibirDesdeUrl();
+    if (recibido) {
+      abrirModulo(abrirTablero, { recibido });
+      return;
+    }
     const enlace = colaDelEnlace();
     if (enlace) {
       E.clave = null;
