@@ -92,7 +92,10 @@ test("una clave rechazada (401/403) es «clave_rechazada», y verificarClave lo 
   const falla = (e) => ({ Anthropic, client: { models: { list: async () => { throw e; } } } });
   assert.deepEqual(await verificarClave({ cliente: falla(new AuthenticationError()) }), { ok: false, motivo: "clave_rechazada" });
   assert.deepEqual(await verificarClave({ cliente: falla(new APIConnectionError()) }), { ok: false, motivo: "red" });
-  assert.deepEqual(await verificarClave({ cliente: { Anthropic, client: { models: { list: async () => ({ data: [] }) } } } }), { ok: true });
+  const opciones = [];
+  assert.deepEqual(await verificarClave({ cliente: { Anthropic, client: { models: { list: async (p, o) => { opciones.push(o); return { data: [] }; } } } } }), { ok: true });
+  // El límite corto va en esa petición, no en el cliente que comparten las rutas.
+  assert.deepEqual(opciones, [{ timeout: 8_000, maxRetries: 0 }]);
   // La ruta de escritura con la clave rechazada responde lo mismo, sin reintentar.
   let llamadas = 0;
   const rechaza = { Anthropic, client: { beta: { messages: { create: async () => { llamadas += 1; throw new AuthenticationError(); } } } } };

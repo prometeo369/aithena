@@ -17,7 +17,9 @@ export { quitarDatosPersonales };
 // peticiones exactas de esta ruta, 10 textos × 3 repeticiones por modelo, mandadas con `claude -p`:
 // - Sonnet 5.5 y Opus 5.5: 30 de 30 respuestas pasan el validador al primer intento. Eligen la misma
 //   prioridad en 9 de 10 textos (en el camino a la escuela, Opus pide precisión y Sonnet, 2 de 3 veces,
-//   propósito). Sonnet cuesta cerca de 44 % de lo que cuesta Opus por llamada.
+//   propósito). Sonnet cuesta la mitad por token ($2/$10 por millón contra $4/$20): unos 0.007 USD por
+//   lectura a precio de lista, con unos 1,100 tokens de entrada propios de la ruta (sin los 1,836 que
+//   `claude -p` pone por su cuenta, medidos aparte) y unos 480 de salida.
 // - Haiku 5.5: 25 de 30. Además rechaza el reto de la marea roja 3 de 3 veces (clasificador «bio»: habla
 //   de toxinas en mariscos) y no tiene respaldo en el servidor.
 // Se cambia sin tocar el código con la variable CLAUDE_MODELO (por ejemplo, claude-opus-5-5).

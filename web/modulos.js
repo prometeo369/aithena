@@ -193,7 +193,7 @@ function bloqueLector() {
   // Sin clave, sin paquete o con la clave rechazada, la lectura no va a llegar nunca en esta computadora:
   // decirlo así, y no «esta vez no llegó», que sonaba a falla (primera prueba con la API real, 27-nov).
   if (R.lector?.estado === "no" && LECTOR_APAGADO.has(R.lector.motivo)) {
-    return `<div class="tarjeta lector-claude"><p class="sub">La lectura de ${esc(e.lector)} con Claude está apagada en esta computadora. Las preguntas de arriba salen de tu teléfono y no necesitan internet.</p></div>`;
+    return `<div class="tarjeta lector-claude"><p class="sub">La lectura de ${esc(e.lector)} con Claude está apagada en esta computadora. Las preguntas de arriba salen de la app y no necesitan internet.</p></div>`;
   }
   // Sin servicio, con una respuesta que el validador rechazó, o mandado desde la cola sin respuesta útil:
   // la tarjeta ya no desaparece ni se queda en «Sin internet» (auditoría de Carbon N-06).

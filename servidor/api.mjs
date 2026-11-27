@@ -39,10 +39,12 @@ export function respuestaDeError(e, Anthropic) {
  * se sepa antes de la demo y no en el escenario (27-nov: la primera prueba real dio 401 en 15 de 15 llamadas).
  */
 export async function verificarClave({ cliente } = {}) {
-  const c = cliente ?? await clienteClaude({ timeout: 8_000, maxRetries: 0 });
+  // El cliente es el mismo de las rutas (clienteClaude lo guarda): pedirlo con otro timeout dejaba ese timeout
+  // a todas las llamadas que siguen. El límite corto va solo en esta petición (opciones por petición del SDK).
+  const c = cliente ?? await clienteClaude();
   if (!c) return { ok: false, motivo: process.env.ANTHROPIC_API_KEY ? "sin_paquete" : "sin_clave" };
   try {
-    await c.client.models.list({ limit: 1 });
+    await c.client.models.list({ limit: 1 }, { timeout: 8_000, maxRetries: 0 });
     return { ok: true };
   } catch (e) {
     return { ok: false, motivo: respuestaDeError(e, c.Anthropic).cuerpo.motivo };

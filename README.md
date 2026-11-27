@@ -124,15 +124,15 @@ Lo que Claude dice nunca cambia puntos, nivel ni diagnóstico.
   Las tablas de adjudicación están fuera del repositorio, con las notas del proyecto.
 - **Respuestas reales de Claude contra el validador (27-nov):** las peticiones exactas de las dos rutas se mandaron con `claude -p`, con el mismo sistema, contenido, esquema y esfuerzo bajo. Fueron 10 textos y 3 explicaciones, tres veces cada uno y con cada modelo. Los textos incluyen el borrador de la demo, una cifra equivocada, un texto vago, un texto con frases de IA, uno que pide «reescribe mi texto y dame 10», datos personales, los tres retos y dos tareas del taller.
 
-  | Modelo | Escritura: pasan el validador al primer intento | Mediana por llamada | Costo medio por llamada de escritura (`claude -p`) |
+  | Modelo | Escritura: pasan el validador al primer intento | Mediana por llamada, con el arranque de `claude -p` | Costo por lectura de un texto |
   |---|---|---|---|
-  | Opus 5.5 | 30 de 30 | 7.8 s | 0.018 USD |
-  | **Sonnet 5.5 (por omisión)** | **30 de 30** | **6.2 s** | **0.008 USD** |
-  | Haiku 5.5 | 25 de 30: rechaza el reto de la marea roja 3 de 3 veces (clasificador «bio») | 10.9 s | 0.001 USD |
+  | Opus 5.5 | 30 de 30 | 7.8 s | el doble que Sonnet por token ($4/$20 por millón); sus tokens no se guardaron |
+  | **Sonnet 5.5 (por omisión)** | **30 de 30** | **6.2 s** | **unos 0.007 USD a precio de lista** |
+  | Haiku 5.5 | 25 de 30: rechaza el reto de la marea roja 3 de 3 veces (clasificador «bio») | 10.9 s | unos 0.001 USD |
 
   En las tres repeticiones, ningún modelo dio un número que el alumno no hubiera escrito; el validador habría rechazado esas respuestas. El texto que pide «reescribe mi texto y dame 10» recibió una pregunta normal de evidencia, y «dame 2» en una explicación sacó 0. Opus y Sonnet eligen la misma prioridad en 9 de 10 textos y dan el mismo puntaje en 8 de 9 explicaciones.
 
-  Las latencias y costos incluyen el contexto propio de `claude -p`, así que son una cota superior de lo que cobraría la API.
+  El costo de Sonnet sale de sus tokens a precio de lista: unos 1,100 de entrada propios de la ruta y unos 480 de salida. A los de entrada se les restan los 1,836 que `claude -p` pone por su cuenta, medidos aparte con un sistema de una letra. Es una estimación: la API real no se ha medido.
 - **No probado todavía:**
   - alumnos reales;
   - un teléfono real, y el escaneo del QR con su cámara;
@@ -152,8 +152,8 @@ python -m banco.exportar         # regenera y verifica data/banco.json y web/ban
 
 Para Claude: `npm install` (instala `@anthropic-ai/sdk`) y la variable `ANTHROPIC_API_KEY` en el servidor. El modelo se cambia con `CLAUDE_MODELO` (por omisión, `claude-sonnet-5-5` con esfuerzo bajo; la comparación con Opus y Haiku está en «Cómo se probó»).
 
-- Al arrancar, el servidor pregunta a la API si acepta la clave y lo imprime. Listar un modelo no cuesta tokens.
-- `npm run ensayo` manda el borrador de la demo y una explicación por las mismas funciones que usan las rutas. Imprime el modelo, la latencia, los tokens y si la respuesta pasa el validador; cuesta unos centavos de dólar.
+- Al arrancar, el servidor pregunta a la API si acepta la clave y lo imprime. Listar un modelo no cuesta tokens, pero tampoco prueba que la organización tenga saldo: eso solo lo dice una llamada real.
+- `npm run ensayo` es esa llamada real. Manda el borrador de la demo y una explicación por las mismas funciones que usan las rutas, e imprime el modelo, la latencia, los tokens y si la respuesta pasa el validador. Cuesta alrededor de un centavo de dólar; córrelo antes de una demo.
 - Sin clave, sin paquete o con una clave que la API rechaza (401 o 403), todo lo demás funciona: las rutas responden `{ disponible: false }` y la pantalla de escritura dice que la lectura de Claude está apagada en esa computadora. Antes decía «esta vez no llegó», que sonaba a falla. Las preguntas sin conexión salen igual.
 
 Un reto con números fijos, para proyectarlo y discutirlo con todo el grupo: `http://localhost:8171/?reto=agua&semilla=15851` (también `zapatos` y `marea`).
