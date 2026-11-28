@@ -38,7 +38,39 @@ export const GRAFO = {
   L4: { nombre: "Leer gráficas y tablas", grado: 6, pre: ["L2"] },
   L5: { nombre: "Pasar del texto a un modelo (barra, recta, ecuación)", grado: 7, pre: ["L3"] },
   L6: { nombre: "Explicar por escrito en pocas frases", grado: 6, pre: ["L3"] },
+  // 28-nov: el grafo crece a tres ejes. Matemáticas sigue con medida, datos y azar; Español entra con lo que
+  // pide Lengua en secundaria y más falla en lectura; la integración son los temas donde leer y calcular son
+  // la misma tarea (los L de arriba y los I de abajo).
+  M17: { nombre: "Área y perímetro en figuras y planos", grado: 6, pre: ["M3", "M4"] },
+  M18: { nombre: "Volumen y capacidad", grado: 7, pre: ["M17", "M10"] },
+  M19: { nombre: "Media, mediana y moda", grado: 7, pre: ["M3", "M4", "L4"] },
+  M20: { nombre: "Probabilidad simple como frecuencia", grado: 7, pre: ["M7", "M10", "L4"] },
+  E1: { nombre: "Idea principal y propósito del texto", grado: 5, pre: [] },
+  E2: { nombre: "Puntuación que cambia el sentido", grado: 6, pre: ["E1"] },
+  E3: { nombre: "Conectores de causa, contraste y consecuencia", grado: 6, pre: ["E1"] },
+  E4: { nombre: "Inferencia a partir de pistas del texto", grado: 7, pre: ["E1", "E3"] },
+  E5: { nombre: "Hecho u opinión", grado: 6, pre: ["E1", "L2"] },
+  E6: { nombre: "Quién dice qué: fuentes y voces citadas", grado: 7, pre: ["E2", "E5"] },
+  E7: { nombre: "Precisión: datos en vez de vaguedades", grado: 7, pre: ["E5", "L3"] },
+  E8: { nombre: "Resumir sin perder lo importante", grado: 7, pre: ["E1", "E3", "L6"] },
+  E9: { nombre: "Argumento: tesis, razones y contraargumento", grado: 8, pre: ["E4", "E6"] },
+  E10: { nombre: "Escribir para un lector: registro y propósito", grado: 8, pre: ["E2", "E8"] },
+  I1: { nombre: "Argumentar con datos", grado: 9, pre: ["E7", "E9", "L4", "M11", "M19"] },
+  I2: { nombre: "Detectar el error en un razonamiento de una IA", grado: 8, pre: ["E4", "E7", "L5", "M11"] },
+  I3: { nombre: "Estimar antes de calcular y comprobar", grado: 7, pre: ["E5", "L3", "M7", "M17"] },
+  I4: { nombre: "Gráficas que engañan: escala y eje cortado", grado: 8, pre: ["E5", "L4", "M11"] },
+  I5: { nombre: "Riesgo y probabilidad en un aviso oficial", grado: 8, pre: ["E6", "L2", "M11", "M20"] },
+  I6: { nombre: "Decidir con costos y una cláusula", grado: 9, pre: ["E3", "L5", "M11", "M15"] },
 };
+/** Eje de cada tema: «ma» (matemáticas), «es» (español) o «int» (donde leer y calcular son la misma tarea). */
+export const EJE = (k) => (k[0] === "M" ? "ma" : k[0] === "E" ? "es" : "int");
+/**
+ * Temas fuera de la escala global: español, integración y la lectura que el diagnóstico no mide (L4-L6). La
+ * habilidad global θ_g se calibra con matemáticas; si un acierto de español la moviera, un alumno fuerte en
+ * matemáticas vería español «dominado» sin haberlo contestado y el CUSUM mezclaría caídas de dos ejes
+ * (Gemini Neon XHigh, 28-nov). Su respuesta mueve solo su propio θ_k, y su probabilidad no usa θ_g.
+ */
+export const FUERA_DE_ESCALA = (k) => /^[EI]\d/.test(k) || k === "L4" || k === "L5" || k === "L6";
 
 export const dificultadSemilla = (grado) => 0.5 * (grado - 6);
 const sigma = (z) => 1 / (1 + Math.exp(-z));
@@ -63,7 +95,8 @@ function nodo(m, k) {
 /** P de acertar: c + (1 − c) σ(θ_g + θ_k − d). c = 1/opciones en opción múltiple, 0 en respuesta abierta. */
 export function probabilidad(m, k, d, c = 0) {
   const t = m.nodos[k]?.theta ?? 0;
-  return c + (1 - c) * sigma(m.g.theta + t - d);
+  const g = FUERA_DE_ESCALA(k) ? 0 : m.g.theta;
+  return c + (1 - c) * sigma(g + t - d);
 }
 
 /** Descendientes de un nodo (los que lo tienen como prerrequisito, directo o no). */
@@ -99,9 +132,12 @@ export function registrar(m, { nodo: k, d, y, c = 0, ahora = Date.now(), propaga
   const antesK = nk.theta;
   const P = probabilidad(m, k, d, c);
   const e = y - P;
-  m.g.theta += U(m.g.n) * e;
+  const fuera = FUERA_DE_ESCALA(k);
+  if (!fuera) {
+    m.g.theta += U(m.g.n) * e;
+    m.g.n += 1;
+  }
   nk.theta += GAMMA * U(nk.n) * e;
-  m.g.n += 1;
   nk.n += 1;
   if (y) nk.aciertos += 1; else nk.errores += 1;
   nk.ultimo = ahora;
@@ -119,7 +155,7 @@ export function registrar(m, { nodo: k, d, y, c = 0, ahora = Date.now(), propaga
   m.respuestas += 1;
   // CUSUM hacia abajo (D8): r recortado a [−3, 3]; alarma si S > h con al menos nMin respuestas (CUSUM). No corre en
   // el diagnóstico inicial: ahí todavía no hay un nivel calibrado contra el cual medir caídas (F-14).
-  if (propagar) return { P, alarma: false };
+  if (propagar || fuera) return { P, alarma: false };
   // Durante una racha, el residuo se mide contra el nivel de antes de la racha (el ancla), no contra el de
   // Elo: Elo baja con cada error y se come la caída, y así S se quedaba cerca de 2 aun con 12 errores
   // seguidos (medido el 27-nov en practica.test.js). Un CUSUM vigila contra una base fija.

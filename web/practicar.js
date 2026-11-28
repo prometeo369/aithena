@@ -58,10 +58,10 @@ export function cerrarPractica() {
 /** Solo lectura, para las pruebas de navegador: la pregunta en pantalla. */
 export const itemActual = () => (P?.activo && P.pantalla === "item" ? { ...P.item } : null);
 
-export function abrirPractica(nodo, { alSalir, semilla = null } = {}) {
+export function abrirPractica(nodo, { alSalir, semilla = null, preferidos = null } = {}) {
   raiz = nodo;
   salir = alSalir ?? (() => {});
-  P = { activo: true, pantalla: "intro", semilla: Number.isInteger(semilla) ? semilla : null };
+  P = { activo: true, pantalla: "intro", semilla: Number.isInteger(semilla) ? semilla : null, preferidos };
   if (!montado) montar();
   pintar(true);
 }
@@ -71,7 +71,8 @@ function empezar() {
   P.m = modeloDelAlumno(P.quien);
   const diag = diagnosticoDe(P.quien);
   const semilla = P.semilla ?? ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0);
-  P.s = sesionNueva(P.m, { semilla, preferidos: diag?.empezar ?? [] });
+  // Un tema pedido desde el mapa de conexiones o «Practicar español» va primero; si no, lo del diagnóstico.
+  P.s = sesionNueva(P.m, { semilla, preferidos: P.preferidos ?? diag?.empezar ?? [] });
   siguiente();
 }
 

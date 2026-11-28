@@ -16,9 +16,13 @@
 //
 // Sin etiquetas: el alumno ve qué sigue y cuándo repasar, nunca un puntaje ni un «tipo de alumno».
 
-import { GRAFO, ancestros, deshacerCaida, dificultadSemilla, frontera, modeloNuevo, pDominio, probabilidad, recuerdo, registrar, vidaMedia, azar } from "./modelo.js";
-import { GENERADORES, esCorrecta } from "./diagnostico.js";
+import { FUERA_DE_ESCALA, GRAFO, ancestros, deshacerCaida, dificultadSemilla, frontera, modeloNuevo, pDominio, probabilidad, recuerdo, registrar, vidaMedia, azar } from "./modelo.js";
+import { GENERADORES as DEL_DIAGNOSTICO, esCorrecta } from "./diagnostico.js";
+import { NUEVOS } from "./generadores_nuevos.js";
 import { claveDeAlumno } from "./motor.js";
+
+// Los generadores del diagnóstico (M1-M16, L1-L6) y los de los temas del 28-nov (M17-M20, E, I).
+const GENERADORES = { ...DEL_DIAGNOSTICO, ...NUEVOS };
 
 export const POR_SESION = 10;
 /**
@@ -80,14 +84,27 @@ export function fusionarDiagnostico(guardado, deDiagnostico) {
   return m;
 }
 
-/** Los temas que se practican hoy: la frontera con generador, primero los que se prefieran. */
+/**
+ * Los temas que se practican hoy: la frontera con generador, primero los que se prefieran. Sin preferidos,
+ * solo temas de la escala global (matemáticas y L1-L3): el CUSUM vigila ese eje. Español e integración entran
+ * cuando se piden (la tarjeta «Practicar español» o un tema del mapa de conexiones).
+ */
 export function objetivosDe(m, preferidos = []) {
   const f = frontera(m, { estricto: false }).filter((k) => CON_GENERADOR.includes(k));
-  const pref = preferidos.filter((k) => f.includes(k));
-  const xs = [...pref, ...f.filter((k) => !pref.includes(k))].slice(0, 2);
+  const pref = preferidos.filter((k) => f.includes(k) || (FUERA_DE_ESCALA(k) && CON_GENERADOR.includes(k)));
+  // Lo pedido marca el eje: si son temas de español o integración, se completa con otros del mismo eje (la
+  // primera prueba en Chromium mezclaba una pregunta de matemáticas en «Practicar español», 28-nov).
+  const delEje = pref.length > 0 && pref.every(FUERA_DE_ESCALA);
+  const xs = [...pref, ...f.filter((k) => !pref.includes(k) && (delEje ? FUERA_DE_ESCALA(k) : !FUERA_DE_ESCALA(k)))].slice(0, 2);
   if (xs.length) return xs;
   // Todo lo medido está dominado: lo que sigue son los temas con menos dominio.
   return [...CON_GENERADOR].sort((a, b) => pDominio(m, a) - pDominio(m, b)).slice(0, 2);
+}
+
+/** Los dos temas de español o integración que siguen para este alumno (frontera fuera de la escala global). */
+export function temasDeEspanol(m) {
+  const f = frontera(m, { estricto: false }).filter((k) => CON_GENERADOR.includes(k) && FUERA_DE_ESCALA(k));
+  return (f.length ? f : CON_GENERADOR.filter(FUERA_DE_ESCALA).sort((a, b) => pDominio(m, a) - pDominio(m, b))).slice(0, 2);
 }
 
 export function sesionNueva(m, { semilla = 1, preferidos = [], ahora = Date.now() } = {}) {
