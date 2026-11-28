@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node --test web/motor.test.js web/visual.test.js web/escritura.test.js web/retos.test.js web/diagnostico.test.js web/practica.test.js web/lector.test.js web/cerebro.test.js web/docente.test.js web/taller.test.js servidor/calificar.test.mjs servidor/escritura.test.mjs servidor/local.test.mjs web/tlacuache.test.js servidor/tutor.test.mjs web/sincronizar.test.js servidor/progreso.test.mjs",
+    "test": "node --test web/motor.test.js web/visual.test.js web/escritura.test.js web/retos.test.js web/diagnostico.test.js web/practica.test.js web/lector.test.js web/cerebro.test.js web/docente.test.js web/taller.test.js servidor/calificar.test.mjs servidor/escritura.test.mjs servidor/local.test.mjs web/tlacuache.test.js servidor/tutor.test.mjs web/sincronizar.test.js servidor/progreso.test.mjs web/ruta.test.js",
     "local": "node servidor/local.mjs",
     "local:red": "node servidor/local.mjs --red",
     "ensayo": "node servidor/ensayo.mjs"

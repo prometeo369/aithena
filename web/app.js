@@ -13,6 +13,8 @@ import { abrirTlacuache, cerrarTlacuache, montarCompanero } from "./tlacuache.js
 import { claveModelo, temasDeEspanol } from "./practica.js";
 import { procesarCola } from "./lector.js";
 import { GRAFO } from "./modelo.js";
+import { abrirRuta, cerrarRuta } from "./ruta.js";
+import { claveRacha, diaLocal, htmlSemana, rachaDelAlumno } from "./racha.js";
 
 const raiz = document.getElementById("app");
 const barraEstado = document.getElementById("estado");
@@ -143,6 +145,7 @@ function cerrarModulos() {
   cerrarPractica();
   cerrarCerebro();
   cerrarTlacuache();
+  cerrarRuta();
 }
 
 function abrirModulo(abrir, opciones = {}) {
@@ -682,8 +685,11 @@ const PANTALLAS = {
     // Portada (28-nov, pedido del dueño: «explicar de forma clara y simple qué y por qué. Convencer», con menos
     // clics y menos texto). Auditada con Gemini Neon High: el reto como botón principal (convence en un clic),
     // y «Revisar a la IA» al centro, porque es lo que distingue a AIthena.
+    // Con diagnóstico, el segundo botón es la ruta del día (ruta.js) y la semana va en una línea sobria debajo
+    // (racha.js): días con práctica de esta semana, sin días seguidos que se pierdan (28-nov).
+    const racha = hoy?.length ? rachaDelAlumno(almacen.leer("aithena:ultimo") ?? {}) : null;
     const segundo = hoy?.length
-      ? `<button type="button" class="boton" data-accion="abrir-practica">Sigue donde vas: ${esc(hoy.map((k) => GRAFO[k].nombre.toLowerCase()).join(" y "))}</button>`
+      ? `<button type="button" class="boton" data-accion="abrir-ruta">Tu práctica de hoy <span class="boton-nota">${racha.ruta === diaLocal() ? "hecha" : "10 min"}</span></button>`
       : '<button type="button" class="boton" data-accion="abrir-diagnostico">Ubicar mi nivel <span class="boton-nota">12 min</span></button>';
     return `
       ${avisos[E.aviso] ?? ""}
@@ -696,6 +702,7 @@ const PANTALLAS = {
           <a class="boton principal grande" href="?reto=agua&amp;semilla=15851">Probar un reto ahora</a>
           ${segundo}
         </div>
+        ${racha ? htmlSemana(racha) : ""}
       </section>
       <section class="pasos-inicio" aria-label="Tres formas de entrenar">
         <h2>Tres formas de entrenar</h2>
@@ -1239,7 +1246,7 @@ raiz.addEventListener("click", (evento) => {
       const claves = [...new Set([M.claveDeAlumno(E.grupo, E.lista), claveVieja()])];
       // Retos, diagnóstico, práctica y textos en cola se guardan por teléfono, no por alumno: también se borran.
       const delTelefono = ["aithena:retos", "aithena:diagnosticos", "aithena:practicas", "aithena:cola-lector", "aithena:respuestas-lector"];
-      const todas = [...claves.flatMap((k) => [k, `${k}:registros`, `${k}:pendiente`]), claveModelo(E.grupo, E.lista), ...delTelefono];
+      const todas = [...claves.flatMap((k) => [k, `${k}:registros`, `${k}:pendiente`]), claveModelo(E.grupo, E.lista), claveRacha(E.grupo, E.lista), ...delTelefono];
       if (!todas.some((k) => almacen.leer(k) !== null)) {
         E.aviso = "sin-datos";
         render(false);
@@ -1258,6 +1265,7 @@ raiz.addEventListener("click", (evento) => {
     }
     case "abrir-diagnostico": abrirModulo(abrirBrujula, { alRetos: abrirLosRetos, alPracticar: abrirLaPractica }); break;
     case "abrir-practica": abrirLaPractica(); break;
+    case "abrir-ruta": abrirModulo(abrirRuta, { alRevisar: () => empezar(false) }); break;
     case "abrir-cerebro": abrirModulo(abrirCerebro, { alPracticar: (tema) => abrirModulo(abrirPractica, tema ? { preferidos: [tema] } : {}), modelo: () => modeloDelAlumno() }); break;
     case "abrir-tlacuache": abrirModulo(abrirTlacuache, { modelo: () => modeloDelAlumno() }); break;
     case "abrir-practica-es": abrirModulo(abrirPractica, { preferidos: temasDeEspanol(modeloDelAlumno()) }); break;

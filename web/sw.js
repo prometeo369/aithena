@@ -7,7 +7,7 @@
 //
 // Al agregar un archivo a web/, agrégalo a ESENCIALES y sube VERSION: una prueba de Node lo exige.
 
-const VERSION = "aithena-2026-11-28-11";
+const VERSION = "aithena-2026-11-28-13";
 const ESENCIALES = [
   "./",
   "index.html",
@@ -39,12 +39,16 @@ const ESENCIALES = [
   "cerebro.js",
   "generadores_nuevos.js",
   "banco_lectura.js",
+  "banco_prepa.js",
   "estilos.css",
   "modulos.css",
   "cerebro.css",
   "tlacuache.js",
   "tlacuache_figuras.js",
   "tlacuache.css",
+  "ruta.js",
+  "racha.js",
+  "ruta.css",
   "banco.json",
   "manifest.webmanifest",
   "icono-192.png",

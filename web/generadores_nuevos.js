@@ -6,6 +6,7 @@
 
 import { GRAFO, dificultadSemilla } from "./modelo.js";
 import { BANCO_LECTURA } from "./banco_lectura.js";
+import { BANCO_PREPA } from "./banco_prepa.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 const elegir = (rng, l) => l[Math.floor(rng() * l.length)];
@@ -197,7 +198,8 @@ export const NUEVOS = {
 };
 
 // Los temas de lectura (E) e integración (I): un reactivo escrito por tema, elegido con la semilla.
-for (const [nodo, reactivos] of Object.entries(BANCO_LECTURA)) {
+// Los de preparatoria y vida diaria (P, V, E11, E12) usan la misma forma (banco_prepa.js).
+for (const [nodo, reactivos] of Object.entries({ ...BANCO_LECTURA, ...BANCO_PREPA })) {
   if (!reactivos?.length) continue;
   NUEVOS[nodo] = (rng) => {
     const r = elegir(rng, reactivos);

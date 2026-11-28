@@ -217,8 +217,8 @@ const PANTALLAS = {
       ${r.alertas.length ? `<p class="sub">También costó ${esc(conY(r.alertas.map((a) => nombre(a.base).toLowerCase())))}, que ya dominabas. Tu código para el docente lo lleva, para que lo repasen juntos.</p>` : ""}
       <div class="tarjeta destacado"><p><strong>La próxima vez:</strong> ${esc(conY(r.siguiente.map((k) => nombre(k).toLowerCase())))}.</p></div>
       <div class="acciones">
-        <button type="button" class="boton principal" data-p="otra">Otra ronda</button>
-        <button type="button" class="boton texto" data-p="salir">Volver al inicio</button>
+        <button type="button" class="boton principal" data-p="salir">Volver al inicio</button>
+        <button type="button" class="boton texto" data-p="otra">Otra ronda</button>
       </div>`;
   },
 };

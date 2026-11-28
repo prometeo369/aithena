@@ -61,16 +61,38 @@ export const GRAFO = {
   I4: { nombre: "Gráficas que engañan: escala y eje cortado", grado: 8, pre: ["E5", "L4", "M11"] },
   I5: { nombre: "Riesgo y probabilidad en un aviso oficial", grado: 8, pre: ["E6", "L2", "M11", "M20"] },
   I6: { nombre: "Decidir con costos y una cláusula", grado: 9, pre: ["E3", "L5", "M11", "M15"] },
+  // 28-nov, tarde: el grafo llega a preparatoria (P, grados 10 a 12) y a lo que casi nadie enseña y se usa toda la
+  // vida (V, y dos de Español: falacias y sesgos). Reactivos en banco_prepa.js.
+  E11: { nombre: "Falacias al argumentar", grado: 9, pre: ["E9"] },
+  E12: { nombre: "Sesgos: confirmación, anclaje y superviviente", grado: 10, pre: ["E11", "E4"] },
+  P1: { nombre: "Función lineal: la pendiente como tasa", grado: 10, pre: ["M16"] },
+  P2: { nombre: "Sistemas de dos ecuaciones", grado: 10, pre: ["M15", "M16"] },
+  P3: { nombre: "Función cuadrática: áreas y trayectorias", grado: 10, pre: ["M16", "M17"] },
+  P4: { nombre: "Crecimiento exponencial: multiplicar, no sumar", grado: 10, pre: ["M11", "M16"] },
+  P5: { nombre: "Logaritmo: cuántas veces se multiplica", grado: 11, pre: ["P4"] },
+  P6: { nombre: "Trigonometría en el triángulo rectángulo", grado: 10, pre: ["M10", "M15", "M17"] },
+  P7: { nombre: "Tasa de cambio: la idea de la derivada", grado: 12, pre: ["P1", "P3"] },
+  P8: { nombre: "Correlación no es causalidad", grado: 10, pre: ["M19", "E4"] },
+  V1: { nombre: "Interés compuesto y deuda de tarjeta (CAT)", grado: 10, pre: ["M11", "P4"] },
+  V2: { nombre: "Inflación y poder de compra", grado: 10, pre: ["M11"] },
+  V3: { nombre: "Estimar órdenes de magnitud", grado: 9, pre: ["I3", "M3"] },
+  V4: { nombre: "Falsos positivos y tasa base", grado: 11, pre: ["M20", "M11"] },
+  V5: { nombre: "Riesgo relativo contra riesgo absoluto", grado: 10, pre: ["I5"] },
+  V6: { nombre: "La letra chica de un contrato", grado: 10, pre: ["I6", "E6"] },
+  V7: { nombre: "Presupuesto personal", grado: 9, pre: ["M11", "L4"] },
+  V8: { nombre: "Leer un recibo de luz", grado: 9, pre: ["L2", "M11"] },
 };
 /** Eje de cada tema: «ma» (matemáticas), «es» (español) o «int» (donde leer y calcular son la misma tarea). */
-export const EJE = (k) => (k[0] === "M" ? "ma" : k[0] === "E" ? "es" : "int");
+export const EJE = (k) => (k[0] === "M" || k[0] === "P" ? "ma" : k[0] === "E" ? "es" : "int");
 /**
  * Temas fuera de la escala global: español, integración y la lectura que el diagnóstico no mide (L4-L6). La
  * habilidad global θ_g se calibra con matemáticas; si un acierto de español la moviera, un alumno fuerte en
  * matemáticas vería español «dominado» sin haberlo contestado y el CUSUM mezclaría caídas de dos ejes
  * (Gemini Neon XHigh, 28-nov). Su respuesta mueve solo su propio θ_k, y su probabilidad no usa θ_g.
  */
-export const FUERA_DE_ESCALA = (k) => /^[EI]\d/.test(k) || k === "L4" || k === "L5" || k === "L6";
+// P y V también quedan fuera (28-nov, tarde): el diagnóstico no los mide, así que no calibran θ_g ni entran al
+// CUSUM, y un alumno fuerte en secundaria no ve preparatoria encendida sin haberla contestado.
+export const FUERA_DE_ESCALA = (k) => /^[EIPV]\d/.test(k) || k === "L4" || k === "L5" || k === "L6";
 
 export const dificultadSemilla = (grado) => 0.5 * (grado - 6);
 const sigma = (z) => 1 / (1 + Math.exp(-z));

@@ -30,15 +30,15 @@
 }
 @keyframes viaja { to { stroke-dashoffset: 0; } }
 
-.cerebro-svg .neurona { cursor: pointer; outline: none; }
-.cerebro-svg .neurona .soma { fill: var(--apagado); stroke: rgba(200, 210, 240, 0.25); stroke-width: 1; transition: fill 0.3s; }
-.cerebro-svg .neurona.conectado .soma { fill: var(--luz); stroke: #fff; stroke-width: 1.2; filter: url(#brillo); }
-.cerebro-svg .neurona.olvidando .soma { fill: var(--luz); opacity: 0.4; }
-.cerebro-svg .neurona.frontera .soma { fill: #0a0e1a; stroke: var(--luz); stroke-width: 2.4; animation: late 1.8s ease-in-out infinite; }
+.cerebro-svg .nodo { cursor: pointer; outline: none; }
+.cerebro-svg .nodo .soma { fill: var(--apagado); stroke: rgba(200, 210, 240, 0.25); stroke-width: 1; transition: fill 0.3s; }
+.cerebro-svg .nodo.conectado .soma { fill: var(--luz); stroke: #fff; stroke-width: 1.2; filter: url(#brillo); }
+.cerebro-svg .nodo.olvidando .soma { fill: var(--luz); opacity: 0.4; }
+.cerebro-svg .nodo.frontera .soma { fill: #0a0e1a; stroke: var(--luz); stroke-width: 2.4; animation: late 1.8s ease-in-out infinite; }
 @keyframes late { 50% { stroke-width: 4; filter: url(#brillo); } }
-.cerebro-svg .neurona.sel .soma, .cerebro-svg .neurona:focus-visible .soma { stroke: #fff; stroke-width: 3.2; }
-.cerebro-svg .etiqueta-neurona { fill: rgba(230, 236, 255, 0.86); font-size: 12.5px; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: #0a0e1a; stroke-width: 3px; }
-.cerebro-svg .neurona.apagado .etiqueta-neurona { fill: rgba(200, 210, 240, 0.5); }
+.cerebro-svg .nodo.sel .soma, .cerebro-svg .nodo:focus-visible .soma { stroke: #fff; stroke-width: 3.2; }
+.cerebro-svg .etiqueta-tema { fill: rgba(230, 236, 255, 0.86); font-size: 12.5px; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: #0a0e1a; stroke-width: 3px; }
+.cerebro-svg .nodo.apagado .etiqueta-tema { fill: rgba(200, 210, 240, 0.5); }
 
 .cerebro-leyenda { list-style: none; padding: 0; margin: 4px 0 12px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.95rem; }
 .cerebro-leyenda li { display: flex; align-items: center; gap: 8px; }
@@ -51,9 +51,37 @@
 .cerebro-panel ul { margin: 0; padding-left: 18px; }
 .cerebro-panel .enlace { background: none; border: 0; padding: 0; color: var(--acento); text-decoration: underline; cursor: pointer; font: inherit; text-align: left; }
 
+/* Bandas por nivel escolar, resaltado de la ruta del tema abierto y filtro (28-nov, tarde). */
+.cerebro-svg .banda { fill: rgba(120, 140, 200, 0.045); stroke: rgba(160, 180, 230, 0.16); stroke-width: 1; }
+.cerebro-svg .banda.b2 { fill: rgba(199, 155, 255, 0.06); }
+.cerebro-svg .titulo-banda { fill: rgba(220, 228, 255, 0.62); font-size: 15px; font-weight: 600; letter-spacing: 0.03em; }
+.cerebro-svg .toque { fill: transparent; }
+.cerebro-svg .nodo.atenuado { opacity: 0.16; }
+.cerebro-svg .fibra.atenuado { opacity: 0.05; }
+.cerebro-svg .fibra.ruta { opacity: 0.95; stroke-width: 2.6; }
+.cerebro-svg .fibra.ruta.antecede { stroke: #ffffff; }
+.cerebro-svg .fibra.ruta.abre { stroke: var(--luz); stroke-dasharray: 6 4; }
+.cerebro-svg .nodo.antecede .soma { stroke: #ffffff; stroke-width: 2.2; }
+.cerebro-svg .nodo.abre .soma { stroke: var(--luz); stroke-width: 2.2; stroke-dasharray: 3 2; }
+.cerebro-filtro { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.cerebro-filtro .chip, .cerebro-lista .chip {
+  min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--borde, #8892b0);
+  background: var(--superficie, transparent); color: inherit; font: inherit; cursor: pointer;
+}
+.cerebro-filtro .chip.activo { background: var(--acento); color: var(--sobre-acento, #fff); border-color: var(--acento); }
+.cerebro-lista { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+.cerebro-lista .chip { min-height: 36px; font-size: 0.92rem; text-align: left; }
+.cerebro-lista .chip.conectado { border-color: #4fd8ff; }
+.cerebro-lista .chip.frontera { border: 2px solid #c79bff; }
+.cerebro-lista .chip.activo { outline: 3px solid var(--acento); }
+@media (max-width: 600px) {
+  .cerebro-svg .titulo-eje, .cerebro-svg .titulo-banda { font-size: 22px; }
+  .cerebro-svg .etiqueta-tema { font-size: 20px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cerebro-svg .pulso { animation: none; stroke-dasharray: none; opacity: 0.6; }
-  .cerebro-svg .neurona.frontera .soma { animation: none; }
+  .cerebro-svg .nodo.frontera .soma { animation: none; }
 }
 
 /* El texto que el alumno lee en un reactivo de Español o de integración. */

@@ -1,4 +1,4 @@
-// cerebro.js: «Tu mapa de conexiones». Cada tema del grafo es una neurona y cada prerrequisito, una fibra.
+// cerebro.js: «Tu mapa de conexiones». Cada tema del grafo es un punto y cada prerrequisito, una conexión.
 // La luz sale del modelo del alumno (modelo.js):
 // - conectado: lo domina y lo recuerda; la neurona y sus fibras brillan fijo.
 // - camino nuevo: sus prerrequisitos ya brillan y él todavía no (la frontera); un pulso de luz viaja por la
@@ -6,8 +6,9 @@
 // - se apaga: lo dominaba, pero pasó tanto tiempo que el recuerdo bajó de la mitad; brilla tenue.
 // - por descubrir: todavía no hay camino encendido que llegue.
 // No es un dibujo de un cerebro real ni dice qué parte del cerebro hace qué: es el mapa de lo que el alumno
-// ya conectó. Español a la izquierda, matemáticas a la derecha y, al centro, los temas donde leer y calcular
-// son la misma tarea.
+// ya conectó. Columnas: español, los temas donde leer y calcular son la misma tarea, y matemáticas. Bandas:
+// primaria, secundaria y preparatoria (28-nov, tarde). Al tocar un tema se resaltan lo que lo sostiene y lo que
+// abre, y lo demás se atenúa.
 
 import { DIA, EJE, FUERA_DE_ESCALA, GRAFO, pDominio, recuerdo } from "./modelo.js";
 import { GENERADORES } from "./diagnostico.js";
@@ -29,25 +30,52 @@ const profundidad = (() => {
   return p;
 })();
 
-/** Posición de cada neurona: columna por eje (español, puente, matemáticas) y altura por profundidad. */
+/** Niveles escolares del mapa: bandas horizontales por grado (primaria 3-6, secundaria 7-9, preparatoria 10-12). */
+export const NIVELES = [
+  { id: "pri", nombre: "Primaria", desde: 0, hasta: 6 },
+  { id: "sec", nombre: "Secundaria", desde: 7, hasta: 9 },
+  { id: "pre", nombre: "Preparatoria", desde: 10, hasta: 12 },
+];
+export const nivelDe = (k) => NIVELES.find((n) => GRAFO[k].grado >= n.desde && GRAFO[k].grado <= n.hasta).id;
+const COL = { es: [40, 330], int: [355, 645], ma: [670, 960] };
+const POR_FILA = 3, ALTO_FILA = 58, ALTO_TITULO = 34, Y0 = 96;
+
+/**
+ * Posición de cada tema: banda por nivel escolar, columna por eje y, dentro de cada celda, una rejilla de tres por
+ * fila ordenada por profundidad. Con 60 temas, la altura ya no es la profundidad: eso encimaba las etiquetas.
+ * También devuelve, sin enumerar, `bandas` con el rango vertical de cada nivel (lo usa el filtro).
+ */
 export function posiciones() {
-  const COL = { es: [70, 330], int: [370, 630], ma: [670, 930] };
-  const grupos = {};
-  for (const k of Object.keys(GRAFO)) (grupos[`${EJE(k)}:${profundidad(k)}`] ??= []).push(k);
   const pos = {};
-  // La altura se reparte entre la profundidad real del grafo: todo cabe dentro del contorno (y de 112 a 690).
-  const maxD = Math.max(...Object.keys(GRAFO).map(profundidad));
-  for (const [clave, ks] of Object.entries(grupos)) {
-    const [eje, d] = clave.split(":");
-    const [x0, x1] = COL[eje];
-    ks.sort((a, b) => GRAFO[a].grado - GRAFO[b].grado || a.localeCompare(b, "es", { numeric: true }));
-    ks.forEach((k, i) => {
-      const x = ks.length === 1 ? (x0 + x1) / 2 : x0 + ((x1 - x0) * (i + 0.5)) / ks.length;
-      // Un desfase pequeño por índice evita que dos etiquetas de la misma fila queden pegadas.
-      pos[k] = { x: Math.round(x), y: Math.round(112 + (Number(d) * 560) / Math.max(1, maxD) + (i % 2) * 18) };
-    });
+  const bandas = {};
+  let y = Y0;
+  for (const nv of NIVELES) {
+    const celdas = { es: [], int: [], ma: [] };
+    for (const k of Object.keys(GRAFO)) if (nivelDe(k) === nv.id) celdas[EJE(k)].push(k);
+    const filas = Math.max(1, ...Object.values(celdas).map((ks) => Math.ceil(ks.length / POR_FILA)));
+    const y0 = y;
+    for (const [eje, ks] of Object.entries(celdas)) {
+      const [x0, x1] = COL[eje];
+      ks.sort((a, b) => profundidad(a) - profundidad(b) || GRAFO[a].grado - GRAFO[b].grado || a.localeCompare(b, "es", { numeric: true }));
+      ks.forEach((k, i) => {
+        const col = i % POR_FILA, fila = Math.floor(i / POR_FILA);
+        pos[k] = { x: Math.round(x0 + ((x1 - x0) * (col + 0.5)) / POR_FILA), y: Math.round(y0 + ALTO_TITULO + fila * ALTO_FILA + 14), col, fila };
+      });
+    }
+    y = y0 + ALTO_TITULO + filas * ALTO_FILA + 10;
+    bandas[nv.id] = { y0, y1: y };
   }
+  Object.defineProperty(pos, "bandas", { value: { ...bandas, alto: y + 10 }, enumerable: false });
   return pos;
+}
+
+/** Antecedentes (todo lo que lo sostiene, hasta la raíz) y lo que abre (todo lo que depende de él). */
+export function vecindad(k) {
+  const anc = new Set(), desc = new Set();
+  const subir = (x) => { for (const p of GRAFO[x].pre) if (!anc.has(p)) { anc.add(p); subir(p); } };
+  const bajar = (x) => { for (const [h, v] of Object.entries(GRAFO)) if (v.pre.includes(x) && !desc.has(h)) { desc.add(h); bajar(h); } };
+  subir(k); bajar(k);
+  return { anc, desc };
 }
 
 /** Estado de cada tema con el modelo del alumno. Sin ninguna respuesta, solo las raíces son camino nuevo. */
@@ -95,9 +123,16 @@ export function modeloDeEjemplo(ahora = Date.now()) {
 
 const tieneGenerador = (k) => Boolean(GENERADORES[k] ?? NUEVOS[k]);
 
-/** El SVG del mapa. `seleccion`: el tema abierto en el panel. */
-export function svgCerebro(est, { seleccion = null } = {}) {
+/**
+ * El SVG del mapa. `seleccion`: el tema abierto en el panel; sus antecedentes y lo que abre se resaltan y lo demás
+ * se atenúa. `nivel`: «todo» o el id de una banda; con una banda, el dibujo se acerca a ella (útil a 375 px).
+ */
+export function svgCerebro(est, { seleccion = null, nivel = "todo" } = {}) {
   const pos = posiciones();
+  const { bandas } = pos;
+  const vec = seleccion ? vecindad(seleccion) : null;
+  const enRuta = (k) => !vec || k === seleccion || vec.anc.has(k) || vec.desc.has(k);
+  const directo = (k) => seleccion && (GRAFO[seleccion].pre.includes(k) || GRAFO[k].pre.includes(seleccion));
   const curva = (a, b) => {
     const pa = pos[a], pb = pos[b];
     const my = (pa.y + pb.y) / 2;
@@ -107,10 +142,16 @@ export function svgCerebro(est, { seleccion = null } = {}) {
   const capaFibras = fs.map((f, i) => {
     const d = curva(f.de, f.a);
     const eje = EJE(f.a);
-    const pulso = f.luz === "trazando" ? `<path d="${d}" class="pulso luz-${eje}" style="animation-delay:${(i % 7) * -0.37}s"/>` : "";
-    return `<path d="${d}" class="fibra ${f.luz} luz-${eje}"/>${pulso}`;
+    let extra = "";
+    if (vec) {
+      const sube = (f.a === seleccion || vec.anc.has(f.a)) && vec.anc.has(f.de);
+      const baja = (f.de === seleccion || vec.desc.has(f.de)) && vec.desc.has(f.a);
+      extra = sube ? " ruta antecede" : baja ? " ruta abre" : " atenuado";
+    }
+    const pulso = f.luz === "trazando" && !extra.includes("atenuado") ? `<path d="${d}" class="pulso luz-${eje}" style="animation-delay:${(i % 7) * -0.37}s"/>` : "";
+    return `<path d="${d}" class="fibra ${f.luz} luz-${eje}${extra}"/>${pulso}`;
   }).join("");
-  const capaNeuronas = Object.keys(GRAFO).map((k) => {
+  const capaTemas = Object.keys(GRAFO).map((k) => {
     const { x, y } = pos[k];
     const eje = EJE(k);
     const e = est[k];
@@ -119,22 +160,34 @@ export function svgCerebro(est, { seleccion = null } = {}) {
       : eje === "ma" ? `<circle cx="${x}" cy="${y}" r="8" class="soma"/>`
         : `<rect x="${x - 7}" y="${y - 7}" width="14" height="14" rx="2" transform="rotate(45 ${x} ${y})" class="soma"/>`;
     const sel = k === seleccion ? " sel" : "";
-    // Etiqueta solo en lo que pide atención (camino nuevo, se apaga) y en el tema abierto: con 42 a la vez
-    // se encimaban en el proyector (Gemini Neon XHigh y captura a 1280×720, 28-nov).
-    const etiqueta = (e === "frontera" || e === "olvidando" || k === seleccion) ? `<text x="${x}" y="${y + 24}" class="etiqueta-neurona">${esc(corto(k))}</text>` : "";
-    return `<g class="neurona ${e} luz-${eje}${sel}" data-c="tema" data-cv="${k}" tabindex="0" role="button" aria-label="${esc(GRAFO[k].nombre)}: ${ESTADO[e].nombre}">${forma}${etiqueta}</g>`;
+    const marca = enRuta(k) ? (vec && k !== seleccion ? (vec.anc.has(k) ? " antecede" : " abre") : "") : " atenuado";
+    // Etiqueta en lo que pide atención (camino nuevo, se apaga) o, con un tema abierto, en él y sus vecinos
+    // directos: con 60 a la vez se encimaban en el proyector.
+    const conEtiqueta = vec ? (k === seleccion || directo(k)) : (e === "frontera" || e === "olvidando");
+    // La columna de en medio pone su etiqueta arriba (salvo en la primera fila, donde va el título de la banda) y
+    // las de los lados abajo: así dos vecinos no se enciman.
+    const etiqueta = conEtiqueta ? `<text x="${x}" y="${pos[k].col === 1 && pos[k].fila > 0 ? y - 15 : y + 24}" class="etiqueta-tema">${esc(corto(k))}</text>` : "";
+    return `<g class="nodo ${e} luz-${eje}${sel}${marca}" data-c="tema" data-cv="${k}" tabindex="0" role="button" aria-label="${esc(GRAFO[k].nombre)}: ${ESTADO[e].nombre}"><circle cx="${x}" cy="${y}" r="22" class="toque"/>${forma}${etiqueta}</g>`;
   }).join("");
-  return `<svg class="cerebro-svg" viewBox="0 0 1000 780" role="img" aria-label="Mapa de conexiones entre temas de español y matemáticas">
+  const capaBandas = NIVELES.map((nv, i) => {
+    const b = bandas[nv.id];
+    return `<rect x="8" y="${b.y0}" width="984" height="${b.y1 - b.y0 - 4}" rx="12" class="banda b${i}"/><text x="24" y="${b.y0 + 22}" class="titulo-banda">${nv.nombre} · grados ${nv.desde || 3} a ${nv.hasta}</text>`;
+  }).join("");
+  const banda = nivel !== "todo" ? bandas[nivel] : null;
+  const vb = banda ? `0 ${banda.y0 - 44} 1000 ${banda.y1 - banda.y0 + 48}` : `0 0 1000 ${bandas.alto}`;
+  const yt = banda ? banda.y0 - 14 : 76;
+  return `<svg class="cerebro-svg" viewBox="${vb}" role="img" aria-label="Mapa de conexiones entre temas de español y matemáticas, de primaria a preparatoria">
     <defs><filter id="brillo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-    <text x="200" y="76" class="titulo-eje">Lenguajes · Español</text><text x="500" y="76" class="titulo-eje">Integración</text><text x="800" y="76" class="titulo-eje">Saberes · Matemáticas</text>
-    <g class="capa-fibras">${capaFibras}</g><g class="capa-neuronas">${capaNeuronas}</g></svg>`;
+    <g class="capa-bandas">${capaBandas}</g>
+    <text x="185" y="${yt}" class="titulo-eje">Español</text><text x="500" y="${yt}" class="titulo-eje">Leer y calcular</text><text x="815" y="${yt}" class="titulo-eje">Matemáticas</text>
+    <g class="capa-fibras${vec ? " con-seleccion" : ""}">${capaFibras}</g><g class="capa-temas">${capaTemas}</g></svg>`;
 }
 
 /** Nombre corto para la etiqueta del mapa: lo que va antes de los dos puntos, en pocas palabras. */
 export function corto(k) {
   const n = GRAFO[k].nombre.split(":")[0].replace(/^(El|La|Los|Las) /, "");
   const p = n.split(" ");
-  return p.length > 4 ? `${p.slice(0, 4).join(" ")}…` : n;
+  return p.length > 3 ? `${p.slice(0, 3).join(" ")}…` : n;
 }
 
 export function resumen(est) {
@@ -161,7 +214,7 @@ export function abrirCerebro(nodo, { alSalir, alPracticar, modelo = () => null }
   raiz = nodo;
   salir = alSalir ?? (() => {});
   practicar = alPracticar ?? null;
-  C = { activo: true, ejemplo: false, seleccion: null, modelo };
+  C = { activo: true, ejemplo: false, seleccion: null, nivel: "todo", modelo };
   if (!montado) montar();
   pintar(true);
 }
@@ -181,7 +234,11 @@ function pintar(foco = false) {
       <p class="paso">${C.ejemplo ? "Alumno simulado, para mostrar cómo se ve" : "Con tus respuestas en este teléfono"}</p>
       <h1>Tu mapa de conexiones</h1>
       <p>Cada punto es un tema; cada conexión une un tema con lo que necesita antes. La luz muestra lo que ya conectaste y por dónde va tu siguiente camino.</p>
-      <div class="cerebro-lienzo">${svgCerebro(est, { seleccion: k })}</div>
+      <div class="cerebro-filtro" role="group" aria-label="Ver por nivel">
+        ${[{ id: "todo", nombre: "Todo" }, ...NIVELES].map((n) => `<button type="button" class="chip${C.nivel === n.id ? " activo" : ""}" data-c="nivel" data-cv="${n.id}" aria-pressed="${C.nivel === n.id}">${n.nombre}</button>`).join("")}
+      </div>
+      <div class="cerebro-lienzo">${svgCerebro(est, { seleccion: k, nivel: C.nivel })}</div>
+      ${C.nivel !== "todo" ? listaNivel(C.nivel, est) : ""}
       <ul class="cerebro-leyenda">
         <li><span class="muestra conectado"></span>Conectado <strong>${r.conectado}</strong></li>
         <li><span class="muestra frontera"></span>Camino que estás trazando <strong>${r.frontera}</strong></li>
@@ -189,7 +246,7 @@ function pintar(foco = false) {
         <li><span class="muestra apagado"></span>Por descubrir <strong>${r.apagado}</strong></li>
       </ul>
       <div class="tarjeta cerebro-panel" aria-live="polite">${panel}</div>
-      <p class="sub">No es un dibujo de tu cerebro real ni dice qué parte del cerebro hace qué: es el mapa de ${r.total} temas de español y matemáticas, encendido con lo que contestas en la app.</p>
+      <p class="sub">No es un dibujo de tu cerebro ni dice qué parte del cerebro hace qué: es el mapa de ${r.total} temas de español y matemáticas, de primaria a preparatoria, encendido con lo que contestas en la app.</p>
       <div class="acciones">
         ${practicar ? '<button type="button" class="boton principal" data-c="practicar">Practicar lo que sigue</button>' : ""}
         <button type="button" class="boton" data-c="ejemplo">${C.ejemplo ? "Ver mi mapa" : "Ver un mapa de ejemplo"}</button>
@@ -199,12 +256,19 @@ function pintar(foco = false) {
   if (foco) raiz.focus?.();
 }
 
+/** Los temas de una banda como botones: en un teléfono es más fácil tocar un nombre que un punto. */
+function listaNivel(nivel, est) {
+  const ks = Object.keys(GRAFO).filter((k) => nivelDe(k) === nivel);
+  return `<ul class="cerebro-lista">${ks.map((k) => `<li><button type="button" class="chip tema-chip ${est[k]} luz-${EJE(k)}${k === C.seleccion ? " activo" : ""}" data-c="tema" data-cv="${k}">${esc(GRAFO[k].nombre)}</button></li>`).join("")}</ul>`;
+}
+
 function panelTema(k, est) {
   const n = GRAFO[k];
   const e = est[k];
   const lista = (ks) => ks.length ? `<ul>${ks.map((p) => `<li><button type="button" class="enlace" data-c="tema" data-cv="${p}">${esc(GRAFO[p].nombre)}</button> <span class="sub">${ESTADO[est[p]].nombre.toLowerCase()}</span></li>`).join("")}</ul>` : '<p class="sub">Ninguno: aquí empieza un camino.</p>';
   const abre = Object.keys(GRAFO).filter((x) => GRAFO[x].pre.includes(k));
-  return `<span class="etiqueta">${esc(NOMBRE_EJE[EJE(k)])} · grado ${n.grado}</span>
+  const nv = NIVELES.find((x) => x.id === nivelDe(k)).nombre;
+  return `<span class="etiqueta">${esc(NOMBRE_EJE[EJE(k)])} · ${nv} · grado ${n.grado}</span>
     <h2>${esc(n.nombre)}</h2>
     <p><strong>${ESTADO[e].nombre}.</strong> ${ESTADO[e].texto}</p>
     <h3>Lo sostienen</h3>${lista(n.pre)}
@@ -221,6 +285,7 @@ function montar() {
     const accion = b.dataset.c;
     if (accion === "tema") { C.seleccion = b.dataset.cv; pintar(); document.querySelector(".cerebro-panel")?.scrollIntoView?.({ block: "nearest" }); }
     else if (accion === "ejemplo") { C.ejemplo = !C.ejemplo; C.seleccion = null; pintar(); }
+    else if (accion === "nivel") { C.nivel = b.dataset.cv; if (C.seleccion && C.nivel !== "todo" && nivelDe(C.seleccion) !== C.nivel) C.seleccion = null; pintar(); }
     else if (accion === "practicar") { C.activo = false; practicar?.(b.dataset.cv || null); }
     else if (accion === "salir") { C.activo = false; salir(); }
   });
