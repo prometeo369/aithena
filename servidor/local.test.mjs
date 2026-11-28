@@ -108,6 +108,26 @@ test("una clave rechazada (401/403) es «clave_rechazada», y verificarClave lo 
   assert.ok(!LECTOR_APAGADO.has("validacion_reescribe"));
 });
 
+test("la función de Netlify de escritura: sin clave lo dice, y una petición mal armada no gasta el tope", async () => {
+  const { default: funcion, config } = await import("../netlify/functions/escritura.mjs");
+  assert.equal(config.path, "/api/escritura");
+  const pide = (cuerpo) => new Request("http://x/api/escritura", { method: "POST", body: JSON.stringify(cuerpo) });
+  const antes = process.env.ANTHROPIC_API_KEY;
+  try {
+    delete process.env.ANTHROPIC_API_KEY;
+    const sin = await funcion(pide({ reto: "agua", semilla: 15851, texto: "No conviene ampliar porque nos pasamos del permiso del pozo." }), { ip: "1.1.1.1" });
+    assert.equal(sin.status, 503);
+    assert.equal((await sin.json()).motivo, "sin_clave");
+    process.env.ANTHROPIC_API_KEY = "sk-ant-prueba";
+    const corta = await funcion(pide({ reto: "agua", semilla: 15851, texto: "no" }), { ip: "1.1.1.1" });
+    assert.equal(corta.status, 400);
+    assert.equal((await funcion(new Request("http://x/api/escritura"), {})).status, 405);
+  } finally {
+    if (antes === undefined) delete process.env.ANTHROPIC_API_KEY;
+    else process.env.ANTHROPIC_API_KEY = antes;
+  }
+});
+
 test("el service worker guarda todos los archivos de web/ que usa la app", () => {
   const sw = readFileSync(new URL("../web/sw.js", import.meta.url), "utf-8");
   const lista = sw.match(/const ESENCIALES = \[([\s\S]*?)\];/)[1];

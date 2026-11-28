@@ -86,7 +86,7 @@ export async function escritura(datos, opciones = {}) {
   for (let intento = 0; intento < 2; intento++) {
     // El teléfono espera 45 s (web/lector.js): con una red lenta, el segundo intento solo va si el primero
     // tardó menos de 12 s (28-nov: una llamada tardó 17.6 s con la red del evento).
-    if (intento > 0 && Date.now() - t0 > 12_000) break;
+    if (intento > 0 && Date.now() - t0 > (opciones.segundoIntentoAntesDe ?? 12_000)) break;
     const { mensaje, error: fallo } = await pedirAClaude(peticion, opciones);
     if (fallo) return fallo;
     const r = leerRespuestaEscritura(mensaje, texto, verificados);
