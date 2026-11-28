@@ -7,8 +7,10 @@ import { abrirRetos, cerrarRetos } from "./modulos.js";
 import { abrirBrujula, cerrarBrujula, ultimoDiagnostico } from "./brujula.js";
 import { abrirMiCodigo, abrirTablero, alumnosDelTablero, cerrarDocente, recibirDesdeUrl } from "./docente.js";
 import { abrirTaller, cerrarTaller } from "./taller.js";
-import { abrirPractica, cerrarPractica, temasDeHoy } from "./practicar.js";
-import { claveModelo } from "./practica.js";
+import { abrirPractica, cerrarPractica, modeloDelAlumno, temasDeHoy } from "./practicar.js";
+import { abrirCerebro, cerrarCerebro } from "./cerebro.js";
+import { abrirTlacuache, cerrarTlacuache, montarCompanero } from "./tlacuache.js";
+import { claveModelo, temasDeEspanol } from "./practica.js";
 import { procesarCola } from "./lector.js";
 import { GRAFO } from "./modelo.js";
 
@@ -139,6 +141,8 @@ function cerrarModulos() {
   cerrarDocente();
   cerrarTaller();
   cerrarPractica();
+  cerrarCerebro();
+  cerrarTlacuache();
 }
 
 function abrirModulo(abrir, opciones = {}) {
@@ -680,17 +684,23 @@ const PANTALLAS = {
     const enTablero = alumnosDelTablero().length;
     return `
       ${avisos[E.aviso] ?? ""}
-      <h1>Leer, calcular y escribir para que te entiendan</h1>
-      <p>Español y matemáticas en el mismo problema: lees, haces tus cuentas, revisas lo que dice una IA y lo explicas para alguien real. Funciona sin internet.</p>
-      <div class="tarjeta">
-        <div class="campo"><label for="grupo">Código de grupo (si tu docente te dio uno)</label>
-          <input id="grupo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" data-inicio="grupo" value="${esc(E.grupo)}"></div>
+      <div class="inicio">
+      <section class="portada">
+        <h1>Leer, calcular y escribir para que te entiendan</h1>
+        <p class="portada-sub">Español y matemáticas en el mismo problema: lees, haces tus cuentas, revisas a una IA y lo explicas a alguien real. Funciona sin internet.</p>
+        <ol class="ciclo" aria-label="El ciclo de cada problema">
+          <li>Leer</li><li>Resolver</li><li><button type="button" class="ciclo-ia" data-accion="demo">Revisar a la IA</button></li><li>Explicarlo a alguien</li><li>Reescribir</li>
+        </ol>
+      </section>
+      <div class="tarjeta tarjeta-grupo">
+        <div class="campo"><label for="grupo">Código de grupo</label>
+          <input id="grupo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ej. 3B" data-inicio="grupo" value="${esc(E.grupo)}"></div>
         <div class="campo"><label for="lista">Número de lista</label>
-          <input id="lista" type="text" inputmode="numeric" autocomplete="off" data-inicio="lista" value="${esc(E.lista)}"></div>
-        <p class="sub">Sin cuenta ni contraseña. Tu avance se guarda solo en este teléfono.</p>
+          <input id="lista" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej. 14" data-inicio="lista" value="${esc(E.lista)}"></div>
+        <p class="sub">Si tu docente te los dio. Sin cuenta ni contraseña: tu avance se guarda solo en este dispositivo.</p>
       </div>
       <div class="modulos-inicio">
-        <button type="button" class="modulo-tarjeta" data-accion="abrir-diagnostico">
+        <button type="button" class="modulo-tarjeta modulo-principal" data-accion="abrir-diagnostico">
           <span class="reto-region">Empieza aquí</span><strong>¿Por dónde empiezas tú?</strong>
           <span class="sub">Unas 20 preguntas en unos 12 minutos, sin calificación.${esc(porDonde)}</span></button>
         <button type="button" class="modulo-tarjeta" data-accion="abrir-practica">
@@ -702,7 +712,17 @@ const PANTALLAS = {
         <button type="button" class="modulo-tarjeta" data-accion="abrir-taller">
           <span class="reto-region">Escritura</span><strong>Taller: escribir para que te entiendan</strong>
           <span class="sub">Una oración precisa, juntar ideas, un párrafo con datos tuyos.</span></button>
+        <button type="button" class="modulo-tarjeta" data-accion="abrir-practica-es">
+          <span class="reto-region">Español e integración</span><strong>Practicar español</strong>
+          <span class="sub">Idea principal, inferencia, fuentes, argumentos y gráficas que engañan: textos cortos de todo México.</span></button>
+        <button type="button" class="modulo-tarjeta" data-accion="abrir-cerebro">
+          <span class="reto-region">Tu progreso</span><strong>Tu mapa de conexiones</strong>
+          <span class="sub">${Object.keys(GRAFO).length} temas de español y matemáticas como neuronas: la luz muestra lo que ya conectaste y el camino que sigue.</span></button>
+        <button type="button" class="modulo-tarjeta" data-accion="abrir-tlacuache">
+          <span class="reto-region">Tutor de curiosidad</span><strong>Tlacuatzin te trae una chispa</strong>
+          <span class="sub">Como el tlacuache que se robó el fuego: una idea más allá de tu camino, explicada con una figura. Tres al día.</span></button>
       </div>
+      <div class="inicio-pie">
       <div class="tarjeta">
         <span class="etiqueta">Revisar a la IA</span>
         <p>Respuestas de una IA a problemas de matemáticas, lógica y lectura. Unas están bien y otras tienen un error en una línea: decides con una prueba, no por corazonada.</p>
@@ -714,16 +734,20 @@ const PANTALLAS = {
           <button type="button" class="boton texto" data-accion="ver-patrones">Ver mis patrones</button>
         </div>
       </div>
-      <div class="acciones">
-        <button type="button" class="boton" data-accion="mi-codigo">Mi código para el docente</button>
-        <button type="button" class="boton texto" data-accion="borrar-datos">Borrar mis datos de este dispositivo</button>
-      </div>
+      <div class="inicio-lado">
       <div class="tarjeta">
         <span class="etiqueta">Para docentes</span>
         <div class="acciones">
           <button type="button" class="boton" data-accion="tablero">Tablero de mi grupo${enTablero ? ` (${enTablero})` : ""}</button>
           <button type="button" class="boton texto" data-accion="docente">Ver un grupo de ejemplo</button>
         </div>
+      </div>
+      <div class="acciones">
+        <button type="button" class="boton" data-accion="mi-codigo">Mi código para el docente</button>
+        <button type="button" class="boton texto boton-discreto" data-accion="borrar-datos">Borrar mis datos de este dispositivo</button>
+      </div>
+      </div>
+      </div>
       </div>`;
   },
 
@@ -1022,7 +1046,13 @@ const PANTALLAS = {
     const g = grupoDelTablero();
     const d = M.diagnosticarGrupo(g.alumnos, E.banco);
     const orden = ["enganado", "duda", "desconfiado", "auditor"];
-    const nombres = (lista) => (lista.length > 10 ? `${lista.slice(0, 10).join(", ")} y ${lista.length - 10} más` : lista.join(", "));
+    // «Listas 1, 4, 10» en vez de repetir «Lista» diez veces por tarjeta (Neon y Carbon, 28-nov).
+    const nombres = (todos) => {
+      const soloListas = todos.every((n) => /^Lista \d+$/.test(n));
+      const lista = soloListas ? todos.map((n) => n.slice(6)) : todos;
+      const texto = lista.length > 10 ? `${lista.slice(0, 10).join(", ")} y ${lista.length - 10} más` : lista.join(", ");
+      return soloListas ? `${lista.length === 1 ? "Lista" : "Listas"} ${texto}` : texto;
+    };
     const tarjetas = orden.map((k) => `
       <div class="cuadrante cuadrante-${k}">
         <b>${d.cuadrantes[k].length}</b>
@@ -1052,7 +1082,7 @@ const PANTALLAS = {
       const escritas = f.local ? conExplicacion(f.historial).slice(-10) : [];
       const explicaciones = escritas.length ? `<li>Sus explicaciones (las últimas ${escritas.length}):<ul class="lista-plana explicaciones">${escritas.map((r) => `
             <li>${esc(textoDeArgumento(r))}${r.claude && typeof r.claude === "object" ? `<br><span class="sub">Claude: ${esc(NOMBRE_PUNTAJE[r.claude.puntaje] ?? "")}. ${esc(r.claude.motivo ?? "")}</span>` : ""}</li>`).join("")}</ul></li>` : "";
-      return `<details class="alumno"><summary><span>${esc(f.nombre)}${f.local ? " (este dispositivo)" : ""}</span><span class="sub">${esc(M.CUADRANTES[x.cuadrante].nombre)}</span></summary>
+      return `<details class="alumno alumno-${esc(x.cuadrante)}"><summary><span>${esc(f.nombre)}${f.local ? " (este dispositivo)" : ""}</span><span class="sub">${esc(M.CUADRANTES[x.cuadrante].nombre)}</span></summary>
         <ul class="lista-plana">
           <li>Resolvió con prueba ${x.aciertos} de ${x.casos} casos.</li>
           <li>Cuando dijo «muy seguro», acertó ${muy.filter((r) => r.acierto).length} de ${muy.length}.</li>
@@ -1081,7 +1111,7 @@ const PANTALLAS = {
       <div class="acciones"><button type="button" class="boton" data-accion="hoja">Hoja para imprimir</button></div>
       <h2>Alumno por alumno</h2>
       <p class="sub">Primero los que más necesitan atención.</p>
-      ${filas}
+      <div class="alumnos">${filas}</div>
       ${hayExplicaciones ? `<div class="acciones"><button type="button" class="boton" data-accion="copiar-explicaciones">Copiar las explicaciones de este dispositivo</button>
         <span class="sub" id="copiado" aria-live="polite"></span></div>` : ""}
       <div class="acciones"><button type="button" class="boton" data-accion="inicio">Inicio</button></div>`;
@@ -1244,6 +1274,9 @@ raiz.addEventListener("click", (evento) => {
     }
     case "abrir-diagnostico": abrirModulo(abrirBrujula, { alRetos: abrirLosRetos, alPracticar: abrirLaPractica }); break;
     case "abrir-practica": abrirLaPractica(); break;
+    case "abrir-cerebro": abrirModulo(abrirCerebro, { alPracticar: (tema) => abrirModulo(abrirPractica, tema ? { preferidos: [tema] } : {}), modelo: () => modeloDelAlumno() }); break;
+    case "abrir-tlacuache": abrirModulo(abrirTlacuache, { modelo: () => modeloDelAlumno() }); break;
+    case "abrir-practica-es": abrirModulo(abrirPractica, { preferidos: temasDeEspanol(modeloDelAlumno()) }); break;
     case "abrir-retos": abrirLosRetos(); break;
     case "abrir-taller": abrirModulo(abrirTaller); break;
     case "mi-codigo": abrirModulo(abrirMiCodigo); break;
@@ -1474,3 +1507,5 @@ async function cargar() {
 }
 
 cargar();
+// Tlacuatzin, el compañero de abajo: tocarlo abre el tutor como cualquier módulo (extra puede traer { chispa }).
+montarCompanero({ abrir: (extra = {}) => abrirModulo(abrirTlacuache, { modelo: () => modeloDelAlumno(), ...extra }) });

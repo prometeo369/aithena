@@ -15,6 +15,7 @@ import { qrSvg } from "./qr.js";
 import { claveDeAlumno } from "./motor.js";
 import { diagnosticoNuevo, responder, resultado, siguienteReactivo } from "./diagnostico.js";
 import { temasDeHoy } from "./practicar.js";
+import { htmlAlumnoEnLinea, htmlDocenteEnLinea, manejarEnLinea } from "./sincronizar.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 const TABLERO = "aithena:tablero";
@@ -200,6 +201,7 @@ const PANTALLAS = {
       <div class="acciones">
         <button type="button" class="boton" data-d="copiar">Copiar el enlace</button><span id="d-copiado" class="sub" aria-live="polite"></span>
       </div>
+      ${htmlAlumnoEnLinea()}
       <button type="button" class="boton texto" data-d="salir">Volver al inicio</button>`;
   },
 
@@ -231,6 +233,7 @@ const PANTALLAS = {
           <input id="d-enlace" type="text" autocomplete="off" spellcheck="false" placeholder="https://…#docente=…"></div>
         <button type="button" class="boton" data-d="pegar">Agregar al tablero</button> <span id="d-pegado" class="sub" aria-live="polite"></span>
       </div>
+      ${htmlDocenteEnLinea()}
       <div class="acciones">
         <button type="button" class="boton texto" data-d="salir">Volver al inicio</button>
         ${ejemplo ? '<button type="button" class="boton texto" data-d="quitar-ejemplo">Quitar el grupo de ejemplo</button>' : '<button type="button" class="boton texto" data-d="ejemplo">Ver con un grupo de ejemplo (simulado)</button>'}
@@ -246,6 +249,7 @@ function montar() {
     const b = ev.target.closest("[data-d]");
     if (!b) return;
     if (b.dataset.d === "salir") { D.activo = false; salir(); }
+    else if (b.dataset.d.startsWith("s-")) manejarEnLinea(b.dataset.d, pintar).catch(() => {});
     else if (b.dataset.d === "copiar") {
       const url = urlParaDocente(resumenAlumno());
       const m = document.getElementById("d-copiado");

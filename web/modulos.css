@@ -89,4 +89,10 @@ svg.v .v-apagado { opacity: 0.12; }
 svg.qr { display: block; width: 100%; height: auto; image-rendering: pixelated; }
 /* Práctica: el ejemplo resuelto se distingue de la pregunta, y el reloj de la pausa se lee de lejos. */
 .ejemplo-resuelto { border-left: 4px solid var(--acento); }
+/* Filetes de color en tarjetas redondeadas: como sombra interior, sin esquinas pellizcadas (Neon, 28-nov). */
+.lector-claude, .destacado, .mapa-grupo, .ejemplo-resuelto { border-left: 1px solid var(--borde); padding-left: 18px; }
+.lector-claude, .destacado, .ejemplo-resuelto { box-shadow: inset 4px 0 0 var(--acento); }
+.mapa-domina { box-shadow: inset 4px 0 0 var(--bien); }
+.mapa-en_camino { box-shadow: inset 4px 0 0 var(--aviso); }
+.mapa-por_aprender { box-shadow: inset 4px 0 0 var(--tinta-suave); }
 .reloj-pausa { font-size: 48px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 12px 0 20px; color: var(--tinta); }

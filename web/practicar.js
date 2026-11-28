@@ -6,9 +6,13 @@
 
 import { GRAFO } from "./modelo.js";
 import { POR_SESION, claveModelo, fusionarDiagnostico, modeloDesdeDiagnostico, objetivosDe, responderItem, resumenSesion, sesionNueva, siguienteItem } from "./practica.js";
+import { microHistoria } from "./historia.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
-const leer = (k, def) => { try { const t = localStorage.getItem(k); return t ? JSON.parse(t) : def; } catch { return def; } };
+// Una cuenta no se parte entre renglones: «4» al final de uno y «× 12 = 48» en el siguiente se leía mal
+// (auditorías de Neon y Carbon, 28-nov). Los espacios alrededor de cada operador pasan a no separables.
+const sinCortes = (s) => String(s ?? "").replace(/ ([×÷+−=]) /g, " $1 ");
+const leer =(k, def) => { try { const t = localStorage.getItem(k); return t ? JSON.parse(t) : def; } catch { return def; } };
 const escribir = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 const PRACTICAS = "aithena:practicas";
 
@@ -151,7 +155,7 @@ const PANTALLAS = {
     const ej = r.ejemplo ? `
       <div class="tarjeta ejemplo-resuelto"><span class="etiqueta">Así se hace uno parecido</span>
         <p>${esc(r.ejemplo.enunciado)}</p>${r.ejemplo.dibujo ? `<figure class="visual">${r.ejemplo.dibujo}</figure>` : ""}
-        <p><strong>${esc(r.ejemplo.solucion)}</strong></p></div>` : "";
+        <p><strong>${esc(sinCortes(r.ejemplo.solucion))}</strong></p></div>` : "";
     const cuerpo = r.tipo === "opcion"
       ? `<div class="opciones">${r.opciones.map((o, i) => `<button type="button" class="opcion" data-p="opcion" data-pv="${i}" aria-pressed="${P.valor === i}">${esc(o)}</button>`).join("")}</div>`
       : `<div class="campo"><label for="p-valor">Tu respuesta${r.unidad ? ` (${esc(r.unidad)})` : ""}</label>
@@ -183,8 +187,9 @@ const PANTALLAS = {
       <span class="etiqueta">${CLASE[r.clase]} · ${esc(nombre(r.nodo))}</span>
       <p class="enunciado">${esc(r.enunciado)}</p>
       ${y ? '<div class="aviso bien" role="status"><strong>Bien.</strong></div>'
-        : `<div class="aviso pista" role="status"><strong>La respuesta es ${esc(correcta)}.</strong>${esc(solucion ?? "")}</div>
+        : `<div class="aviso solucion" role="status"><strong>La respuesta es ${esc(sinCortes(correcta))}.</strong>${esc(sinCortes(solucion))}</div>
            ${r.dibujoSolucion ?? r.dibujo ? `<figure class="visual">${r.dibujoSolucion ?? r.dibujo}</figure>` : ""}`}
+      ${microHistoria(r.nodo)}
       ${nota}
       <div class="acciones">
         <button type="button" class="boton principal" data-p="siguiente">Siguiente</button>

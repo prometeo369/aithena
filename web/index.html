@@ -3,26 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AIthena: revisa a la IA</title>
-  <meta name="description" content="Entrena a revisar respuestas de una IA en matemáticas, lógica y lectura: decidir cuándo creerle, encontrar dónde falla y comprobarlo.">
+  <title>AIthena</title>
+  <meta name="description" content="Español y matemáticas en el mismo problema para secundaria: diagnóstico, práctica con dibujos, retos integradores y revisar a una IA. Funciona sin internet.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#1f4fd1">
+  <meta name="theme-color" content="#1c3faa">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icono-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icono-192.png">
   <link rel="stylesheet" href="estilos.css">
   <link rel="stylesheet" href="modulos.css">
+  <link rel="stylesheet" href="cerebro.css">
   <script type="module" src="app.js"></script>
+  <script>try { var t = localStorage.getItem("aithena:tema"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
   <header class="barra">
-    <span class="marca">A<span class="marca-i">I</span>thena</span>
+    <span class="marca" role="img" aria-label="AIthena">
+      <svg class="marca-logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="8" class="marca-azulejo"/><path d="M9.4 24.6 L16 7.4 L22.6 24.6" class="marca-a"/><path d="M11.7 17.2 L14.7 20.1 L21.9 11.2" class="marca-palomita"/></svg>
+      <span class="marca-texto" aria-hidden="true"><span class="marca-ai">AI</span>thena</span>
+    </span>
     <span class="barra-estado" id="estado" aria-live="polite"></span>
+    <button type="button" class="tema-boton" id="tema" aria-label="Cambiar entre modo claro y modo oscuro" title="Modo claro u oscuro">
+      <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 2.8 A7.2 7.2 0 0 1 10 17.2 Z" fill="currentColor"/></svg>
+    </button>
   </header>
   <main id="app" tabindex="-1">
     <noscript>AIthena necesita JavaScript para funcionar.</noscript>
     <script nomodule>document.getElementById("app").innerHTML = "<p>Este navegador es muy antiguo para AIthena. Actualiza Chrome desde la tienda de aplicaciones o abre la app en otro teléfono.</p>";</script>
     <p class="cargando">Cargando…</p>
   </main>
+  <script>
+    // Claro u oscuro a mano: gana sobre el tema del sistema y se recuerda en este teléfono.
+    document.getElementById("tema").addEventListener("click", function () {
+      var raiz = document.documentElement;
+      var oscuro = raiz.dataset.theme ? raiz.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      raiz.dataset.theme = oscuro ? "light" : "dark";
+      try { localStorage.setItem("aithena:tema", raiz.dataset.theme); } catch (e) {}
+    });
+  </script>
 </body>
 </html>

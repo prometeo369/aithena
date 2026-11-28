@@ -806,7 +806,57 @@ def _v_lectura(c: Caso) -> list[str]:
     return p
 
 
+# ---------------------------------------------------------------------------
+# Estadística: la mediana con los datos ordenados (28-nov)
+# ---------------------------------------------------------------------------
+
+_ORDINAL_MEDIANA = {7: "cuarto", 9: "quinto"}
+
+
+def _v_mediana_sin_ordenar(c: Caso) -> list[str]:
+    v = c.verificacion
+    datos = [int(x) for x in v["datos"]]
+    n = len(datos)
+    p = []
+    if n not in _ORDINAL_MEDIANA:
+        return [f"la mediana se pide con 7 o 9 datos, no con {n}"]
+    m = n // 2
+    ordenados = sorted(datos)
+    mediana = ordenados[m]
+    usada = ordenados if v["ordena"] else datos
+    valor_ia = usada[m]
+    lista = ", ".join(num(x) for x in datos)
+    lista_ord = ", ".join(num(x) for x in ordenados)
+    if int(v["mediana_ia"]) != valor_ia:
+        p.append("mediana_ia no es el de en medio de la lista que usó la IA")
+    if c.tiene_error != (valor_ia != mediana):
+        p.append("tiene_error no coincide con la mediana recalculada")
+    if datos[m] == mediana:
+        p.append("sin ordenar, el de en medio ya es la mediana: el caso no obliga a ordenar")
+    if c.evidencia["datos"] != datos or int(c.evidencia["mediana_ia"]) != valor_ia:
+        p.append("la evidencia no trae los datos y la mediana de la IA")
+    if not _contiene(c.enunciado, lista):
+        p.append("el enunciado no trae los datos")
+    # La verdad de cada línea, desde el texto: la línea 2 vale si la lista que usa está ordenada.
+    ordenada_en_l2 = _contiene(c.lineas[1], lista_ord)
+    valores_ok = [_contiene(c.lineas[0], lista), ordenada_en_l2, valor_ia == mediana, valor_ia == mediana]
+    p += _quiebre(valores_ok, c.linea_error)
+    ordinal = _ORDINAL_MEDIANA[n]
+    esperados = [[f"{n} datos", lista], lista_ord if v["ordena"] else lista,
+                 [f"el {ordinal}", num(valor_ia)], f"La mediana es {num(valor_ia)}"]
+    p += _texto(c.lineas, esperados, "la IA")
+    if not c.respuesta_ia.startswith(f"{num(valor_ia)} "):
+        p.append("respuesta_ia no es el valor de la IA")
+    if not c.respuesta_correcta.startswith(f"{num(mediana)} "):
+        p.append(f"respuesta_correcta no es la mediana {mediana}")
+    if c.tiene_error:
+        correctos = [[f"{n} datos", lista], lista_ord, [f"el {ordinal}", num(mediana)], f"La mediana es {num(mediana)}"]
+        p += _texto(c.solucion_correcta, correctos, "la solución correcta")
+    return p
+
+
 VERIFICADORES = {
+    "mediana_sin_ordenar": _v_mediana_sin_ordenar,
     "alcance_cuantificador": _v_lectura,
     "atribucion_postura": _v_lectura,
     "signo_distribuir": _v_signo_distribuir,

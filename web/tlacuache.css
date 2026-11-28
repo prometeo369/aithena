@@ -1,0 +1,265 @@
+/* tlacuache.css: Tlacuatzin, el tutor de curiosidad, y su compañero de abajo. Usa los tokens de estilos.css
+   (marca, tinta, acento) y agrega solo los colores del personaje. El oro va como relleno junto a un borde o
+   fondo que contraste: sobre blanco solo no alcanza 3:1 (lectura de Gemini Carbon, 28-nov). */
+:root {
+  --tl-pelo: #b9bfcc;
+  --tl-sombra: #8a92a5;
+  --tl-cara: #fbf8f2;
+  --tl-negro: #1f2433;
+  --tl-antifaz: #5b6275;
+  --tl-rosa: #e3a29c;
+  --tl-nariz: #d77d77;
+  --tl-oro: #f4b223;
+  --tl-brasa: #e0521b;
+  --tl-contorno: #1c3faa;
+  --tl-globo-borde: #1c3faa;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --tl-pelo: #8f97aa;
+    --tl-sombra: #646c80;
+    --tl-cara: #eae6de;
+    --tl-negro: #0b0e16;
+    --tl-antifaz: #3c4354;
+    --tl-contorno: #c9d4ff;
+    --tl-globo-borde: #8ea6ff;
+  }
+}
+:root[data-theme="dark"] {
+  --tl-pelo: #8f97aa;
+  --tl-sombra: #646c80;
+  --tl-cara: #eae6de;
+  --tl-negro: #0b0e16;
+  --tl-antifaz: #3c4354;
+  --tl-contorno: #c9d4ff;
+  --tl-globo-borde: #8ea6ff;
+}
+
+/* ---- El sprite en pixel art (tlacuache_figuras.js spriteTlacuatzin) ---- */
+.tl-sprite { display: block; overflow: visible; }
+/* Contorno de 2 px alrededor de la silueta: la cara blanca no se pierde en claro ni las patas en oscuro
+   (lectura de Gemini Neon, 28-nov). */
+.tl-sprite {
+  filter: drop-shadow(2px 0 0 var(--tl-contorno)) drop-shadow(-2px 0 0 var(--tl-contorno))
+    drop-shadow(0 2px 0 var(--tl-contorno)) drop-shadow(0 -2px 0 var(--tl-contorno));
+}
+.tl-sprite .px-g { fill: var(--tl-pelo); }
+.tl-sprite .px-s { fill: var(--tl-sombra); }
+.tl-sprite .px-w { fill: var(--tl-cara); }
+.tl-sprite .px-k { fill: var(--tl-negro); }
+.tl-sprite .px-a { fill: var(--tl-antifaz); }
+.tl-sprite .px-p { fill: var(--tl-rosa); }
+.tl-sprite .px-n { fill: var(--tl-nariz); }
+.tl-sprite .px-o { fill: var(--tl-oro); }
+.tl-sprite .px-r { fill: var(--tl-brasa); }
+.tl-sprite .px-ojo-cerrado { display: none; }
+
+/* Animación por pasos, sin interpolar, como en una terminal: parpadeo cada 4.2 s, la cola se mueve un pixel
+   0.5 s de cada 3.6 s y la chispa titila. */
+.tl-sprite .px-ojo { animation: px-parpadeo 4.2s steps(1, end) infinite; }
+@keyframes px-parpadeo { 0%, 93% { opacity: 1; } 94%, 97% { opacity: 0; } 98%, 100% { opacity: 1; } }
+.tl-sprite .px-cola-a { animation: px-cola-a 3.6s steps(1, end) infinite; }
+.tl-sprite .px-cola-b { opacity: 0; animation: px-cola-b 3.6s steps(1, end) infinite; }
+@keyframes px-cola-a { 0%, 79% { opacity: 1; } 80%, 93% { opacity: 0; } 94%, 100% { opacity: 1; } }
+@keyframes px-cola-b { 0%, 79% { opacity: 0; } 80%, 93% { opacity: 1; } 94%, 100% { opacity: 0; } }
+.tl-sprite .px-chispa-1 { animation: px-chispa 0.6s steps(1, end) infinite; }
+.tl-sprite .px-chispa-2 { animation: px-chispa 0.6s steps(1, end) infinite reverse; }
+@keyframes px-chispa { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+/* Al hablar, la cabeza sube y baja un pixel. */
+.hablando .tl-sprite .px-cabeza { animation: px-habla 0.36s steps(1, end) infinite; }
+@keyframes px-habla { 0%, 49% { transform: translateY(0); } 50%, 100% { transform: translateY(-1px); } }
+
+/* La brasa mide las chispas del día: 3 llama con chispa, 2 llama, 1 brasa, 0 apagada y dormido. */
+[data-chispas="2"] .tl-sprite .px-chispa,
+[data-chispas="1"] .tl-sprite .px-chispa, [data-chispas="1"] .tl-sprite .px-llama,
+[data-chispas="0"] .tl-sprite .px-chispa, [data-chispas="0"] .tl-sprite .px-llama, [data-chispas="0"] .tl-sprite .px-brasa { display: none; }
+[data-chispas="0"] .tl-sprite .px-ojo { display: none; }
+[data-chispas="0"] .tl-sprite .px-ojo-cerrado { display: inline; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-sprite .px-ojo, .tl-sprite .px-cola-a, .tl-sprite .px-chispa-1, .hablando .tl-sprite .px-cabeza { animation: none; }
+  .tl-sprite .px-cola-b, .tl-sprite .px-chispa-2 { animation: none; opacity: 0; }
+}
+
+/* ---- El compañero de abajo ---- */
+.tl-compa {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+.tl-compa.oculto { display: none; }
+.tl-compa > * { pointer-events: auto; }
+.tl-compa-boton {
+  border: 0;
+  padding: 8px 6px 4px;
+  min-width: 44px;
+  min-height: 44px;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 12px;
+  touch-action: manipulation;
+  transition: transform 0.2s steps(2, end);
+}
+/* Mira hacia la izquierda, hacia el contenido. */
+.tl-compa-sprite { transform: scaleX(-1); }
+.tl-compa-boton:hover .tl-compa-sprite { transform: scaleX(-1) translateY(-2px); }
+.tl-compa-boton:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+/* Una sombra bajo las patas lo asienta sobre la página sin una tarjeta alrededor. */
+.tl-compa-boton::after {
+  content: "";
+  display: block;
+  width: 60px;
+  height: 4px;
+  margin: 2px auto 0;
+  background: var(--tinta);
+  opacity: 0.14;
+  border-radius: 2px;
+}
+/* Callado: se repliega a la orilla derecha, solo asoma la cola con la brasa, y se queda quieto. */
+.tl-compa.replegado .tl-compa-boton { transform: translateX(58%); }
+.tl-compa.replegado .tl-compa-boton::after { display: none; }
+.tl-compa.replegado .tl-sprite * { animation: none !important; }
+.tl-compa.replegado .tl-sprite .px-cola-b, .tl-compa.replegado .tl-sprite .px-chispa-2 { opacity: 0; }
+.tl-globo {
+  position: relative;
+  max-width: min(280px, calc(100vw - 24px));
+  padding: 12px 12px 10px;
+  background: var(--superficie);
+  color: var(--tinta);
+  border: 2px solid var(--tl-globo-borde);
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 var(--tl-globo-borde);
+  margin-right: 10px;
+  animation: tl-globo-entra 0.24s steps(3, end);
+}
+.tl-globo[hidden] { display: none; }
+/* La colita del globo apunta a la cabeza del tlacuache, que mira a la izquierda. */
+.tl-globo::after {
+  content: "";
+  position: absolute;
+  right: 52px;
+  bottom: -9px;
+  width: 12px;
+  height: 12px;
+  background: var(--superficie);
+  border-right: 2px solid var(--tl-globo-borde);
+  border-bottom: 2px solid var(--tl-globo-borde);
+  transform: rotate(45deg);
+}
+@keyframes tl-globo-entra { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+.tl-globo-texto { margin: 0 0 10px; font-size: 15px; line-height: 1.4; }
+.tl-globo-acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+.tl-globo-boton {
+  font: inherit;
+  font-size: 14px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borde);
+  background: transparent;
+  color: var(--tinta-suave);
+  cursor: pointer;
+}
+.tl-globo-boton.principal { background: var(--acento); border-color: var(--acento); color: var(--acento-tinta); font-weight: 600; }
+.tl-globo-boton:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .tl-globo { animation: none; }
+  .tl-compa-boton { transition: none; }
+  .tl-compa-boton:hover .tl-compa-sprite { transform: scaleX(-1); }
+}
+/* El contenido gana espacio abajo: al final de cada pantalla el compañero no tapa el último botón. */
+body.tl-con-compa main#app::after { content: ""; display: block; height: 84px; }
+@media print { .tl-compa { display: none; } }
+
+/* ---- La pantalla del tutor ---- */
+.tl-cabeza { display: flex; gap: 18px; align-items: center; margin-bottom: 6px; }
+.tl-cabeza h1 { margin: 0 0 4px; }
+.tl-cabeza .paso { margin: 0; }
+.tl-lema { margin: 0; color: var(--tinta-suave); font-size: 15px; line-height: 1.45; }
+.tl-mascota { flex: 0 0 auto; width: 132px; height: auto; margin: 4px; }
+
+.tl-contador { display: flex; align-items: center; gap: 10px; margin: 10px 0 14px; }
+.tl-chispas-iconos { display: inline-flex; gap: 5px; }
+.tl-chispa { width: 12px; height: 12px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 1.5px solid var(--acento); background: transparent; }
+.tl-chispa.viva { background: var(--tl-oro); }
+
+.tl-sugerencias { display: grid; gap: 8px; margin: 10px 0 14px; }
+.tl-sugerencias .opcion { text-align: left; }
+.tl-preguntar textarea { width: 100%; box-sizing: border-box; font: inherit; }
+
+.tl-guardadas { margin-top: 18px; }
+.tl-guardadas h2 { font-size: 17px; margin: 0 0 8px; }
+.tl-guardada { display: block; width: 100%; text-align: left; margin-bottom: 8px; }
+.tl-guardada strong { display: block; }
+
+.tl-pensando .tl-barra-espera { height: 6px; border-radius: 3px; background: var(--acento-suave); overflow: hidden; margin: 10px 0; }
+.tl-pensando .tl-barra-espera span { display: block; width: 35%; height: 100%; background: var(--acento); border-radius: 3px; animation: tl-espera 1.4s ease-in-out infinite; }
+@keyframes tl-espera { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+@media (prefers-reduced-motion: reduce) { .tl-pensando .tl-barra-espera span { animation: none; width: 100%; } }
+
+.tl-respuesta h2 { margin: 4px 0 6px; }
+.tl-eco { margin: 0; font-style: italic; }
+.tl-idea { font-size: 17px; line-height: 1.45; }
+.tl-figura-marco { margin: 12px 0; padding: 10px; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--fondo); }
+.tl-figura-marco figcaption { margin-top: 6px; }
+.tl-pasos { padding-left: 22px; line-height: 1.5; }
+.tl-pasos li { margin-bottom: 8px; }
+.tl-conexion, .tl-pensar { border-left: 4px solid var(--acento); padding: 6px 0 6px 12px; margin: 12px 0; }
+.tl-pensar { border-left-color: var(--tl-oro); }
+.tl-conexion p, .tl-pensar p { margin: 4px 0 0; }
+.tl-honesto p { margin: 0; }
+/* Lección pausada: una pantalla por paso, puntos de avance y navegación abajo. */
+.tl-lento .tl-pantalla { min-height: 180px; }
+/* Al avanzar, la tarjeta sube hasta debajo de la barra fija de AIthena, no detrás de ella. */
+.tl-lento { scroll-margin-top: 76px; }
+.tl-paso-num { margin: 6px 0 2px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--acento); }
+.tl-paso-texto { font-size: 18px; line-height: 1.55; margin: 6px 0 12px; max-width: 60ch; }
+.tl-puntos { display: flex; gap: 6px; list-style: none; padding: 0; margin: 10px 0 8px; }
+.tl-puntos li { width: 22px; height: 6px; border-radius: 3px; background: var(--borde); }
+.tl-puntos li.visto { background: var(--acento-suave); }
+.tl-puntos li.aqui { background: var(--acento); }
+.tl-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.tl-nav .boton { min-height: 44px; }
+.tl-nav-cuenta { color: var(--tinta-suave); font-size: 14px; }
+.tl-ir-historia { display: block; width: 100%; text-align: left; margin-top: 12px; border-left: 4px solid var(--tl-oro); }
+.tl-ir-historia strong { display: block; margin-top: 2px; }
+/* Microlección de historia: escenas cortas, cada una con su dibujo o su figura. */
+.tl-historia { margin-top: 14px; border-left: 4px solid var(--tl-oro); }
+.tl-historia h2 { margin: 4px 0 2px; font-size: 20px; line-height: 1.3; }
+.tl-historia .tl-epoca { margin: 0 0 4px; color: var(--tinta-suave); font-size: 14px; font-style: italic; }
+.tl-escena-visual { margin: 10px 0; }
+.tl-dibujo-marco { display: flex; justify-content: center; padding: 16px 10px; border-radius: var(--radio); background: var(--acento-suave); }
+.tl-dibujo { width: 192px; height: auto; display: block; }
+.tl-dibujo .px-y { fill: #9a6b3f; }
+.tl-dibujo .px-b { fill: #2f5bd3; }
+.tl-dibujo .px-v { fill: #4f7a37; }
+.tl-dibujo .px-e { fill: #e3c27a; }
+.tl-dibujo .px-o { fill: var(--tl-oro); }
+.tl-dibujo .px-k { fill: var(--tl-negro); }
+.tl-dibujo .px-w { fill: #fbf8f2; }
+.tl-dibujo .px-s { fill: var(--tl-sombra); }
+.tl-dibujo .px-g { fill: var(--tl-pelo); }
+.tl-historia .tl-fuentes { margin: 6px 0 0; padding-left: 20px; color: var(--tinta-suave); font-size: 15px; line-height: 1.5; }
+.tl-fuente { margin-top: 18px; }
+
+.tl-figura { width: 100%; max-width: 480px; height: auto; display: block; margin: 0 auto; }
+.tl-figura .tl-fig-eje { stroke: var(--tinta-suave); stroke-width: 1.5; }
+.tl-figura .tl-fig-guia { stroke: var(--borde); stroke-width: 1; stroke-dasharray: 3 3; }
+.tl-figura .tl-fig-linea { fill: none; stroke: var(--acento); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.tl-figura .tl-fig-punto { fill: var(--acento); }
+.tl-figura .tl-fig-barra { fill: var(--acento); }
+.tl-figura .tl-fig-circulo { fill: none; stroke: var(--tl-oro); stroke-width: 1.8; }
+.tl-figura .tl-fig-texto { fill: var(--tinta); font: 11px var(--letra); }
+.tl-figura .tl-fig-eje-nombre { fill: var(--tinta-suave); }
+.tl-figura .tl-fig-id { font-weight: 700; }
+
+@media (max-width: 420px) {
+  .tl-cabeza { flex-direction: column; align-items: flex-start; }
+  .tl-mascota { width: 110px; }
+}

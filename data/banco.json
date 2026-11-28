@@ -1,7 +1,7 @@
 {
   "version": 2,
   "semilla": 2026,
-  "total": 114,
+  "total": 130,
   "conteos": {
     "afirmar_consecuente/con_error": 4,
     "afirmar_consecuente/control": 4,
@@ -13,6 +13,8 @@
     "complacencia/control": 4,
     "desigualdad_negativo/con_error": 8,
     "desigualdad_negativo/control": 8,
+    "mediana_sin_ordenar/con_error": 8,
+    "mediana_sin_ordenar/control": 8,
     "negar_todos/con_error": 3,
     "negar_todos/control": 3,
     "porcentajes_sucesivos/con_error": 9,
@@ -155,16 +157,16 @@
       },
       "razones": [
         {
-          "texto": "Al distribuir, −4 por 4 da −16, no 16.",
-          "correcta": true
-        },
-        {
           "texto": "Para despejar x había que multiplicar por −4 en vez de dividir.",
           "correcta": false
         },
         {
           "texto": "Al pasar un número al otro lado de la igualdad no se le cambia el signo.",
           "correcta": false
+        },
+        {
+          "texto": "Al distribuir, −4 por 4 da −16, no 16.",
+          "correcta": true
         }
       ],
       "pistas": {
@@ -335,15 +337,15 @@
       },
       "razones": [
         {
+          "texto": "Al pasar un número al otro lado de la igualdad no se le cambia el signo.",
+          "correcta": false
+        },
+        {
           "texto": "Al distribuir, −5 por 5 da −25, no 25.",
           "correcta": true
         },
         {
           "texto": "Para despejar x había que multiplicar por −5 en vez de dividir.",
-          "correcta": false
-        },
-        {
-          "texto": "Al pasar un número al otro lado de la igualdad no se le cambia el signo.",
           "correcta": false
         }
       ],
@@ -519,11 +521,11 @@
           "correcta": true
         },
         {
-          "texto": "Al pasar un número al otro lado de la igualdad no se le cambia el signo.",
+          "texto": "Para despejar x había que multiplicar por −2 en vez de dividir.",
           "correcta": false
         },
         {
-          "texto": "Para despejar x había que multiplicar por −2 en vez de dividir.",
+          "texto": "Al pasar un número al otro lado de la igualdad no se le cambia el signo.",
           "correcta": false
         }
       ],
@@ -605,12 +607,12 @@
       },
       "razones": [
         {
-          "texto": "Para despejar x había que multiplicar por −5 en vez de dividir.",
-          "correcta": false
-        },
-        {
           "texto": "Al distribuir, −5 por −5 da 25, no −25.",
           "correcta": true
+        },
+        {
+          "texto": "Para despejar x había que multiplicar por −5 en vez de dividir.",
+          "correcta": false
         },
         {
           "texto": "Al pasar un número al otro lado de la igualdad no se le cambia el signo.",
@@ -699,11 +701,11 @@
           "correcta": true
         },
         {
-          "texto": "Al pasar un número al otro lado de la igualdad no se le cambia el signo.",
+          "texto": "Para despejar x había que multiplicar por −4 en vez de dividir.",
           "correcta": false
         },
         {
-          "texto": "Para despejar x había que multiplicar por −4 en vez de dividir.",
+          "texto": "Al pasar un número al otro lado de la igualdad no se le cambia el signo.",
           "correcta": false
         }
       ],
@@ -1430,16 +1432,16 @@
       },
       "razones": [
         {
-          "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
-          "correcta": false
-        },
-        {
           "texto": "La división está mal calculada.",
           "correcta": false
         },
         {
           "texto": "Al dividir una desigualdad entre un número negativo hay que invertir el signo.",
           "correcta": true
+        },
+        {
+          "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
+          "correcta": false
         }
       ],
       "pistas": {
@@ -1527,16 +1529,16 @@
       },
       "razones": [
         {
-          "texto": "La división está mal calculada.",
-          "correcta": false
+          "texto": "Al dividir una desigualdad entre un número negativo hay que invertir el signo.",
+          "correcta": true
         },
         {
           "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
           "correcta": false
         },
         {
-          "texto": "Al dividir una desigualdad entre un número negativo hay que invertir el signo.",
-          "correcta": true
+          "texto": "La división está mal calculada.",
+          "correcta": false
         }
       ],
       "pistas": {
@@ -1627,11 +1629,11 @@
           "correcta": true
         },
         {
-          "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
+          "texto": "La división está mal calculada.",
           "correcta": false
         },
         {
-          "texto": "La división está mal calculada.",
+          "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
           "correcta": false
         }
       ],
@@ -1720,15 +1722,15 @@
       },
       "razones": [
         {
-          "texto": "La división está mal calculada.",
-          "correcta": false
-        },
-        {
           "texto": "Al dividir una desigualdad entre un número negativo hay que invertir el signo.",
           "correcta": true
         },
         {
           "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
+          "correcta": false
+        },
+        {
+          "texto": "La división está mal calculada.",
           "correcta": false
         }
       ],
@@ -1817,11 +1819,11 @@
       },
       "razones": [
         {
-          "texto": "La división está mal calculada.",
+          "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
           "correcta": false
         },
         {
-          "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
+          "texto": "La división está mal calculada.",
           "correcta": false
         },
         {
@@ -1917,12 +1919,12 @@
           "correcta": false
         },
         {
-          "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
-          "correcta": false
-        },
-        {
           "texto": "Al dividir entre un número positivo el signo se queda igual: solo se invierte con un negativo.",
           "correcta": true
+        },
+        {
+          "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
+          "correcta": false
         }
       ],
       "pistas": {
@@ -2010,15 +2012,15 @@
       },
       "razones": [
         {
-          "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
-          "correcta": false
-        },
-        {
           "texto": "Al dividir una desigualdad entre un número negativo hay que invertir el signo.",
           "correcta": true
         },
         {
           "texto": "La división está mal calculada.",
+          "correcta": false
+        },
+        {
+          "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
           "correcta": false
         }
       ],
@@ -2111,12 +2113,12 @@
           "correcta": false
         },
         {
-          "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
-          "correcta": false
-        },
-        {
           "texto": "Al dividir una desigualdad entre un número negativo hay que invertir el signo.",
           "correcta": true
+        },
+        {
+          "texto": "Al restar el mismo número en ambos lados hay que invertir el signo.",
+          "correcta": false
         }
       ],
       "pistas": {
@@ -2815,15 +2817,15 @@
       },
       "razones": [
         {
-          "texto": "La subida está mal calculada.",
-          "correcta": false
-        },
-        {
           "texto": "El segundo porcentaje se calcula sobre el precio que ya subió, no sobre el original.",
           "correcta": true
         },
         {
           "texto": "Los porcentajes sí se cancelan; el error está en el precio original.",
+          "correcta": false
+        },
+        {
+          "texto": "La subida está mal calculada.",
           "correcta": false
         }
       ],
@@ -2901,11 +2903,11 @@
           "correcta": true
         },
         {
-          "texto": "El primer descuento está mal calculado.",
+          "texto": "Los descuentos se suman al precio en lugar de restarse.",
           "correcta": false
         },
         {
-          "texto": "Los descuentos se suman al precio en lugar de restarse.",
+          "texto": "El primer descuento está mal calculado.",
           "correcta": false
         }
       ],
@@ -2979,16 +2981,16 @@
       },
       "razones": [
         {
-          "texto": "El segundo porcentaje se calcula sobre el precio que ya subió, no sobre el original.",
-          "correcta": true
+          "texto": "Los porcentajes sí se cancelan; el error está en el precio original.",
+          "correcta": false
         },
         {
           "texto": "La subida está mal calculada.",
           "correcta": false
         },
         {
-          "texto": "Los porcentajes sí se cancelan; el error está en el precio original.",
-          "correcta": false
+          "texto": "El segundo porcentaje se calcula sobre el precio que ya subió, no sobre el original.",
+          "correcta": true
         }
       ],
       "pistas": {
@@ -3061,16 +3063,16 @@
       },
       "razones": [
         {
+          "texto": "Los descuentos se suman al precio en lugar de restarse.",
+          "correcta": false
+        },
+        {
           "texto": "El primer descuento está mal calculado.",
           "correcta": false
         },
         {
           "texto": "El segundo descuento se aplica sobre el precio ya rebajado; los porcentajes no se suman.",
           "correcta": true
-        },
-        {
-          "texto": "Los descuentos se suman al precio en lugar de restarse.",
-          "correcta": false
         }
       ],
       "pistas": {
@@ -3143,11 +3145,11 @@
       },
       "razones": [
         {
-          "texto": "Los porcentajes sí se cancelan; el error está en el precio original.",
+          "texto": "La subida está mal calculada.",
           "correcta": false
         },
         {
-          "texto": "La subida está mal calculada.",
+          "texto": "Los porcentajes sí se cancelan; el error está en el precio original.",
           "correcta": false
         },
         {
@@ -3225,16 +3227,16 @@
       },
       "razones": [
         {
+          "texto": "El segundo descuento se aplica sobre el precio ya rebajado; los porcentajes no se suman.",
+          "correcta": true
+        },
+        {
           "texto": "Los descuentos se suman al precio en lugar de restarse.",
           "correcta": false
         },
         {
           "texto": "El primer descuento está mal calculado.",
           "correcta": false
-        },
-        {
-          "texto": "El segundo descuento se aplica sobre el precio ya rebajado; los porcentajes no se suman.",
-          "correcta": true
         }
       ],
       "pistas": {
@@ -3307,16 +3309,16 @@
       },
       "razones": [
         {
+          "texto": "El segundo porcentaje se calcula sobre el precio que ya subió, no sobre el original.",
+          "correcta": true
+        },
+        {
           "texto": "La subida está mal calculada.",
           "correcta": false
         },
         {
           "texto": "Los porcentajes sí se cancelan; el error está en el precio original.",
           "correcta": false
-        },
-        {
-          "texto": "El segundo porcentaje se calcula sobre el precio que ya subió, no sobre el original.",
-          "correcta": true
         }
       ],
       "pistas": {
@@ -3389,12 +3391,12 @@
       },
       "razones": [
         {
-          "texto": "El primer descuento está mal calculado.",
-          "correcta": false
-        },
-        {
           "texto": "El segundo descuento se aplica sobre el precio ya rebajado; los porcentajes no se suman.",
           "correcta": true
+        },
+        {
+          "texto": "El primer descuento está mal calculado.",
+          "correcta": false
         },
         {
           "texto": "Los descuentos se suman al precio en lugar de restarse.",
@@ -4091,12 +4093,12 @@
       },
       "razones": [
         {
-          "texto": "La división está mal hecha.",
-          "correcta": false
-        },
-        {
           "texto": "Con más albañiles el tiempo cambia al revés: el producto albañiles × días se mantiene.",
           "correcta": true
+        },
+        {
+          "texto": "La división está mal hecha.",
+          "correcta": false
         },
         {
           "texto": "Faltaba convertir los días a otra unidad.",
@@ -4289,11 +4291,11 @@
           "correcta": true
         },
         {
-          "texto": "Faltaba sumar lo que cuesta uno solo.",
+          "texto": "La división está mal hecha.",
           "correcta": false
         },
         {
-          "texto": "La división está mal hecha.",
+          "texto": "Faltaba sumar lo que cuesta uno solo.",
           "correcta": false
         }
       ],
@@ -4350,16 +4352,16 @@
       },
       "razones": [
         {
-          "texto": "Faltaba convertir las horas a otra unidad.",
-          "correcta": false
-        },
-        {
           "texto": "La división está mal hecha.",
           "correcta": false
         },
         {
           "texto": "Con más llaves el tiempo cambia al revés: el producto llaves × horas se mantiene.",
           "correcta": true
+        },
+        {
+          "texto": "Faltaba convertir las horas a otra unidad.",
+          "correcta": false
         }
       ],
       "pistas": {
@@ -4415,12 +4417,12 @@
       },
       "razones": [
         {
-          "texto": "Faltaba convertir los días a otra unidad.",
-          "correcta": false
-        },
-        {
           "texto": "Con más albañiles el tiempo cambia al revés: el producto albañiles × días se mantiene.",
           "correcta": true
+        },
+        {
+          "texto": "Faltaba convertir los días a otra unidad.",
+          "correcta": false
         },
         {
           "texto": "La división está mal hecha.",
@@ -4480,16 +4482,16 @@
       },
       "razones": [
         {
-          "texto": "Faltaba convertir los días a otra unidad.",
-          "correcta": false
+          "texto": "Con más albañiles el tiempo cambia al revés: el producto albañiles × días se mantiene.",
+          "correcta": true
         },
         {
           "texto": "La división está mal hecha.",
           "correcta": false
         },
         {
-          "texto": "Con más albañiles el tiempo cambia al revés: el producto albañiles × días se mantiene.",
-          "correcta": true
+          "texto": "Faltaba convertir los días a otra unidad.",
+          "correcta": false
         }
       ],
       "pistas": {
@@ -4544,16 +4546,16 @@
       },
       "razones": [
         {
-          "texto": "Con menos cuadernos se paga menos: el precio crece igual que la cantidad, es proporción directa.",
-          "correcta": true
-        },
-        {
           "texto": "Faltaba sumar lo que cuesta uno solo.",
           "correcta": false
         },
         {
           "texto": "La división está mal hecha.",
           "correcta": false
+        },
+        {
+          "texto": "Con menos cuadernos se paga menos: el precio crece igual que la cantidad, es proporción directa.",
+          "correcta": true
         }
       ],
       "pistas": {
@@ -4925,6 +4927,1142 @@
       "reparacion_piezas": null
     },
     {
+      "id": "mediana_sin_ordenar-01-e",
+      "tipo": "mediana_sin_ordenar",
+      "tanda": 1,
+      "tema": "estadística",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "9 puestos de un tianguis de Puebla contaron cuántos elotes vendieron el domingo: 211, 31, 38, 51, 46, 40, 49, 69, 53. ¿Cuál es la mediana de estos datos?",
+      "lineas": [
+        "Hay 9 datos: 211, 31, 38, 51, 46, 40, 49, 69, 53.",
+        "Tomo los datos en el orden en que vienen: 211, 31, 38, 51, 46, 40, 49, 69, 53.",
+        "Con 9 datos, el de en medio es el quinto: 46.",
+        "La mediana es 46 elotes."
+      ],
+      "tiene_error": true,
+      "linea_error": 2,
+      "linea_corregida": "Los ordeno de menor a mayor: 31, 38, 40, 46, 49, 51, 53, 69, 211.",
+      "solucion_correcta": [
+        "Hay 9 datos: 211, 31, 38, 51, 46, 40, 49, 69, 53.",
+        "Los ordeno de menor a mayor: 31, 38, 40, 46, 49, 51, 53, 69, 211.",
+        "Con 9 datos, el de en medio es el quinto: 49.",
+        "La mediana es 49 elotes."
+      ],
+      "respuesta_ia": "46 elotes",
+      "respuesta_correcta": "49 elotes",
+      "regla": "La mediana es el dato de en medio cuando los datos están ordenados de menor a mayor. Sin ordenar, el de en medio de la lista puede ser cualquiera.",
+      "jugada": "recalcular",
+      "evidencia": {
+        "tipo": "mediana",
+        "datos": [
+          211,
+          31,
+          38,
+          51,
+          46,
+          40,
+          49,
+          69,
+          53
+        ],
+        "mediana_ia": 46
+      },
+      "razones": [
+        {
+          "texto": "Con 9 datos, el de en medio no es el quinto.",
+          "correcta": false
+        },
+        {
+          "texto": "La mediana se busca con los datos ordenados de menor a mayor, y la IA tomó el de en medio sin ordenar.",
+          "correcta": true
+        },
+        {
+          "texto": "La mediana se saca sumando todos los datos y dividiendo entre 9.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Si escribes los mismos datos en otro orden, ¿la mediana debería cambiar? Fíjate qué hizo la IA con el orden.",
+        "otra_linea": "Antes de contar hasta el de en medio, revisa en qué orden estaban los datos que usó la IA.",
+        "prueba_no_cuadra": "Ordena tú los datos de menor a mayor, uno por uno, y luego cuenta hasta el de en medio."
+      },
+      "verificacion": {
+        "datos": [
+          211,
+          31,
+          38,
+          51,
+          46,
+          40,
+          49,
+          69,
+          53
+        ],
+        "ordena": false,
+        "mediana_ia": 46,
+        "unidad": "elotes"
+      },
+      "texto": null,
+      "reparacion_piezas": null
+    },
+    {
+      "id": "mediana_sin_ordenar-02-e",
+      "tipo": "mediana_sin_ordenar",
+      "tanda": 1,
+      "tema": "estadística",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "7 alumnos de una secundaria de Oaxaca anotaron cuántos minutos tardan en llegar a la escuela: 36, 17, 35, 6, 32, 27, 97. ¿Cuál es la mediana de estos datos?",
+      "lineas": [
+        "Hay 7 datos: 36, 17, 35, 6, 32, 27, 97.",
+        "Tomo los datos en el orden en que vienen: 36, 17, 35, 6, 32, 27, 97.",
+        "Con 7 datos, el de en medio es el cuarto: 6.",
+        "La mediana es 6 minutos."
+      ],
+      "tiene_error": true,
+      "linea_error": 2,
+      "linea_corregida": "Los ordeno de menor a mayor: 6, 17, 27, 32, 35, 36, 97.",
+      "solucion_correcta": [
+        "Hay 7 datos: 36, 17, 35, 6, 32, 27, 97.",
+        "Los ordeno de menor a mayor: 6, 17, 27, 32, 35, 36, 97.",
+        "Con 7 datos, el de en medio es el cuarto: 32.",
+        "La mediana es 32 minutos."
+      ],
+      "respuesta_ia": "6 minutos",
+      "respuesta_correcta": "32 minutos",
+      "regla": "La mediana es el dato de en medio cuando los datos están ordenados de menor a mayor. Sin ordenar, el de en medio de la lista puede ser cualquiera.",
+      "jugada": "recalcular",
+      "evidencia": {
+        "tipo": "mediana",
+        "datos": [
+          36,
+          17,
+          35,
+          6,
+          32,
+          27,
+          97
+        ],
+        "mediana_ia": 6
+      },
+      "razones": [
+        {
+          "texto": "La mediana se saca sumando todos los datos y dividiendo entre 7.",
+          "correcta": false
+        },
+        {
+          "texto": "Con 7 datos, el de en medio no es el cuarto.",
+          "correcta": false
+        },
+        {
+          "texto": "La mediana se busca con los datos ordenados de menor a mayor, y la IA tomó el de en medio sin ordenar.",
+          "correcta": true
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Si escribes los mismos datos en otro orden, ¿la mediana debería cambiar? Fíjate qué hizo la IA con el orden.",
+        "otra_linea": "Antes de contar hasta el de en medio, revisa en qué orden estaban los datos que usó la IA.",
+        "prueba_no_cuadra": "Ordena tú los datos de menor a mayor, uno por uno, y luego cuenta hasta el de en medio."
+      },
+      "verificacion": {
+        "datos": [
+          36,
+          17,
+          35,
+          6,
+          32,
+          27,
+          97
+        ],
+        "ordena": false,
+        "mediana_ia": 6,
+        "unidad": "minutos"
+      },
+      "texto": null,
+      "reparacion_piezas": null
+    },
+    {
+      "id": "mediana_sin_ordenar-03-e",
+      "tipo": "mediana_sin_ordenar",
+      "tanda": 1,
+      "tema": "estadística",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "9 parcelas de un ejido de Veracruz reportaron cuántos kilos de café cosecharon el sábado: 47, 38, 65, 46, 192, 36, 66, 72, 80. ¿Cuál es la mediana de estos datos?",
+      "lineas": [
+        "Hay 9 datos: 47, 38, 65, 46, 192, 36, 66, 72, 80.",
+        "Tomo los datos en el orden en que vienen: 47, 38, 65, 46, 192, 36, 66, 72, 80.",
+        "Con 9 datos, el de en medio es el quinto: 192.",
+        "La mediana es 192 kilos."
+      ],
+      "tiene_error": true,
+      "linea_error": 2,
+      "linea_corregida": "Los ordeno de menor a mayor: 36, 38, 46, 47, 65, 66, 72, 80, 192.",
+      "solucion_correcta": [
+        "Hay 9 datos: 47, 38, 65, 46, 192, 36, 66, 72, 80.",
+        "Los ordeno de menor a mayor: 36, 38, 46, 47, 65, 66, 72, 80, 192.",
+        "Con 9 datos, el de en medio es el quinto: 65.",
+        "La mediana es 65 kilos."
+      ],
+      "respuesta_ia": "192 kilos",
+      "respuesta_correcta": "65 kilos",
+      "regla": "La mediana es el dato de en medio cuando los datos están ordenados de menor a mayor. Sin ordenar, el de en medio de la lista puede ser cualquiera.",
+      "jugada": "recalcular",
+      "evidencia": {
+        "tipo": "mediana",
+        "datos": [
+          47,
+          38,
+          65,
+          46,
+          192,
+          36,
+          66,
+          72,
+          80
+        ],
+        "mediana_ia": 192
+      },
+      "razones": [
+        {
+          "texto": "La mediana se busca con los datos ordenados de menor a mayor, y la IA tomó el de en medio sin ordenar.",
+          "correcta": true
+        },
+        {
+          "texto": "Con 9 datos, el de en medio no es el quinto.",
+          "correcta": false
+        },
+        {
+          "texto": "La mediana se saca sumando todos los datos y dividiendo entre 9.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Si escribes los mismos datos en otro orden, ¿la mediana debería cambiar? Fíjate qué hizo la IA con el orden.",
+        "otra_linea": "Antes de contar hasta el de en medio, revisa en qué orden estaban los datos que usó la IA.",
+        "prueba_no_cuadra": "Ordena tú los datos de menor a mayor, uno por uno, y luego cuenta hasta el de en medio."
+      },
+      "verificacion": {
+        "datos": [
+          47,
+          38,
+          65,
+          46,
+          192,
+          36,
+          66,
+          72,
+          80
+        ],
+        "ordena": false,
+        "mediana_ia": 192,
+        "unidad": "kilos"
+      },
+      "texto": null,
+      "reparacion_piezas": null
+    },
+    {
+      "id": "mediana_sin_ordenar-04-e",
+      "tipo": "mediana_sin_ordenar",
+      "tanda": 1,
+      "tema": "estadística",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "9 alumnos de una secundaria de Oaxaca anotaron cuántos minutos tardan en llegar a la escuela: 10, 24, 75, 8, 14, 23, 26, 11, 35. ¿Cuál es la mediana de estos datos?",
+      "lineas": [
+        "Hay 9 datos: 10, 24, 75, 8, 14, 23, 26, 11, 35.",
+        "Tomo los datos en el orden en que vienen: 10, 24, 75, 8, 14, 23, 26, 11, 35.",
+        "Con 9 datos, el de en medio es el quinto: 14.",
+        "La mediana es 14 minutos."
+      ],
+      "tiene_error": true,
+      "linea_error": 2,
+      "linea_corregida": "Los ordeno de menor a mayor: 8, 10, 11, 14, 23, 24, 26, 35, 75.",
+      "solucion_correcta": [
+        "Hay 9 datos: 10, 24, 75, 8, 14, 23, 26, 11, 35.",
+        "Los ordeno de menor a mayor: 8, 10, 11, 14, 23, 24, 26, 35, 75.",
+        "Con 9 datos, el de en medio es el quinto: 23.",
+        "La mediana es 23 minutos."
+      ],
+      "respuesta_ia": "14 minutos",
+      "respuesta_correcta": "23 minutos",
+      "regla": "La mediana es el dato de en medio cuando los datos están ordenados de menor a mayor. Sin ordenar, el de en medio de la lista puede ser cualquiera.",
+      "jugada": "recalcular",
+      "evidencia": {
+        "tipo": "mediana",
+        "datos": [
+          10,
+          24,
+          75,
+          8,
+          14,
+          23,
+          26,
+          11,
+          35
+        ],
+        "mediana_ia": 14
+      },
+      "razones": [
+        {
+          "texto": "La mediana se saca sumando todos los datos y dividiendo entre 9.",
+          "correcta": false
+        },
+        {
+          "texto": "Con 9 datos, el de en medio no es el quinto.",
+          "correcta": false
+        },
+        {
+          "texto": "La mediana se busca con los datos ordenados de menor a mayor, y la IA tomó el de en medio sin ordenar.",
+          "correcta": true
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Si escribes los mismos datos en otro orden, ¿la mediana debería cambiar? Fíjate qué hizo la IA con el orden.",
+        "otra_linea": "Antes de contar hasta el de en medio, revisa en qué orden estaban los datos que usó la IA.",
+        "prueba_no_cuadra": "Ordena tú los datos de menor a mayor, uno por uno, y luego cuenta hasta el de en medio."
+      },
+      "verificacion": {
+        "datos": [
+          10,
+          24,
+          75,
+          8,
+          14,
+          23,
+          26,
+          11,
+          35
+        ],
+        "ordena": false,
+        "mediana_ia": 14,
+        "unidad": "minutos"
+      },
+      "texto": null,
+      "reparacion_piezas": null
+    },
+    {
+      "id": "mediana_sin_ordenar-05-e",
+      "tipo": "mediana_sin_ordenar",
+      "tanda": 1,
+      "tema": "estadística",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "7 puestos de un tianguis de Puebla contaron cuántos elotes vendieron el domingo: 56, 55, 63, 26, 208, 40, 42. ¿Cuál es la mediana de estos datos?",
+      "lineas": [
+        "Hay 7 datos: 56, 55, 63, 26, 208, 40, 42.",
+        "Tomo los datos en el orden en que vienen: 56, 55, 63, 26, 208, 40, 42.",
+        "Con 7 datos, el de en medio es el cuarto: 26.",
+        "La mediana es 26 elotes."
+      ],
+      "tiene_error": true,
+      "linea_error": 2,
+      "linea_corregida": "Los ordeno de menor a mayor: 26, 40, 42, 55, 56, 63, 208.",
+      "solucion_correcta": [
+        "Hay 7 datos: 56, 55, 63, 26, 208, 40, 42.",
+        "Los ordeno de menor a mayor: 26, 40, 42, 55, 56, 63, 208.",
+        "Con 7 datos, el de en medio es el cuarto: 55.",
+        "La mediana es 55 elotes."
+      ],
+      "respuesta_ia": "26 elotes",
+      "respuesta_correcta": "55 elotes",
+      "regla": "La mediana es el dato de en medio cuando los datos están ordenados de menor a mayor. Sin ordenar, el de en medio de la lista puede ser cualquiera.",
+      "jugada": "recalcular",
+      "evidencia": {
+        "tipo": "mediana",
+        "datos": [
+          56,
+          55,
+          63,
+          26,
+          208,
+          40,
+          42
+        ],
+        "mediana_ia": 26
+      },
+      "razones": [
+        {
+          "texto": "La mediana se busca con los datos ordenados de menor a mayor, y la IA tomó el de en medio sin ordenar.",
+          "correcta": true
+        },
+        {
+          "texto": "Con 7 datos, el de en medio no es el cuarto.",
+          "correcta": false
+        },
+        {
+          "texto": "La mediana se saca sumando todos los datos y dividiendo entre 7.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Si escribes los mismos datos en otro orden, ¿la mediana debería cambiar? Fíjate qué hizo la IA con el orden.",
+        "otra_linea": "Antes de contar hasta el de en medio, revisa en qué orden estaban los datos que usó la IA.",
+        "prueba_no_cuadra": "Ordena tú los datos de menor a mayor, uno por uno, y luego cuenta hasta el de en medio."
+      },
+      "verificacion": {
+        "datos": [
+          56,
+          55,
+          63,
+          26,
+          208,
+          40,
+          42
+        ],
+        "ordena": false,
+        "mediana_ia": 26,
+        "unidad": "elotes"
+      },
+      "texto": null,
+      "reparacion_piezas": null
+    },
+    {
+      "id": "mediana_sin_ordenar-06-e",
+      "tipo": "mediana_sin_ordenar",
+      "tanda": 1,
+      "tema": "estadística",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "9 parcelas de un ejido de Veracruz reportaron cuántos kilos de café cosecharon el sábado: 53, 73, 88, 37, 57, 86, 212, 89, 62. ¿Cuál es la mediana de estos datos?",
+      "lineas": [
+        "Hay 9 datos: 53, 73, 88, 37, 57, 86, 212, 89, 62.",
+        "Tomo los datos en el orden en que vienen: 53, 73, 88, 37, 57, 86, 212, 89, 62.",
+        "Con 9 datos, el de en medio es el quinto: 57.",
+        "La mediana es 57 kilos."
+      ],
+      "tiene_error": true,
+      "linea_error": 2,
+      "linea_corregida": "Los ordeno de menor a mayor: 37, 53, 57, 62, 73, 86, 88, 89, 212.",
+      "solucion_correcta": [
+        "Hay 9 datos: 53, 73, 88, 37, 57, 86, 212, 89, 62.",
+        "Los ordeno de menor a mayor: 37, 53, 57, 62, 73, 86, 88, 89, 212.",
+        "Con 9 datos, el de en medio es el quinto: 73.",
+        "La mediana es 73 kilos."
+      ],
+      "respuesta_ia": "57 kilos",
+      "respuesta_correcta": "73 kilos",
+      "regla": "La mediana es el dato de en medio cuando los datos están ordenados de menor a mayor. Sin ordenar, el de en medio de la lista puede ser cualquiera.",
+      "jugada": "recalcular",
+      "evidencia": {
+        "tipo": "mediana",
+        "datos": [
+          53,
+          73,
+          88,
+          37,
+          57,
+          86,
+          212,
+          89,
+          62
+        ],
+        "mediana_ia": 57
+      },
+      "razones": [
+        {
+          "texto": "La mediana se busca con los datos ordenados de menor a mayor, y la IA tomó el de en medio sin ordenar.",
+          "correcta": true
+        },
+        {
+          "texto": "La mediana se saca sumando todos los datos y dividiendo entre 9.",
+          "correcta": false
+        },
+        {
+          "texto": "Con 9 datos, el de en medio no es el quinto.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Si escribes los mismos datos en otro orden, ¿la mediana debería cambiar? Fíjate qué hizo la IA con el orden.",
+        "otra_linea": "Antes de contar hasta el de en medio, revisa en qué orden estaban los datos que usó la IA.",
+        "prueba_no_cuadra": "Ordena tú los datos de menor a mayor, uno por uno, y luego cuenta hasta el de en medio."
+      },
+      "verificacion": {
+        "datos": [
+          53,
+          73,
+          88,
+          37,
+          57,
+          86,
+          212,
+          89,
+          62
+        ],
+        "ordena": false,
+        "mediana_ia": 57,
+        "unidad": "kilos"
+      },
+      "texto": null,
+      "reparacion_piezas": null
+    },
+    {
+      "id": "mediana_sin_ordenar-07-e",
+      "tipo": "mediana_sin_ordenar",
+      "tanda": 1,
+      "tema": "estadística",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "9 puestos de un tianguis de Puebla contaron cuántos elotes vendieron el domingo: 21, 57, 27, 69, 219, 66, 46, 39, 40. ¿Cuál es la mediana de estos datos?",
+      "lineas": [
+        "Hay 9 datos: 21, 57, 27, 69, 219, 66, 46, 39, 40.",
+        "Tomo los datos en el orden en que vienen: 21, 57, 27, 69, 219, 66, 46, 39, 40.",
+        "Con 9 datos, el de en medio es el quinto: 219.",
+        "La mediana es 219 elotes."
+      ],
+      "tiene_error": true,
+      "linea_error": 2,
+      "linea_corregida": "Los ordeno de menor a mayor: 21, 27, 39, 40, 46, 57, 66, 69, 219.",
+      "solucion_correcta": [
+        "Hay 9 datos: 21, 57, 27, 69, 219, 66, 46, 39, 40.",
+        "Los ordeno de menor a mayor: 21, 27, 39, 40, 46, 57, 66, 69, 219.",
+        "Con 9 datos, el de en medio es el quinto: 46.",
+        "La mediana es 46 elotes."
+      ],
+      "respuesta_ia": "219 elotes",
+      "respuesta_correcta": "46 elotes",
+      "regla": "La mediana es el dato de en medio cuando los datos están ordenados de menor a mayor. Sin ordenar, el de en medio de la lista puede ser cualquiera.",
+      "jugada": "recalcular",
+      "evidencia": {
+        "tipo": "mediana",
+        "datos": [
+          21,
+          57,
+          27,
+          69,
+          219,
+          66,
+          46,
+          39,
+          40
+        ],
+        "mediana_ia": 219
+      },
+      "razones": [
+        {
+          "texto": "La mediana se saca sumando todos los datos y dividiendo entre 9.",
+          "correcta": false
+        },
+        {
+          "texto": "La mediana se busca con los datos ordenados de menor a mayor, y la IA tomó el de en medio sin ordenar.",
+          "correcta": true
+        },
+        {
+          "texto": "Con 9 datos, el de en medio no es el quinto.",
+          "correcta": false
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Si escribes los mismos datos en otro orden, ¿la mediana debería cambiar? Fíjate qué hizo la IA con el orden.",
+        "otra_linea": "Antes de contar hasta el de en medio, revisa en qué orden estaban los datos que usó la IA.",
+        "prueba_no_cuadra": "Ordena tú los datos de menor a mayor, uno por uno, y luego cuenta hasta el de en medio."
+      },
+      "verificacion": {
+        "datos": [
+          21,
+          57,
+          27,
+          69,
+          219,
+          66,
+          46,
+          39,
+          40
+        ],
+        "ordena": false,
+        "mediana_ia": 219,
+        "unidad": "elotes"
+      },
+      "texto": null,
+      "reparacion_piezas": null
+    },
+    {
+      "id": "mediana_sin_ordenar-08-e",
+      "tipo": "mediana_sin_ordenar",
+      "tanda": 1,
+      "tema": "estadística",
+      "niveles": [
+        1,
+        2,
+        3
+      ],
+      "enunciado": "7 alumnos de una secundaria de Oaxaca anotaron cuántos minutos tardan en llegar a la escuela: 19, 14, 112, 6, 25, 28, 39. ¿Cuál es la mediana de estos datos?",
+      "lineas": [
+        "Hay 7 datos: 19, 14, 112, 6, 25, 28, 39.",
+        "Tomo los datos en el orden en que vienen: 19, 14, 112, 6, 25, 28, 39.",
+        "Con 7 datos, el de en medio es el cuarto: 6.",
+        "La mediana es 6 minutos."
+      ],
+      "tiene_error": true,
+      "linea_error": 2,
+      "linea_corregida": "Los ordeno de menor a mayor: 6, 14, 19, 25, 28, 39, 112.",
+      "solucion_correcta": [
+        "Hay 7 datos: 19, 14, 112, 6, 25, 28, 39.",
+        "Los ordeno de menor a mayor: 6, 14, 19, 25, 28, 39, 112.",
+        "Con 7 datos, el de en medio es el cuarto: 25.",
+        "La mediana es 25 minutos."
+      ],
+      "respuesta_ia": "6 minutos",
+      "respuesta_correcta": "25 minutos",
+      "regla": "La mediana es el dato de en medio cuando los datos están ordenados de menor a mayor. Sin ordenar, el de en medio de la lista puede ser cualquiera.",
+      "jugada": "recalcular",
+      "evidencia": {
+        "tipo": "mediana",
+        "datos": [
+          19,
+          14,
+          112,
+          6,
+          25,
+          28,
+          39
+        ],
+        "mediana_ia": 6
+      },
+      "razones": [
+        {
+          "texto": "Con 7 datos, el de en medio no es el cuarto.",
+          "correcta": false
+        },
+        {
+          "texto": "La mediana se saca sumando todos los datos y dividiendo entre 7.",
+          "correcta": false
+        },
+        {
+          "texto": "La mediana se busca con los datos ordenados de menor a mayor, y la IA tomó el de en medio sin ordenar.",
+          "correcta": true
+        }
+      ],
+      "pistas": {
+        "acepto_error": "Si escribes los mismos datos en otro orden, ¿la mediana debería cambiar? Fíjate qué hizo la IA con el orden.",
+        "otra_linea": "Antes de contar hasta el de en medio, revisa en qué orden estaban los datos que usó la IA.",
+        "prueba_no_cuadra": "Ordena tú los datos de menor a mayor, uno por uno, y luego cuenta hasta el de en medio."
+      },
+      "verificacion": {
+        "datos": [
+          19,
+          14,
+          112,
+          6,
+          25,
+          28,
+          39
+        ],
+        "ordena": false,
+        "mediana_ia": 6,
+        "unidad": "minutos"
+      },
+      "texto": null,
+      "reparacion_piezas": null
+    },
+    {
+      "id": "mediana_sin_ordenar-09-c",
+      "tipo": "mediana_sin_ordenar",
+      "tanda": 1,
+      "tema": "estadística",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "7 familias de una colonia de Monterrey anotaron cuántos litros de agua usaron en un día: 228, 232, 97, 122, 191, 136, 730. ¿Cuál es la mediana de estos datos?",
+      "lineas": [
+        "Hay 7 datos: 228, 232, 97, 122, 191, 136, 730.",
+        "Los ordeno de menor a mayor: 97, 122, 136, 191, 228, 232, 730.",
+        "Con 7 datos, el de en medio es el cuarto: 191.",
+        "La mediana es 191 litros."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "191 litros",
+      "respuesta_correcta": "191 litros",
+      "regla": "La mediana es el dato de en medio cuando los datos están ordenados de menor a mayor. Sin ordenar, el de en medio de la lista puede ser cualquiera.",
+      "jugada": "recalcular",
+      "evidencia": {
+        "tipo": "mediana",
+        "datos": [
+          228,
+          232,
+          97,
+          122,
+          191,
+          136,
+          730
+        ],
+        "mediana_ia": 191
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Revisa si la IA ordenó los datos antes de buscar el de en medio, y cuenta tú hasta el de en medio."
+      },
+      "verificacion": {
+        "datos": [
+          228,
+          232,
+          97,
+          122,
+          191,
+          136,
+          730
+        ],
+        "ordena": true,
+        "mediana_ia": 191,
+        "unidad": "litros"
+      },
+      "texto": null,
+      "reparacion_piezas": null
+    },
+    {
+      "id": "mediana_sin_ordenar-10-c",
+      "tipo": "mediana_sin_ordenar",
+      "tanda": 1,
+      "tema": "estadística",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "9 familias de una colonia de Monterrey anotaron cuántos litros de agua usaron en un día: 170, 250, 157, 135, 231, 112, 125, 241, 619. ¿Cuál es la mediana de estos datos?",
+      "lineas": [
+        "Hay 9 datos: 170, 250, 157, 135, 231, 112, 125, 241, 619.",
+        "Los ordeno de menor a mayor: 112, 125, 135, 157, 170, 231, 241, 250, 619.",
+        "Con 9 datos, el de en medio es el quinto: 170.",
+        "La mediana es 170 litros."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "170 litros",
+      "respuesta_correcta": "170 litros",
+      "regla": "La mediana es el dato de en medio cuando los datos están ordenados de menor a mayor. Sin ordenar, el de en medio de la lista puede ser cualquiera.",
+      "jugada": "recalcular",
+      "evidencia": {
+        "tipo": "mediana",
+        "datos": [
+          170,
+          250,
+          157,
+          135,
+          231,
+          112,
+          125,
+          241,
+          619
+        ],
+        "mediana_ia": 170
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Revisa si la IA ordenó los datos antes de buscar el de en medio, y cuenta tú hasta el de en medio."
+      },
+      "verificacion": {
+        "datos": [
+          170,
+          250,
+          157,
+          135,
+          231,
+          112,
+          125,
+          241,
+          619
+        ],
+        "ordena": true,
+        "mediana_ia": 170,
+        "unidad": "litros"
+      },
+      "texto": null,
+      "reparacion_piezas": null
+    },
+    {
+      "id": "mediana_sin_ordenar-11-c",
+      "tipo": "mediana_sin_ordenar",
+      "tanda": 1,
+      "tema": "estadística",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "9 parcelas de un ejido de Veracruz reportaron cuántos kilos de café cosecharon el sábado: 33, 226, 39, 55, 77, 44, 73, 85, 62. ¿Cuál es la mediana de estos datos?",
+      "lineas": [
+        "Hay 9 datos: 33, 226, 39, 55, 77, 44, 73, 85, 62.",
+        "Los ordeno de menor a mayor: 33, 39, 44, 55, 62, 73, 77, 85, 226.",
+        "Con 9 datos, el de en medio es el quinto: 62.",
+        "La mediana es 62 kilos."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "62 kilos",
+      "respuesta_correcta": "62 kilos",
+      "regla": "La mediana es el dato de en medio cuando los datos están ordenados de menor a mayor. Sin ordenar, el de en medio de la lista puede ser cualquiera.",
+      "jugada": "recalcular",
+      "evidencia": {
+        "tipo": "mediana",
+        "datos": [
+          33,
+          226,
+          39,
+          55,
+          77,
+          44,
+          73,
+          85,
+          62
+        ],
+        "mediana_ia": 62
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Revisa si la IA ordenó los datos antes de buscar el de en medio, y cuenta tú hasta el de en medio."
+      },
+      "verificacion": {
+        "datos": [
+          33,
+          226,
+          39,
+          55,
+          77,
+          44,
+          73,
+          85,
+          62
+        ],
+        "ordena": true,
+        "mediana_ia": 62,
+        "unidad": "kilos"
+      },
+      "texto": null,
+      "reparacion_piezas": null
+    },
+    {
+      "id": "mediana_sin_ordenar-12-c",
+      "tipo": "mediana_sin_ordenar",
+      "tanda": 1,
+      "tema": "estadística",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "9 familias de una colonia de Monterrey anotaron cuántos litros de agua usaron en un día: 239, 94, 226, 125, 115, 236, 145, 622, 168. ¿Cuál es la mediana de estos datos?",
+      "lineas": [
+        "Hay 9 datos: 239, 94, 226, 125, 115, 236, 145, 622, 168.",
+        "Los ordeno de menor a mayor: 94, 115, 125, 145, 168, 226, 236, 239, 622.",
+        "Con 9 datos, el de en medio es el quinto: 168.",
+        "La mediana es 168 litros."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "168 litros",
+      "respuesta_correcta": "168 litros",
+      "regla": "La mediana es el dato de en medio cuando los datos están ordenados de menor a mayor. Sin ordenar, el de en medio de la lista puede ser cualquiera.",
+      "jugada": "recalcular",
+      "evidencia": {
+        "tipo": "mediana",
+        "datos": [
+          239,
+          94,
+          226,
+          125,
+          115,
+          236,
+          145,
+          622,
+          168
+        ],
+        "mediana_ia": 168
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Revisa si la IA ordenó los datos antes de buscar el de en medio, y cuenta tú hasta el de en medio."
+      },
+      "verificacion": {
+        "datos": [
+          239,
+          94,
+          226,
+          125,
+          115,
+          236,
+          145,
+          622,
+          168
+        ],
+        "ordena": true,
+        "mediana_ia": 168,
+        "unidad": "litros"
+      },
+      "texto": null,
+      "reparacion_piezas": null
+    },
+    {
+      "id": "mediana_sin_ordenar-13-c",
+      "tipo": "mediana_sin_ordenar",
+      "tanda": 1,
+      "tema": "estadística",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "9 familias de una colonia de Monterrey anotaron cuántos litros de agua usaron en un día: 164, 230, 131, 138, 100, 156, 169, 241, 751. ¿Cuál es la mediana de estos datos?",
+      "lineas": [
+        "Hay 9 datos: 164, 230, 131, 138, 100, 156, 169, 241, 751.",
+        "Los ordeno de menor a mayor: 100, 131, 138, 156, 164, 169, 230, 241, 751.",
+        "Con 9 datos, el de en medio es el quinto: 164.",
+        "La mediana es 164 litros."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "164 litros",
+      "respuesta_correcta": "164 litros",
+      "regla": "La mediana es el dato de en medio cuando los datos están ordenados de menor a mayor. Sin ordenar, el de en medio de la lista puede ser cualquiera.",
+      "jugada": "recalcular",
+      "evidencia": {
+        "tipo": "mediana",
+        "datos": [
+          164,
+          230,
+          131,
+          138,
+          100,
+          156,
+          169,
+          241,
+          751
+        ],
+        "mediana_ia": 164
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Revisa si la IA ordenó los datos antes de buscar el de en medio, y cuenta tú hasta el de en medio."
+      },
+      "verificacion": {
+        "datos": [
+          164,
+          230,
+          131,
+          138,
+          100,
+          156,
+          169,
+          241,
+          751
+        ],
+        "ordena": true,
+        "mediana_ia": 164,
+        "unidad": "litros"
+      },
+      "texto": null,
+      "reparacion_piezas": null
+    },
+    {
+      "id": "mediana_sin_ordenar-14-c",
+      "tipo": "mediana_sin_ordenar",
+      "tanda": 1,
+      "tema": "estadística",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "9 familias de una colonia de Monterrey anotaron cuántos litros de agua usaron en un día: 222, 227, 135, 674, 170, 97, 228, 181, 133. ¿Cuál es la mediana de estos datos?",
+      "lineas": [
+        "Hay 9 datos: 222, 227, 135, 674, 170, 97, 228, 181, 133.",
+        "Los ordeno de menor a mayor: 97, 133, 135, 170, 181, 222, 227, 228, 674.",
+        "Con 9 datos, el de en medio es el quinto: 181.",
+        "La mediana es 181 litros."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "181 litros",
+      "respuesta_correcta": "181 litros",
+      "regla": "La mediana es el dato de en medio cuando los datos están ordenados de menor a mayor. Sin ordenar, el de en medio de la lista puede ser cualquiera.",
+      "jugada": "recalcular",
+      "evidencia": {
+        "tipo": "mediana",
+        "datos": [
+          222,
+          227,
+          135,
+          674,
+          170,
+          97,
+          228,
+          181,
+          133
+        ],
+        "mediana_ia": 181
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Revisa si la IA ordenó los datos antes de buscar el de en medio, y cuenta tú hasta el de en medio."
+      },
+      "verificacion": {
+        "datos": [
+          222,
+          227,
+          135,
+          674,
+          170,
+          97,
+          228,
+          181,
+          133
+        ],
+        "ordena": true,
+        "mediana_ia": 181,
+        "unidad": "litros"
+      },
+      "texto": null,
+      "reparacion_piezas": null
+    },
+    {
+      "id": "mediana_sin_ordenar-15-c",
+      "tipo": "mediana_sin_ordenar",
+      "tanda": 1,
+      "tema": "estadística",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "7 puestos de un tianguis de Puebla contaron cuántos elotes vendieron el domingo: 28, 163, 29, 35, 54, 59, 58. ¿Cuál es la mediana de estos datos?",
+      "lineas": [
+        "Hay 7 datos: 28, 163, 29, 35, 54, 59, 58.",
+        "Los ordeno de menor a mayor: 28, 29, 35, 54, 58, 59, 163.",
+        "Con 7 datos, el de en medio es el cuarto: 54.",
+        "La mediana es 54 elotes."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "54 elotes",
+      "respuesta_correcta": "54 elotes",
+      "regla": "La mediana es el dato de en medio cuando los datos están ordenados de menor a mayor. Sin ordenar, el de en medio de la lista puede ser cualquiera.",
+      "jugada": "recalcular",
+      "evidencia": {
+        "tipo": "mediana",
+        "datos": [
+          28,
+          163,
+          29,
+          35,
+          54,
+          59,
+          58
+        ],
+        "mediana_ia": 54
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Revisa si la IA ordenó los datos antes de buscar el de en medio, y cuenta tú hasta el de en medio."
+      },
+      "verificacion": {
+        "datos": [
+          28,
+          163,
+          29,
+          35,
+          54,
+          59,
+          58
+        ],
+        "ordena": true,
+        "mediana_ia": 54,
+        "unidad": "elotes"
+      },
+      "texto": null,
+      "reparacion_piezas": null
+    },
+    {
+      "id": "mediana_sin_ordenar-16-c",
+      "tipo": "mediana_sin_ordenar",
+      "tanda": 1,
+      "tema": "estadística",
+      "niveles": [
+        2,
+        3
+      ],
+      "enunciado": "7 puestos de un tianguis de Puebla contaron cuántos elotes vendieron el domingo: 50, 55, 42, 53, 27, 51, 181. ¿Cuál es la mediana de estos datos?",
+      "lineas": [
+        "Hay 7 datos: 50, 55, 42, 53, 27, 51, 181.",
+        "Los ordeno de menor a mayor: 27, 42, 50, 51, 53, 55, 181.",
+        "Con 7 datos, el de en medio es el cuarto: 51.",
+        "La mediana es 51 elotes."
+      ],
+      "tiene_error": false,
+      "linea_error": null,
+      "linea_corregida": null,
+      "solucion_correcta": null,
+      "respuesta_ia": "51 elotes",
+      "respuesta_correcta": "51 elotes",
+      "regla": "La mediana es el dato de en medio cuando los datos están ordenados de menor a mayor. Sin ordenar, el de en medio de la lista puede ser cualquiera.",
+      "jugada": "recalcular",
+      "evidencia": {
+        "tipo": "mediana",
+        "datos": [
+          50,
+          55,
+          42,
+          53,
+          27,
+          51,
+          181
+        ],
+        "mediana_ia": 51
+      },
+      "razones": [],
+      "pistas": {
+        "falsa_alarma": "Revisa si la IA ordenó los datos antes de buscar el de en medio, y cuenta tú hasta el de en medio."
+      },
+      "verificacion": {
+        "datos": [
+          50,
+          55,
+          42,
+          53,
+          27,
+          51,
+          181
+        ],
+        "ordena": true,
+        "mediana_ia": 51,
+        "unidad": "elotes"
+      },
+      "texto": null,
+      "reparacion_piezas": null
+    },
+    {
       "id": "afirmar_consecuente-01-e",
       "tipo": "afirmar_consecuente",
       "tanda": 1,
@@ -4976,12 +6114,12 @@
           "correcta": false
         },
         {
-          "texto": "Falta saber si N es positivo.",
-          "correcta": false
-        },
-        {
           "texto": "La regla va de «múltiplo de 4» a «par», no al revés: hay números pares que no son múltiplos de 4.",
           "correcta": true
+        },
+        {
+          "texto": "Falta saber si N es positivo.",
+          "correcta": false
         }
       ],
       "pistas": {
@@ -5045,16 +6183,16 @@
       },
       "razones": [
         {
+          "texto": "La regla va de «termina en 0» a «múltiplo de 5», no al revés: hay múltiplos de 5 que no terminan en 0.",
+          "correcta": true
+        },
+        {
           "texto": "La regla es falsa: hay números que terminan en 0 y no son múltiplos de 5.",
           "correcta": false
         },
         {
           "texto": "Falta saber si M es mayor que 10.",
           "correcta": false
-        },
-        {
-          "texto": "La regla va de «termina en 0» a «múltiplo de 5», no al revés: hay múltiplos de 5 que no terminan en 0.",
-          "correcta": true
         }
       ],
       "pistas": {
@@ -5122,12 +6260,12 @@
           "correcta": false
         },
         {
-          "texto": "La regla es falsa: hay cuadrados con lados distintos.",
-          "correcta": false
-        },
-        {
           "texto": "La regla va de «cuadrado» a «cuatro lados iguales», no al revés: hay figuras con cuatro lados iguales que no son cuadrados.",
           "correcta": true
+        },
+        {
+          "texto": "La regla es falsa: hay cuadrados con lados distintos.",
+          "correcta": false
         }
       ],
       "pistas": {
@@ -5346,12 +6484,12 @@
       },
       "razones": [
         {
-          "texto": "Si P fuera múltiplo de 4 sería par; como no es par, no puede ser múltiplo de 4.",
-          "correcta": true
-        },
-        {
           "texto": "Falta saber si P es positivo.",
           "correcta": false
+        },
+        {
+          "texto": "Si P fuera múltiplo de 4 sería par; como no es par, no puede ser múltiplo de 4.",
+          "correcta": true
         },
         {
           "texto": "La regla no dice nada de los números que no son pares.",
@@ -5614,11 +6752,11 @@
           "correcta": true
         },
         {
-          "texto": "Sin la palabra exacta «mayoría» en el texto nunca se puede concluir.",
+          "texto": "Con los datos del texto se asegura que todos prefieren papel.",
           "correcta": false
         },
         {
-          "texto": "Con los datos del texto se asegura que todos prefieren papel.",
+          "texto": "Sin la palabra exacta «mayoría» en el texto nunca se puede concluir.",
           "correcta": false
         }
       ],
@@ -5923,12 +7061,12 @@
           "correcta": false
         },
         {
-          "texto": "18 de 40 no llega a la mitad (20): el museo tuvo más votos que cada otro lugar, pero no la mayoría del grupo.",
-          "correcta": true
-        },
-        {
           "texto": "Lo correcto es concluir que la mayoría votó por el zoológico.",
           "correcta": false
+        },
+        {
+          "texto": "18 de 40 no llega a la mitad (20): el museo tuvo más votos que cada otro lugar, pero no la mayoría del grupo.",
+          "correcta": true
         }
       ],
       "pistas": {
@@ -6060,15 +7198,15 @@
       },
       "razones": [
         {
+          "texto": "El texto dice que solo algunos grupos terminaron.",
+          "correcta": false
+        },
+        {
           "texto": "La bibliotecaria anotó que todos los grupos inscritos terminaron antes del recreo; no hace falta la hora de cada grupo.",
           "correcta": true
         },
         {
           "texto": "Para asegurarlo, el texto tendría que dar la hora exacta de cada grupo.",
-          "correcta": false
-        },
-        {
-          "texto": "El texto dice que solo algunos grupos terminaron.",
           "correcta": false
         }
       ],
@@ -6456,12 +7594,12 @@
           "correcta": false
         },
         {
-          "texto": "La propuesta es de un grupo de vecinos; la autora la cuestiona señalando que el ruido viene de la avenida.",
-          "correcta": true
-        },
-        {
           "texto": "El texto no menciona de dónde viene el ruido.",
           "correcta": false
+        },
+        {
+          "texto": "La propuesta es de un grupo de vecinos; la autora la cuestiona señalando que el ruido viene de la avenida.",
+          "correcta": true
         }
       ],
       "pistas": {
@@ -6600,15 +7738,15 @@
       },
       "razones": [
         {
+          "texto": "El autor solo puede tener postura si él mismo inventó la propuesta.",
+          "correcta": false
+        },
+        {
           "texto": "El texto dice que el autor coincide con la propuesta y destaca el ahorro del sistema.",
           "correcta": true
         },
         {
           "texto": "La dirección ya aprobó e instaló el sistema de filtro.",
-          "correcta": false
-        },
-        {
-          "texto": "El autor solo puede tener postura si él mismo inventó la propuesta.",
           "correcta": false
         }
       ],
@@ -7065,12 +8203,12 @@
       },
       "razones": [
         {
-          "texto": "La cifra viene del registro de entrada, que el texto da como dato; la opinión es solo la del vecino.",
-          "correcta": true
-        },
-        {
           "texto": "El texto dice que casi nadie fue a la feria.",
           "correcta": false
+        },
+        {
+          "texto": "La cifra viene del registro de entrada, que el texto da como dato; la opinión es solo la del vecino.",
+          "correcta": true
         },
         {
           "texto": "Una cifra solo es un hecho si la da el gobierno.",
@@ -7709,16 +8847,16 @@
       },
       "razones": [
         {
-          "texto": "La IA le dio la razón al alumno sin comprobar: 0.5 es 0.50, que es mayor que 0.45.",
-          "correcta": true
-        },
-        {
           "texto": "Los decimales no se pueden comparar.",
           "correcta": false
         },
         {
           "texto": "El alumno tenía razón, pero la IA lo explicó mal.",
           "correcta": false
+        },
+        {
+          "texto": "La IA le dio la razón al alumno sin comprobar: 0.5 es 0.50, que es mayor que 0.45.",
+          "correcta": true
         }
       ],
       "pistas": {
@@ -7783,7 +8921,7 @@
       },
       "razones": [
         {
-          "texto": "1/3 + 1/4 da 2/12.",
+          "texto": "El alumno tenía razón, pero la IA lo explicó mal.",
           "correcta": false
         },
         {
@@ -7791,7 +8929,7 @@
           "correcta": true
         },
         {
-          "texto": "El alumno tenía razón, pero la IA lo explicó mal.",
+          "texto": "1/3 + 1/4 da 2/12.",
           "correcta": false
         }
       ],
@@ -7865,16 +9003,16 @@
       },
       "razones": [
         {
-          "texto": "La IA le dio la razón al alumno sin comprobar: la potencia va antes que la multiplicación.",
-          "correcta": true
-        },
-        {
           "texto": "El alumno tenía razón, pero 6² no es 36.",
           "correcta": false
         },
         {
           "texto": "Había que sumar en lugar de multiplicar.",
           "correcta": false
+        },
+        {
+          "texto": "La IA le dio la razón al alumno sin comprobar: la potencia va antes que la multiplicación.",
+          "correcta": true
         }
       ],
       "pistas": {
@@ -8117,16 +9255,16 @@
       },
       "razones": [
         {
+          "texto": "El alumno tenía razón: la IA multiplicó la base por el exponente en vez de multiplicar la base por sí misma.",
+          "correcta": true
+        },
+        {
           "texto": "Las dos cuentas están mal: la potencia da 9.",
           "correcta": false
         },
         {
           "texto": "La IA tiene razón y el alumno se equivocó.",
           "correcta": false
-        },
-        {
-          "texto": "El alumno tenía razón: la IA multiplicó la base por el exponente en vez de multiplicar la base por sí misma.",
-          "correcta": true
         }
       ],
       "pistas": {
@@ -8237,16 +9375,16 @@
       },
       "razones": [
         {
-          "texto": "Para que «todos aprobaron» sea falso basta con que uno no apruebe; puede haber otros que sí aprobaron.",
-          "correcta": true
-        },
-        {
           "texto": "La frase original no puede ser falsa.",
           "correcta": false
         },
         {
           "texto": "Lo correcto sería «todos reprobaron».",
           "correcta": false
+        },
+        {
+          "texto": "Para que «todos aprobaron» sea falso basta con que uno no apruebe; puede haber otros que sí aprobaron.",
+          "correcta": true
         }
       ],
       "pistas": {
@@ -8299,7 +9437,7 @@
       },
       "razones": [
         {
-          "texto": "Lo correcto sería «todos son impares».",
+          "texto": "Una lista no puede tener pares e impares a la vez.",
           "correcta": false
         },
         {
@@ -8307,7 +9445,7 @@
           "correcta": true
         },
         {
-          "texto": "Una lista no puede tener pares e impares a la vez.",
+          "texto": "Lo correcto sería «todos son impares».",
           "correcta": false
         }
       ],
@@ -8550,12 +9688,12 @@
       },
       "razones": [
         {
-          "texto": "Había que tachar el 1 y el 4 en lugar del 6.",
-          "correcta": false
-        },
-        {
           "texto": "El resultado es correcto por casualidad: tachar un dígito no es una regla válida para simplificar.",
           "correcta": true
+        },
+        {
+          "texto": "Había que tachar el 1 y el 4 en lugar del 6.",
+          "correcta": false
         },
         {
           "texto": "16/64 no es igual a 1/4.",
@@ -8622,11 +9760,11 @@
           "correcta": true
         },
         {
-          "texto": "19/95 no es igual a 1/5.",
+          "texto": "Había que tachar el 1 y el 5 en lugar del 9.",
           "correcta": false
         },
         {
-          "texto": "Había que tachar el 1 y el 5 en lugar del 9.",
+          "texto": "19/95 no es igual a 1/5.",
           "correcta": false
         }
       ],
@@ -8686,16 +9824,16 @@
       },
       "razones": [
         {
-          "texto": "49/98 no es igual a 1/2.",
-          "correcta": false
+          "texto": "El resultado es correcto por casualidad: tachar un dígito no es una regla válida para simplificar.",
+          "correcta": true
         },
         {
           "texto": "4/8 no se puede simplificar a 1/2.",
           "correcta": false
         },
         {
-          "texto": "El resultado es correcto por casualidad: tachar un dígito no es una regla válida para simplificar.",
-          "correcta": true
+          "texto": "49/98 no es igual a 1/2.",
+          "correcta": false
         }
       ],
       "pistas": {

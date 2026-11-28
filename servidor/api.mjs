@@ -106,3 +106,42 @@ export async function razonamiento(banco, datos, opciones = {}) {
   const r = leerRespuesta(mensaje);
   return r ? { status: 200, cuerpo: { disponible: true, ...r } } : no(502, "respuesta");
 }
+
+/**
+ * POST /api/tutor: Tlacuatzin, el tutor de curiosidad. Explica una idea un paso más allá de la ruta del
+ * alumno, con una figura acotada que dibuja el teléfono. `limite` (crearLimiteDiario) cuenta los usos del día
+ * por alumno (grupo y número de lista); un uso que falla se devuelve. Si la respuesta no pasa el validador
+ * (figura inválida, sin pregunta, con enlaces), se pide una vez más si el primer intento fue rápido.
+ */
+export async function tutor(datos, { limite, ...opciones } = {}) {
+  const { construirPeticionTutor, leerRespuestaTutor } = await import("./tutor.mjs");
+  const { claveAlumno } = await import("../web/tlacuache_figuras.js");
+  const { peticion, temas, error } = construirPeticionTutor(datos ?? {});
+  if (error) return no(400, error);
+  // Sin código de grupo y número de lista no hay a quién contarle los usos: un solo cubo «sin grupo» dejaba
+  // a todo el sitio público con 3 usos al día. Sin clave cuentan el teléfono y, en Netlify, el tope por dirección.
+  const clave = claveAlumno(datos?.grupo, datos?.lista);
+  const lim = clave && limite ? limite : null;
+  if (lim && !lim.admitir(clave)) return no(429, "limite_diario");
+  let ultimo = "respuesta";
+  let sinFigura = null;
+  const t0 = Date.now();
+  const uso = (m) => (m.usage ? { entrada: m.usage.input_tokens, salida: m.usage.output_tokens } : null);
+  const ok = (respuesta, m) => ({ status: 200, cuerpo: { disponible: true, ...respuesta, restantes: lim ? lim.restantes(clave) : null, uso: uso(m) } });
+  for (let intento = 0; intento < 2; intento++) {
+    if (intento > 0 && Date.now() - t0 > (opciones.segundoIntentoAntesDe ?? 12_000)) break;
+    const { mensaje, error: fallo } = await pedirAClaude(peticion, opciones);
+    if (fallo) {
+      lim?.devolver(clave);
+      return fallo;
+    }
+    const r = leerRespuestaTutor(mensaje, temas);
+    if (r?.respuesta) return ok(r.respuesta, mensaje);
+    if (r?.sinFigura) sinFigura = { respuesta: r.sinFigura, mensaje };
+    ultimo = r?.rechazo ? `validacion_${r.rechazo}` : "respuesta";
+  }
+  // Si lo único que falló fue la figura, la explicación se entrega sin dibujo antes que nada.
+  if (sinFigura) return ok(sinFigura.respuesta, sinFigura.mensaje);
+  lim?.devolver(clave);
+  return no(502, ultimo);
+}

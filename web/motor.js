@@ -372,6 +372,14 @@ function solucionDesigualdad(d) {
   return { op: d.coef < 0 ? VOLTEA[d.op] : d.op, limite };
 }
 
+/** Mediana (28-nov): los datos ordenados de menor a mayor, el de en medio y el que le sigue. */
+const ORDINAL_MEDIANA = { 7: "cuarto", 9: "quinto" };
+function medianaDe(datos) {
+  const ordenados = [...datos].map(Number).sort((a, b) => a - b);
+  const m = (ordenados.length - 1) / 2;
+  return { ordenados, m, mediana: ordenados[m], siguiente: ordenados[m + 1] };
+}
+
 /**
  * ¿Tiene error el caso? Se calcula desde `evidencia` y `verificacion`, sin leer textos para el alumno.
  * La excepción declarada es «razonamiento inválido»: la respuesta es correcta y el método no.
@@ -418,6 +426,8 @@ export function derivarError(caso) {
     case "alcance_texto":
     case "atribucion_texto":
       return textoSostiene(caso) !== ev.afirmacion_ia.ia_sostiene;
+    case "mediana":
+      return medianaDe(ev.datos).mediana !== Number(ev.mediana_ia);
     default:
       throw new Error(`esquema de evidencia desconocido: ${ev.tipo}`);
   }
@@ -568,6 +578,16 @@ export function formulario(caso, veredicto) {
         campos: [
           { id: "oracion", tipo: "oracion", etiqueta: "La oración que lo muestra", n: caso.texto.length },
           { id: "respaldo", tipo: "opcion", etiqueta: `Sobre ${ev.objetivo_pregunta}`, opciones: OPCIONES_RESPALDO },
+        ],
+      };
+    case "mediana":
+      // Dos valores: el de en medio y el que le sigue. Copiar la respuesta de la IA no basta para
+      // confirmar un control: el que le sigue solo sale ordenando.
+      return {
+        instruccion: "No le creas a la IA: ordena tú los datos de menor a mayor y cuenta hasta el de en medio.",
+        campos: [
+          { id: "mediana", tipo: "numero", etiqueta: "Ordenados, el de en medio es" },
+          { id: "siguiente", tipo: "numero", etiqueta: "y el que le sigue es" },
         ],
       };
     default:
@@ -740,6 +760,11 @@ function comprobarValores(caso, veredicto, x) {
       const calculoOk = oracionesClaveAtribucion(modelo).includes(x.oracion) && aceptadas.includes(x.respaldo);
       if (!calculoOk) return { calculoOk, apoya: null };
       return { calculoOk, apoya: seSigueCon(ev, resp) === ev.afirmacion_ia.ia_sostiene ? "bien" : "error" };
+    }
+    case "mediana": {
+      const { mediana, siguiente } = medianaDe(ev.datos);
+      const calculoOk = x.mediana.igual(mediana) && x.siguiente.igual(siguiente);
+      return { calculoOk, apoya: calculoOk ? (mediana === Number(ev.mediana_ia) ? "bien" : "error") : null };
     }
     default:
       throw new Error(`esquema de evidencia desconocido: ${ev.tipo}`);
@@ -935,6 +960,7 @@ export function reparacion(caso, rng = Math.random) {
       ? { tipo: "numero", etiqueta: "Precio correcto: $" }
       : { tipo: "numero", etiqueta: `Tardan (${unidadDe(caso.respuesta_correcta)})` };
   }
+  if (ev.tipo === "mediana") final = { tipo: "numero", etiqueta: `La mediana es (${unidadDe(caso.respuesta_correcta)})` };
   return { linea: k, opciones, final };
 }
 
@@ -948,6 +974,7 @@ export function valorFinalCorrecto(caso) {
   if (ev.tipo === "valor_de_prueba") return solucionDesigualdad(ev.desigualdad);
   if (ev.tipo === "recalculo_o_extremo") return Q.de(ev.precio_final_correcto);
   if (ev.tipo === "direccion") return correctoProporcion(caso.verificacion);
+  if (ev.tipo === "mediana") return new Q(medianaDe(ev.datos).mediana);
   return null;
 }
 
@@ -1093,6 +1120,12 @@ export function comprobacion(caso) {
       else if (evA) s += ` En la oración ${letra(evA.oraciones[0])}: «${evA.cita_literal}». Lo informa, pero no dice si lo apoya.`;
       return s;
     }
+    case "mediana": {
+      const { ordenados, m, mediana } = medianaDe(ev.datos);
+      const ia = Number(ev.mediana_ia);
+      return `Ordenados de menor a mayor: ${ordenados.map((d) => num(d)).join(", ")}. Con ${ordenados.length} datos, el de en medio es el ${ORDINAL_MEDIANA[ordenados.length] ?? `número ${m + 1}`}: ${num(mediana)}. `
+        + (ia === mediana ? "La IA llegó a lo mismo." : `La IA dio ${num(ia)}: tomó el de en medio sin ordenar.`);
+    }
     default:
       return "";
   }
@@ -1157,6 +1190,7 @@ export const CURRICULO = [
   "afirmar_consecuente",
   "razonamiento_invalido",
   "negar_todos",
+  "mediana_sin_ordenar",
 ];
 
 /** Área de cada tipo, para que un docente de una materia practique solo lo suyo. */

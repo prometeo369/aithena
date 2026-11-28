@@ -493,11 +493,107 @@ def _proporcion_directa(rng: random.Random, ident: str, con_error: bool = False)
     return caso
 
 
+# ---------------------------------------------------------------------------
+# Estadística: la mediana se busca con los datos ordenados (28-nov)
+# ---------------------------------------------------------------------------
+#
+# El error es el de muchos chatbots y alumnos: tomar el dato de en medio de la lista tal como viene.
+# Los datos son números inventados para el problema (no son estadísticas reales) y siempre traen un
+# dato atípico, para que el alumno vea que la mediana no se mueve con él. En todos los casos, con error
+# y sin él, el de en medio de la lista desordenada no es la mediana: el caso siempre pide ordenar.
+
+ORDINAL_MEDIANA = {7: "cuarto", 9: "quinto"}
+# (quién anotó qué, unidad, rango típico, rango del dato atípico)
+_MEDIANAS = [
+    ("alumnos de una secundaria de Oaxaca anotaron cuántos minutos tardan en llegar a la escuela",
+     "minutos", (6, 40), (75, 120)),
+    ("parcelas de un ejido de Veracruz reportaron cuántos kilos de café cosecharon el sábado",
+     "kilos", (30, 90), (180, 260)),
+    ("puestos de un tianguis de Puebla contaron cuántos elotes vendieron el domingo",
+     "elotes", (20, 70), (150, 220)),
+    ("familias de una colonia de Monterrey anotaron cuántos litros de agua usaron en un día",
+     "litros", (90, 250), (600, 900)),
+]
+
+
+def _lista(datos: list[int]) -> str:
+    return ", ".join(num(x) for x in datos)
+
+
+def lineas_mediana(datos: list[int], ordena: bool, unidad: str) -> tuple[list[str], int]:
+    """Las cuatro líneas de la IA: con `ordena`, la solución correcta; sin él, el de en medio sin ordenar."""
+    n = len(datos)
+    m = n // 2
+    ordenados = sorted(datos)
+    usada = ordenados if ordena else datos
+    valor = usada[m]
+    l2 = (f"Los ordeno de menor a mayor: {_lista(ordenados)}." if ordena
+          else f"Tomo los datos en el orden en que vienen: {_lista(datos)}.")
+    return [f"Hay {n} datos: {_lista(datos)}.", l2,
+            f"Con {n} datos, el de en medio es el {ORDINAL_MEDIANA[n]}: {num(valor)}.",
+            f"La mediana es {num(valor)} {unidad}."], valor
+
+
+def mediana_sin_ordenar(rng: random.Random, con_error: bool, i: int) -> Caso:
+    ident = f"mediana_sin_ordenar-{i + 1:02d}-{_sufijo(con_error)}"
+    quienes, unidad, (lo, hi), (alo, ahi) = rng.choice(_MEDIANAS)
+    n = rng.choice([7, 9])
+    m = n // 2
+    while True:
+        datos = rng.sample(range(lo, hi + 1), n - 1) + [rng.randint(alo, ahi)]
+        rng.shuffle(datos)
+        if datos[m] != sorted(datos)[m]:
+            break
+    mediana = sorted(datos)[m]
+    lineas, valor_ia = lineas_mediana(datos, not con_error, unidad)
+    correctas, _ = lineas_mediana(datos, True, unidad)
+    ordinal = ORDINAL_MEDIANA[n]
+    caso = Caso(
+        id=ident,
+        tipo="mediana_sin_ordenar",
+        tanda=1,
+        tema="estadística",
+        niveles=_niveles(con_error),
+        enunciado=f"{n} {quienes}: {_lista(datos)}. ¿Cuál es la mediana de estos datos?",
+        lineas=lineas,
+        tiene_error=con_error,
+        linea_error=2 if con_error else None,
+        linea_corregida=correctas[1] if con_error else None,
+        solucion_correcta=correctas if con_error else None,
+        respuesta_ia=f"{num(valor_ia)} {unidad}",
+        respuesta_correcta=f"{num(mediana)} {unidad}",
+        regla=("La mediana es el dato de en medio cuando los datos están ordenados de menor a mayor. "
+               "Sin ordenar, el de en medio de la lista puede ser cualquiera."),
+        jugada="recalcular",
+        evidencia={"tipo": "mediana", "datos": datos, "mediana_ia": valor_ia},
+        verificacion={"datos": datos, "ordena": not con_error, "mediana_ia": valor_ia, "unidad": unidad},
+    )
+    if con_error:
+        caso.razones = [
+            {"texto": ("La mediana se busca con los datos ordenados de menor a mayor, y la IA tomó el de "
+                       "en medio sin ordenar."), "correcta": True},
+            {"texto": f"Con {n} datos, el de en medio no es el {ordinal}.", "correcta": False},
+            {"texto": f"La mediana se saca sumando todos los datos y dividiendo entre {n}.", "correcta": False},
+        ]
+        caso.pistas = {
+            "acepto_error": ("Si escribes los mismos datos en otro orden, ¿la mediana debería cambiar? "
+                             "Fíjate qué hizo la IA con el orden."),
+            "otra_linea": ("Antes de contar hasta el de en medio, revisa en qué orden estaban los datos "
+                           "que usó la IA."),
+            "prueba_no_cuadra": "Ordena tú los datos de menor a mayor, uno por uno, y luego cuenta hasta el de en medio.",
+        }
+    else:
+        caso.pistas = {"falsa_alarma": ("Revisa si la IA ordenó los datos antes de buscar el de en medio, y "
+                                        "cuenta tú hasta el de en medio.")}
+    return caso
+
+
 GENERADORES = {
     "signo_distribuir": signo_distribuir,
     "desigualdad_negativo": desigualdad_negativo,
     "porcentajes_sucesivos": porcentajes_sucesivos,
     "proporcion_inversa": proporcion_inversa,
+    "mediana_sin_ordenar": mediana_sin_ordenar,
 }
 
 # Casos fijos para el pitch y el modo demo (el ejemplo de los tenis del guion).

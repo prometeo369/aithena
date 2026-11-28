@@ -325,3 +325,37 @@ def test_en_desigualdades_el_signo_del_coeficiente_no_delata_la_verdad():
         verdades = {c.tiene_error for c in casos if (c.evidencia["desigualdad"]["coef"] > 0) == signo}
         assert verdades == {True, False}, signo
     assert all(1 not in c.niveles for c in casos if c.tiene_error and c.evidencia["desigualdad"]["coef"] > 0)
+
+
+# --- Mediana sin ordenar (28-nov) ---------------------------------------------
+
+MEDIANA = [c for c in BANCO if c.tipo == "mediana_sin_ordenar"]
+
+
+def test_mediana_trae_errores_y_controles_y_siempre_pide_ordenar():
+    assert Counter(c.tiene_error for c in MEDIANA) == {True: 8, False: 8}
+    for c in MEDIANA:
+        datos = c.evidencia["datos"]
+        m = len(datos) // 2
+        assert datos[m] != sorted(datos)[m], c.id          # sin ordenar, el de en medio no es la mediana
+        assert c.respuesta_correcta.split()[0] == str(sorted(datos)[m]), c.id
+        if c.tiene_error:
+            assert c.evidencia["mediana_ia"] == datos[m] and c.linea_error == 2, c.id
+
+
+def test_mediana_atrapa_una_lista_ordenada_mal_escrita():
+    roto = copy.deepcopy(_primero("mediana_sin_ordenar", False))
+    roto.lineas[1] = roto.lineas[1].replace(", ", ", 1", 1)   # un dato de la lista ordenada cambia
+    assert verificar_caso(roto)
+
+
+def test_mediana_atrapa_un_error_cuya_ia_si_ordeno():
+    roto = copy.deepcopy(_primero("mediana_sin_ordenar", True))
+    roto.verificacion["ordena"] = True                        # la IA «ordenó», pero sus líneas no
+    assert verificar_caso(roto)
+
+
+def test_mediana_atrapa_una_mediana_correcta_equivocada():
+    roto = copy.deepcopy(_primero("mediana_sin_ordenar", True))
+    roto.respuesta_correcta = roto.respuesta_ia
+    assert verificar_caso(roto)

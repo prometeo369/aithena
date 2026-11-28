@@ -255,7 +255,9 @@ test("las soluciones de seis temas traen dibujo, sin valores rotos, y el ejemplo
   for (const k of ["M3", "M6", "M8", "M10", "M11", "M12"]) {
     for (let s = 1; s <= 200; s++) {
       const it = GENERADORES[k](azar(s * 53 + k.length));
-      assert.ok(it.dibujoSolucion?.startsWith("<svg"), `${k} sin dibujo`);
+      // Desde el 28-nov la solución puede ser una historia en cuadros (cuadros.js): un contenedor con sus dibujos.
+      assert.ok(/^<(svg|div class="cuadros")/.test(it.dibujoSolucion ?? ""), `${k} sin dibujo`);
+      assert.match(it.dibujoSolucion, /<svg/, `${k} historia sin dibujo`);
       assert.doesNotMatch(it.dibujoSolucion, /NaN|undefined|Infinity/, `${k} semilla ${s}`);
     }
   }
@@ -267,7 +269,8 @@ test("las soluciones de seis temas traen dibujo, sin valores rotos, y el ejemplo
   responderItem(s, m, it, mal(it), { ahora });
   const sig = siguienteItem(s, m, ahora);
   assert.equal(sig.nodo, "M12");
-  assert.match(sig.ejemplo.dibujo, /^<svg/);
+  assert.match(sig.ejemplo.dibujo, /^<(svg|div class="cuadros")/);
+  assert.match(sig.ejemplo.dibujo, /<svg/);
 });
 
 test("una sesión nueva arranca el detector de caídas en cero: lo de ayer no dispara alarma hoy", () => {

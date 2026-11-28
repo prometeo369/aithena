@@ -482,7 +482,69 @@ function visualVoces(caso) {
 
 // ---------------------------------------------------------------------------
 
+/**
+ * Mediana (28-nov): los datos como puntos sobre una recta, ya en su lugar (ordenados por posición). El de
+ * en medio, en verde y arriba; si la IA tomó otro, en rojo y abajo. El dato atípico queda lejos y se ve
+ * que la mediana no se mueve con él.
+ */
+function visualMediana(caso) {
+  const datos = caso.evidencia.datos.map(Number);
+  const s = [...datos].sort((a, b) => a - b);
+  const n = s.length;
+  const m = (n - 1) / 2;
+  const med = s[m];
+  const ia = Number(caso.evidencia.mediana_ia);
+  const lo = s[0];
+  const hi = s[n - 1];
+  const x0 = 22;
+  const x1 = 298;
+  const yEje = 92;
+  // Con un dato atípico, la recta se corta: el grupo ocupa casi todo el ancho y el atípico va al final,
+  // después de una marca de corte. Si no, todos se amontonaban en la quinta parte izquierda.
+  const segundo = s[n - 2];
+  const corte = hi - segundo > segundo - lo;
+  const xg = corte ? 238 : x1;
+  const X = (v) => (corte && v === hi ? x1 - 6 : x0 + ((xg - x0) * (v - lo)) / ((corte ? segundo : hi) - lo || 1));
+  // Puntos apilados cuando quedan muy juntos, para que ninguno tape a otro.
+  const ultimos = [];
+  let cuerpo = "";
+  let alto = 0;
+  for (const v of s) {
+    const x = X(v);
+    let nivel = 0;
+    while (ultimos[nivel] !== undefined && x - ultimos[nivel] < 12) nivel++;
+    ultimos[nivel] = x;
+    alto = Math.max(alto, nivel);
+    const clase = v === med ? "v-punto-bien" : v === ia && ia !== med ? "v-punto-error" : "v-punto-neutro";
+    cuerpo += punto(x, yEje - 9 - nivel * 12, v === med || (v === ia && ia !== med) ? 6 : 5, clase);
+  }
+  let svg = corte
+    ? linea(x0 - 8, yEje, xg + 12, yEje) + linea(xg + 15, yEje + 6, xg + 21, yEje - 6) + linea(xg + 22, yEje + 6, xg + 28, yEje - 6)
+      + linea(xg + 31, yEje, x1 + 8, yEje) + (segundo !== ia || ia === med ? texto(X(segundo), yEje + 16, String(segundo), { clase: "v-suave-t", tam: 10 }) : "")
+    : linea(x0 - 8, yEje, x1 + 8, yEje);
+  svg += linea(X(med), 22, X(med), yEje, "v-guia");
+  svg += texto(Math.min(Math.max(X(med), 60), 260), 16, `mediana: ${med}`, { clase: "v-bien-t", tam: 12, peso: 700 });
+  svg += cuerpo;
+  // Los extremos se rotulan, salvo el que ya rotula la IA abajo (se encimaban).
+  if (lo !== ia || ia === med) svg += texto(X(lo), yEje + 16, String(lo), { clase: "v-suave-t", tam: 10 });
+  if (hi !== ia || ia === med) svg += texto(X(hi), yEje + 16, String(hi), { clase: "v-suave-t", tam: 10 });
+  let y = yEje + 22;
+  if (ia !== med) {
+    svg += linea(X(ia), yEje + 4, X(ia), yEje + 26, "v-guia");
+    svg += texto(Math.min(Math.max(X(ia), 70), 250), yEje + 38, `la IA tomó ${ia}`, { clase: "v-error-t", tam: 11, peso: 700 });
+    y = yEje + 44;
+  }
+  const ordinal = { 7: "cuarto", 9: "quinto" }[n] ?? `número ${m + 1}`;
+  return {
+    titulo: "Los datos en su lugar: ordenados sobre la recta",
+    svg: lienzo(y, svg, `Recta con ${n} datos ordenados; la mediana es ${med}`),
+    pie: `Ordenados de menor a mayor, el de en medio (el ${ordinal} de ${n}) es ${med}. El dato más grande, ${hi}, queda lejos y la mediana no se mueve con él.`
+      + (ia !== med ? ` La IA dijo ${ia}: es el de en medio de la lista tal como venía, sin ordenar.` : " La IA ordenó primero y llegó a lo mismo."),
+  };
+}
+
 const POR_TIPO = {
+  mediana_sin_ordenar: visualMediana,
   signo_distribuir: visualEcuacion,
   desigualdad_negativo: visualDesigualdad,
   porcentajes_sucesivos: visualPorcentajes,

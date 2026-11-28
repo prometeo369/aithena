@@ -102,7 +102,7 @@ function cabecera() {
   const { reto } = R;
   const i = PASOS.indexOf(R.pantalla);
   const barra = i >= 0
-    ? `<div class="progreso-diag" aria-hidden="true"><span style="width:${Math.round((100 * i) / PASOS.length)}%"></span></div><p class="sub">Paso ${i + 1} de ${PASOS.length}</p>`
+    ? `<div class="progreso-diag" aria-hidden="true"><span style="width:${Math.round((100 * (i + 1)) / PASOS.length)}%"></span></div><p class="sub">Paso ${i + 1} de ${PASOS.length}</p>`
     : "";
   return `${barra}<span class="etiqueta">${esc(reto.region)}</span><h2>${esc(reto.titulo)}</h2>`;
 }
@@ -256,7 +256,7 @@ const PANTALLAS = {
       <div class="tarjeta">
         <p><strong>Antes de ver a la IA, ¿qué contestas tú?</strong></p>
         <div class="opciones">${reto.primera.map(([v, t]) => opcion("primera", v, t, R.primera === v)).join("")}</div>
-        <p class="sub">No cuenta para nada. Sirve para tener tu propia idea antes de leer la de la IA.</p>
+        <p class="sub">Sin calificación. Elige una para ver la respuesta de la IA: así la lees con tu propia idea.</p>
       </div>
       <button type="button" class="boton principal ancho" data-r="a-ia" ${R.primera ? "" : "disabled"}>Ver la respuesta de la IA</button>`;
   },

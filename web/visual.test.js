@@ -8,7 +8,7 @@ import { visualDelCaso, bloqueVisual } from "./visual.js";
 const BANCO = JSON.parse(readFileSync(new URL("./banco.json", import.meta.url), "utf-8"));
 const caso = (id) => BANCO.casos.find((c) => c.id === id);
 
-test("los 114 casos del banco tienen dibujo, sin NaN, undefined ni Infinity", () => {
+test("todos los casos del banco tienen dibujo, sin NaN, undefined ni Infinity", () => {
   const sin = [];
   for (const c of BANCO.casos) {
     const v = visualDelCaso(c);

@@ -80,6 +80,11 @@ function pruebaDeLibro(caso, veredicto) {
       const l = lecturaCorrecta(caso);
       return { oracion: String(l.oraciones[0]), [l.campo]: l.valor };
     }
+    case "mediana": {
+      const s = [...ev.datos].sort((a, b) => a - b);
+      const m = (s.length - 1) / 2;
+      return { mediana: String(s[m]), siguiente: String(s[m + 1]) };
+    }
     default:
       throw new Error(ev.tipo);
   }
@@ -1114,4 +1119,46 @@ test("«05» y «5» son el mismo número de lista; sin datos, la clave es SIN-G
   assert.equal(claveDeAlumno("", ""), "aithena:perfil:SIN-GRUPO:0");
   assert.equal(claveDeAlumno("", "00"), "aithena:perfil:SIN-GRUPO:0");
   assert.equal(claveDeAlumno("A:B", "1:2"), "aithena:perfil:A-B:1-2");
+});
+
+// --- Mediana sin ordenar (28-nov) -------------------------------------------------------------
+
+const MEDIANA = CASOS.filter((c) => c.tipo === "mediana_sin_ordenar");
+
+test("mediana: está en el currículo y trae errores y controles", () => {
+  assert.ok(CURRICULO.includes("mediana_sin_ordenar"));
+  assert.equal(MEDIANA.filter((c) => c.tiene_error).length, 8);
+  assert.equal(MEDIANA.filter((c) => !c.tiene_error).length, 8);
+});
+
+test("mediana: ordenar y contar hasta el de en medio prueba el veredicto correcto", () => {
+  for (const c of MEDIANA) {
+    const veredicto = c.tiene_error ? "error" : "bien";
+    const r = comprobarPrueba(c, veredicto, pruebaDeLibro(c, veredicto));
+    assert.ok(r.completa && r.calculoOk, c.id);
+    assert.equal(r.apoya, veredicto, c.id);
+  }
+});
+
+test("mediana: el de en medio sin ordenar es el error que el motor detecta", () => {
+  for (const c of MEDIANA.filter((x) => x.tiene_error)) {
+    const m = (c.evidencia.datos.length - 1) / 2;
+    assert.equal(c.evidencia.mediana_ia, c.evidencia.datos[m], c.id);
+    assert.equal(derivarError(c), true, c.id);
+    // Copiar la respuesta de la IA como prueba no pasa: no es el de en medio de los datos ordenados.
+    const copia = { mediana: String(c.evidencia.mediana_ia), siguiente: pruebaDeLibro(c, "error").siguiente };
+    assert.equal(comprobarPrueba(c, "bien", copia).calculoOk, false, c.id);
+  }
+});
+
+test("mediana: una mediana mal escrita no cuenta como prueba", () => {
+  for (const c of MEDIANA) {
+    const bien = pruebaDeLibro(c, "bien");
+    for (const campo of ["mediana", "siguiente"]) {
+      const mala = { ...bien, [campo]: String(Number(bien[campo]) + 1) };
+      const r = comprobarPrueba(c, "bien", mala);
+      assert.equal(r.calculoOk, false, `${c.id} ${campo}`);
+      assert.equal(r.apoya, null, `${c.id} ${campo}`);
+    }
+  }
 });

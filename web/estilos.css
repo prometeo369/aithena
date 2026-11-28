@@ -1,16 +1,20 @@
 /* AIthena: hoja de estilos del flujo del alumno. Pensada primero para teléfono. */
 
+/* Identidad (28-nov): azul talavera de acento y la palomita en cempasúchil, solo en la marca.
+   Los nombres de los tokens no cambian: los usan todas las vistas. */
 :root {
-  --fondo: #f4f5f7;
+  --marca-azul: #1c3faa;
+  --marca-oro: #f4b223;
+  --fondo: #f3f5f9;
   --superficie: #ffffff;
-  --tinta: #17202b;
-  --tinta-suave: #4a5565;
-  --borde: #d5dae1;
-  --acento: #1f4fd1;
+  --tinta: #121a2b;
+  --tinta-suave: #4b5568;
+  --borde: #d8dde6;
+  --acento: #1c3faa;
   --acento-tinta: #ffffff;
-  --acento-suave: #e6ecfb;
-  --ia: #eceff4;
-  --ia-borde: #c9d0da;
+  --acento-suave: #e8edfa;
+  --ia: #eef1f6;
+  --ia-borde: #cfd6e2;
   --error: #b3261e;
   --error-suave: #fbe9e7;
   --bien: #1b6e3a;
@@ -25,16 +29,16 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --fondo: #0f141b;
-    --superficie: #171e27;
-    --tinta: #e7ebf0;
-    --tinta-suave: #a7b1bf;
-    --borde: #2c3644;
-    --acento: #7aa2ff;
+    --fondo: #0c111c;
+    --superficie: #141b2a;
+    --tinta: #e8ecf3;
+    --tinta-suave: #a5afc0;
+    --borde: #273249;
+    --acento: #8ea6ff;
     --acento-tinta: #0b1220;
-    --acento-suave: #1c2a4a;
-    --ia: #1d2530;
-    --ia-borde: #334052;
+    --acento-suave: #1b2747;
+    --ia: #1a2233;
+    --ia-borde: #313d55;
     --error: #ff8a80;
     --error-suave: #3a1d1b;
     --bien: #7bd88f;
@@ -66,14 +70,22 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 16px;
-  background: var(--superficie);
+  min-height: 56px;
+  padding: 10px max(16px, calc((100% - 1080px) / 2));
+  background: color-mix(in srgb, var(--superficie) 92%, transparent);
+  -webkit-backdrop-filter: saturate(160%) blur(8px);
+  backdrop-filter: saturate(160%) blur(8px);
   border-bottom: 1px solid var(--borde);
 }
 
-.marca { font-weight: 700; letter-spacing: 0.01em; }
-/* En las sans del sistema la I mayuscula y la l son el mismo palo y «AIthena» se lee «Althena». */
-.marca-i { font-family: Georgia, "Times New Roman", serif; }
+/* Marca: el azulejo con la A cuya barra es una palomita (revisar). En las sans del sistema la I mayúscula y
+   la l son el mismo palo; «AI» va en el color de acento para que no se lea «Althena». */
+.marca { display: inline-flex; align-items: center; gap: 9px; font-weight: 750; font-size: 19px; letter-spacing: -0.01em; line-height: 1; }
+.marca-logo { width: 30px; height: 30px; flex: none; }
+.marca-azulejo { fill: var(--marca-azul); }
+.marca-a { fill: none; stroke: #fff; stroke-width: 3.3; stroke-linecap: round; stroke-linejoin: round; }
+.marca-palomita { fill: none; stroke: var(--marca-oro); stroke-width: 2.9; stroke-linecap: round; stroke-linejoin: round; }
+.marca-ai { color: var(--acento); }
 .barra-estado { color: var(--tinta-suave); font-size: 14px; text-align: right; }
 
 /* Sin internet: un aviso fijo bajo la barra. La app sigue igual; solo lo que pide a Claude espera. */
@@ -430,4 +442,235 @@ body.proyector .visual-pie { font-size: 1.1em; }
   body.imprimir-hoja .hoja-clave { display: none; }
   body.imprimir-clave .hoja > :not(.hoja-clave) { display: none; }
   body.imprimir-clave .hoja-clave { break-before: auto; }
+}
+
+/* Inicio (28-nov): portada, grupo, módulos y pie. En el teléfono es una columna; desde 900 px la portada y el
+   grupo comparten fila y los módulos caben arriba del pliegue a 1280x720 (el proyector del pitch). */
+h1, h2 { letter-spacing: -0.01em; }
+.portada { margin: 8px 0 18px; }
+.portada h1 { font-size: clamp(30px, 1.6vw + 22px, 44px); line-height: 1.1; font-weight: 800; letter-spacing: -0.025em; margin: 0 0 10px; max-width: 20ch; }
+.portada-sub { color: var(--tinta-suave); font-size: 18px; line-height: 1.45; max-width: 52ch; margin: 0; text-wrap: pretty; }
+.portada h1 { text-wrap: balance; }
+/* El ciclo de cada problema (README): cinco pasos en fila, separados por una flecha fina dibujada con CSS. */
+.ciclo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; list-style: none; padding: 0; margin: 14px 0 0; font-size: 14px; font-weight: 650; }
+.ciclo li { display: inline-flex; align-items: center; position: relative; color: var(--tinta); background: var(--acento-suave); border-radius: 999px; padding: 4px 11px; }
+/* La flecha va a la derecha de cada paso: al partirse la fila no queda una flecha huérfana al inicio. */
+.ciclo li:not(:last-child) { margin-right: 18px; }
+.ciclo li:not(:last-child)::after { content: ""; position: absolute; right: -13px; top: 50%; width: 6px; height: 6px; border-top: 2px solid var(--tinta-suave); border-right: 2px solid var(--tinta-suave); transform: translateY(-50%) rotate(45deg); }
+/* «Revisar a la IA» abre la demo: contorno de acento, no relleno, para no competir con el diagnóstico. */
+.ciclo li:has(> .ciclo-ia) { padding: 0; background: transparent; }
+.ciclo-ia { appearance: none; font: inherit; color: var(--acento); background: var(--superficie); border: 2px solid var(--acento); border-radius: 999px; padding: 2px 11px; cursor: pointer; }
+.ciclo-ia:hover { background: var(--acento-suave); }
+.ciclo-ia:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+.tarjeta-grupo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; padding: 14px 16px; }
+.tarjeta-grupo .campo { margin-bottom: 6px; }
+.tarjeta-grupo .campo label { font-size: 15px; font-weight: 600; }
+.tarjeta-grupo .sub { grid-column: 1 / -1; font-size: 14px; margin: 2px 0 0; }
+
+.inicio .modulos-inicio { margin: 0 0 16px; gap: 12px; }
+.inicio .modulo-tarjeta { position: relative; padding: 16px 44px 16px 18px; gap: 6px; border-radius: 14px; }
+.inicio .modulo-tarjeta::after {
+  content: ""; position: absolute; right: 20px; top: 24px; width: 9px; height: 9px;
+  border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg); opacity: 0.45;
+}
+.inicio .modulo-tarjeta strong { font-size: 19px; line-height: 1.25; letter-spacing: -0.01em; }
+/* Una tarjeta con su texto envuelto (la de Tlacuatzin): etiqueta, título y descripción apilados. */
+.inicio .modulo-tarjeta > span:not([class]) { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.inicio .modulo-tarjeta .sub { font-size: 15px; line-height: 1.45; }
+.inicio .modulo-tarjeta .reto-region { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 650; }
+.inicio .modulo-principal { background: var(--acento); border-color: var(--acento); color: var(--acento-tinta); }
+.inicio .modulo-principal .reto-region,
+.inicio .modulo-principal .sub { color: color-mix(in srgb, var(--acento-tinta) 84%, transparent); }
+.inicio .modulo-principal::after { opacity: 0.8; }
+.inicio .modulo-principal:hover, .inicio .modulo-principal:focus-visible { border-color: var(--tinta); }
+@media (prefers-reduced-motion: no-preference) {
+  .inicio .modulo-tarjeta { transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease; }
+  .inicio .modulo-tarjeta:hover { transform: translateY(-2px); }
+  .inicio .modulo-tarjeta:active { transform: translateY(0) scale(0.99); }
+}
+
+.inicio .etiqueta { text-transform: none; letter-spacing: -0.005em; color: var(--tinta); font-size: 18px; font-weight: 750; margin-bottom: 6px; }
+.inicio-lado > .acciones { margin: 0 0 14px; }
+.boton-discreto.boton.texto { color: var(--tinta-suave); font-weight: 500; font-size: 15px; }
+
+@media (min-width: 900px) {
+  main:has(> .inicio) { max-width: 1112px; padding-top: 28px; }
+  .inicio { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 28px; align-items: end; }
+  .portada { margin: 0 0 20px; }
+  .tarjeta-grupo { margin-bottom: 20px; }
+  .inicio .modulos-inicio { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Con 7 u 8 módulos, 4 columnas; con 7, el diagnóstico ocupa dos filas y no queda celda vacía. */
+  .inicio .modulos-inicio:has(> .modulo-tarjeta:nth-child(7)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .inicio .modulos-inicio:has(> .modulo-tarjeta:nth-child(7):last-child) > .modulo-principal { grid-row: span 2; padding-top: 22px; padding-bottom: 22px; }
+  .inicio .modulos-inicio:has(> .modulo-tarjeta:nth-child(7):last-child) > .modulo-principal .sub { margin-top: auto; font-size: 16px; }
+  .inicio .modulos-inicio:has(> .modulo-tarjeta:nth-child(7)) .modulo-tarjeta .sub { font-size: 14px; }
+  /* En la rejilla del proyector cada descripción cabe en dos renglones; en el teléfono se lee completa. */
+  .inicio .modulos-inicio:has(> .modulo-tarjeta:nth-child(7)) .modulo-tarjeta:not(.modulo-principal) .sub {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  }
+  .inicio .modulo-tarjeta.tl-inicio > svg { width: 44px; height: auto; flex: none; }
+  .inicio .modulos-inicio:has(> .modulo-tarjeta:nth-child(7)) .modulo-principal strong { font-size: 24px; }
+  /* El pie empieza bajo el pliegue de 720 px: sin bordes de tarjeta rebanados al fondo del proyector. */
+  .inicio-pie { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 28px; align-items: start; margin-top: 44px; }
+}
+
+/* Proyector y escritorio: un poco más de letra y de ancho en las vistas de trabajo. */
+@media (min-width: 1024px) {
+  body { font-size: 18px; }
+  main { max-width: 720px; }
+}
+
+/* Arreglos de las auditorías de Neon y Carbon (28-nov). */
+/* Botón principal inactivo: neutro y legible, no un azul lavado que parece roto en el proyector. */
+.boton.principal:disabled { opacity: 1; background: var(--ia); border-color: var(--borde); color: var(--tinta-suave); }
+/* Barras de progreso visibles sobre el fondo, con un mínimo en el paso 1. */
+.progreso-diag { background: var(--borde); }
+.progreso-diag span { min-width: 8px; border-radius: 3px; }
+/* Bordes de acento sin esquinas pellizcadas: el filete va como sombra interior. */
+/* El texto del reto: filete recto con esquinas izquierdas casi rectas; la sombra curva se leía como doble línea en el proyector. */
+.texto-lectura { border-left: 4px solid var(--acento); border-top-left-radius: 4px; border-bottom-left-radius: 4px; box-shadow: none; }
+.cuadrante { border-top: 1px solid var(--borde); }
+.cuadrante-enganado { box-shadow: inset 0 4px 0 var(--error); }
+.cuadrante-duda { box-shadow: inset 0 4px 0 var(--aviso); }
+.cuadrante-desconfiado { box-shadow: inset 0 4px 0 var(--acento); }
+.cuadrante-auditor { box-shadow: inset 0 4px 0 var(--bien); }
+/* Opciones del diagnóstico y de la práctica: letra A-D y cifras tabulares, para que se lean como opciones. */
+.opcion { font-variant-numeric: tabular-nums; }
+.opciones:has(> [data-b="opcion"]), .opciones:has(> [data-p="opcion"]) { counter-reset: op; }
+.opcion[data-b="opcion"], .opcion[data-p="opcion"] { display: flex; align-items: center; gap: 12px; }
+.opcion[data-b="opcion"]::before, .opcion[data-p="opcion"]::before {
+  counter-increment: op; content: counter(op, upper-alpha); flex: none;
+  display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px;
+  font-size: 14px; font-weight: 700; color: var(--acento); background: var(--acento-suave);
+}
+.opcion[aria-pressed="true"]::before { background: var(--acento); color: var(--acento-tinta); }
+/* La solución tras «No sé» es una explicación de estudio, no una alerta. */
+.aviso.solucion { background: var(--acento-suave); border-color: var(--acento); }
+/* Tablero: cada alumno con el color de su cuadrante; en pantalla ancha, una cuadrícula en vez de un muro. */
+.alumnos { display: grid; gap: 8px; margin-bottom: 14px; }
+.alumnos .alumno { margin: 0; box-shadow: inset 4px 0 0 var(--borde); padding-left: 14px; }
+.alumnos .alumno-enganado { box-shadow: inset 4px 0 0 var(--error); }
+.alumnos .alumno-duda { box-shadow: inset 4px 0 0 var(--aviso); }
+.alumnos .alumno-desconfiado { box-shadow: inset 4px 0 0 var(--acento); }
+.alumnos .alumno-auditor { box-shadow: inset 4px 0 0 var(--bien); }
+.alumnos .alumno summary { font-size: 15px; }
+@media (min-width: 900px) {
+  main:has(.alumnos) { max-width: 1112px; }
+  main:has(.alumnos) .cuadrantes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .alumnos { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); align-items: start; }
+  .alumnos .alumno[open] { grid-column: 1 / -1; }
+}
+/* Reto en el proyector: el texto a la izquierda y la pregunta a la derecha, todo arriba del pliegue. */
+@media (min-width: 1000px) {
+  main:has(> .texto-lectura):has(> .tarjeta) {
+    max-width: 1112px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: 28px; align-content: start;
+  }
+  main:has(> .texto-lectura):has(> .tarjeta) > * { grid-column: 2; }
+  main:has(> .texto-lectura):has(> .tarjeta) > .progreso-diag,
+  main:has(> .texto-lectura):has(> .tarjeta) > .progreso-diag + .sub { grid-column: 1 / -1; }
+  main:has(> .texto-lectura):has(> .tarjeta) > .texto-lectura { grid-column: 1; grid-row: span 6; align-self: start; position: sticky; top: 72px; }
+  main:has(> .texto-lectura):has(> .tarjeta) > .etiqueta,
+  main:has(> .texto-lectura):has(> .tarjeta) > h2 { grid-column: 1; }
+}
+
+/* Tema elegido a mano (botón de la barra): gana sobre el del sistema, para el proyector del salón. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --fondo: #0c111c; --superficie: #141b2a; --tinta: #e8ecf3; --tinta-suave: #a5afc0; --borde: #273249;
+  --acento: #8ea6ff; --acento-tinta: #0b1220; --acento-suave: #1b2747; --ia: #1a2233; --ia-borde: #313d55;
+  --error: #ff8a80; --error-suave: #3a1d1b; --bien: #7bd88f; --bien-suave: #16301f; --aviso: #f2c46b; --aviso-suave: #342810;
+  --sombra: none;
+}
+:root[data-theme="light"] { color-scheme: light; }
+.tema-boton {
+  appearance: none; flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0;
+  border: 1px solid var(--borde); border-radius: 10px; background: var(--superficie); color: var(--tinta); cursor: pointer;
+}
+.tema-boton:hover { border-color: var(--acento); }
+
+/* Rellenos de acción en cobalto con texto blanco también en oscuro: el bígaro pastel con texto negro no era
+   la marca (Neon y Carbon, ronda 2). El acento claro sigue para texto y bordes. */
+:root { --relleno: #1c3faa; --relleno-tinta: #ffffff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --relleno: #3256d8; } }
+:root[data-theme="dark"] { --relleno: #3256d8; }
+.boton.principal { background: var(--relleno); border-color: var(--relleno); color: var(--relleno-tinta); }
+.boton.principal:disabled { background: var(--ia); border-color: var(--borde); color: var(--tinta-suave); }
+.inicio .modulo-principal { background: var(--relleno); border-color: var(--relleno); color: var(--relleno-tinta); }
+.inicio .modulo-principal .reto-region,
+.inicio .modulo-principal .sub { color: color-mix(in srgb, var(--relleno-tinta) 86%, transparent); }
+.opcion[aria-pressed="true"]::before { background: var(--relleno); color: var(--relleno-tinta); }
+/* Tablero: cada cifra con el color de su cuadrante y las listas legibles desde el fondo del salón. */
+.cuadrante-enganado b { color: var(--error); }
+.cuadrante-duda b { color: var(--aviso); }
+.cuadrante-desconfiado b { color: var(--acento); }
+.cuadrante-auditor b { color: var(--bien); }
+.cuadrante-lista { font-size: 14px; color: var(--tinta-suave); }
+.tema-boton:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+.tema-boton svg { width: 20px; height: 20px; }
+.barra-estado { margin-left: auto; }
+
+/* Historias en cuadros (cuadros.js): cada explicación visual es una secuencia numerada. La frase va en HTML,
+   grande; el dibujo, simple. El cuadro tentador va en rojo y la comprobación en verde. */
+.visual:has(> .cuadros) { padding: 0; background: transparent; border: 0; }
+.cuadros { margin: 4px 0 0; }
+.cuadros-titulo { font-weight: 750; font-size: 17px; margin: 0 0 10px; letter-spacing: -0.01em; }
+.cuadros-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.cuadro { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 12px 14px 14px; box-shadow: var(--sombra); }
+.cuadro-cabeza { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.cuadro-n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; flex: none; font-weight: 800; font-size: 15px; background: var(--acento-suave); color: var(--acento); }
+.cuadro-marca { font-size: 13px; font-weight: 750; letter-spacing: 0.01em; color: var(--tinta-suave); }
+.cuadro-texto { font-size: 17px; line-height: 1.45; margin: 0 0 10px; text-wrap: pretty; }
+.cuadro-texto b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cuadro svg.cuadro-svg { max-width: 360px; }
+.cuadro-error { border-color: color-mix(in srgb, var(--error) 55%, var(--borde)); background: color-mix(in srgb, var(--error-suave) 55%, var(--superficie)); }
+.cuadro-error .cuadro-n { background: var(--error); color: var(--superficie); }
+.cuadro-error .cuadro-marca { color: var(--error); }
+.cuadro-clave { border-color: color-mix(in srgb, var(--acento) 60%, var(--borde)); }
+.cuadro-clave .cuadro-n { background: var(--relleno, var(--acento)); color: #fff; }
+.cuadro-clave .cuadro-marca { color: var(--acento); }
+.cuadro-bien { border-color: color-mix(in srgb, var(--bien) 55%, var(--borde)); background: color-mix(in srgb, var(--bien-suave) 55%, var(--superficie)); }
+.cuadro-bien .cuadro-n { background: var(--bien); color: var(--superficie); }
+.cuadro-bien .cuadro-marca { color: var(--bien); }
+/* En «Así se hace uno parecido» la historia se resume en la clave y la comprobación: el enunciado del ejemplo ya
+   está arriba en texto y la pregunta del alumno no debe quedar a pantalla y media (medido: y = 1356 a 375 px). */
+.ejemplo-resuelto .cuadros-titulo,
+.ejemplo-resuelto .cuadro:not(.cuadro-clave):not(.cuadro-bien),
+.ejemplo-resuelto .cuadro-n { display: none; }
+.ejemplo-resuelto .cuadro { padding: 10px 12px; }
+.ejemplo-resuelto .cuadro-texto { font-size: 16px; }
+.ejemplo-resuelto .cuadro svg.cuadro-svg { max-width: 280px; }
+@media (min-width: 760px) {
+  .cuadros-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cuadro-texto { font-size: 16px; }
+}
+/* Microlección de historia (historia.js): plegada, con título y lugar a la vista; abierta se lee como un texto. */
+.microhistoria { margin: 16px 0; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); box-shadow: inset 4px 0 0 var(--marca-oro); }
+.microhistoria > summary { cursor: pointer; list-style: none; padding: 14px 16px 14px 20px; display: grid; gap: 2px; }
+.microhistoria > summary::-webkit-details-marker { display: none; }
+.microhistoria > summary::after { content: "Leer la historia"; justify-self: start; margin-top: 6px; font-size: 14px; font-weight: 700; color: var(--acento); }
+.microhistoria[open] > summary::after { content: "Cerrar"; }
+.mh-eti { font-size: 13px; font-weight: 750; color: var(--tinta-suave); }
+.microhistoria strong { font-size: 18px; line-height: 1.3; letter-spacing: -0.01em; }
+.mh-lugar { font-size: 14px; color: var(--tinta-suave); }
+.mh-cuerpo { padding: 0 20px 16px; max-width: 62ch; }
+.mh-cuerpo p { font-size: 17px; line-height: 1.6; margin: 0 0 12px; text-wrap: pretty; }
+/* Una escena por pantalla: un párrafo corto, su figura si la hay, y Anterior / Siguiente con puntos de avance. */
+.mh-puntos { display: flex; gap: 6px; margin: 0 0 12px; }
+.mh-puntos i { width: 22px; height: 5px; border-radius: 3px; background: var(--borde); }
+.mh-puntos i.activo { background: var(--marca-oro); }
+.mh-escena { min-height: 120px; }
+.mh-escena p { font-size: 18px; line-height: 1.55; }
+.mh-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.mh-cuenta { font-size: 14px; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
+.mh-nav .boton { min-height: 44px; padding: 8px 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  .mh-escena:not([hidden]) { animation: cuadro-entra 300ms ease both; }
+}
+.mh-figura { margin: 4px 0 16px; padding: 12px; background: var(--fondo); border-radius: 10px; }
+.mh-figura svg { max-width: 380px; }
+.mh-figura figcaption { font-size: 15px; color: var(--tinta-suave); margin-top: 8px; line-height: 1.45; }
+@media (prefers-reduced-motion: no-preference) {
+  .cuadro { animation: cuadro-entra 420ms ease both; animation-delay: calc(var(--i, 0) * 260ms); }
+  @keyframes cuadro-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 }

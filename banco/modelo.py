@@ -37,6 +37,7 @@ ESQUEMAS_EVIDENCIA = {
     "recalculo": {"afirmacion", "valor_correcto"},
     "alcance_texto": {"sujeto", "afirmacion_ia"},
     "atribucion_texto": {"objetivo_pregunta", "afirmacion_ia"},
+    "mediana": {"datos", "mediana_ia"},
 }
 
 
