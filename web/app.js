@@ -680,43 +680,43 @@ const PANTALLAS = {
     const hoy = temasDeHoy();
     const enTablero = alumnosDelTablero().length;
     // Portada (28-nov, pedido del dueño: «explicar de forma clara y simple qué y por qué. Convencer», con menos
-    // clics y menos texto): qué es, por qué, un botón principal, tres pasos y lo demás abajo.
-    const sigue = hoy?.length
-      ? `<button type="button" class="boton principal grande" data-accion="abrir-practica">Sigue donde vas: ${esc(hoy.map((k) => GRAFO[k].nombre.toLowerCase()).join(" y "))}</button>`
-      : '<button type="button" class="boton principal grande" data-accion="abrir-diagnostico">Empieza: ¿por dónde vas? <span class="boton-nota">12 min</span></button>';
+    // clics y menos texto). Auditada con Gemini Neon High: el reto como botón principal (convence en un clic),
+    // y «Revisar a la IA» al centro, porque es lo que distingue a AIthena.
+    const segundo = hoy?.length
+      ? `<button type="button" class="boton" data-accion="abrir-practica">Sigue donde vas: ${esc(hoy.map((k) => GRAFO[k].nombre.toLowerCase()).join(" y "))}</button>`
+      : '<button type="button" class="boton" data-accion="abrir-diagnostico">Ubicar mi nivel <span class="boton-nota">12 min</span></button>';
     return `
       ${avisos[E.aviso] ?? ""}
       <div class="inicio inicio-relato">
       <section class="portada">
-        <p class="antetitulo">Para secundaria · Español y matemáticas · Funciona sin internet</p>
-        <h1>La IA ya puede hacer tu tarea. AIthena entrena lo que nadie puede hacer por ti.</h1>
-        <p class="portada-sub">Leer con precisión, comprobar una cuenta y explicarla con tus palabras, en problemas reales de México.</p>
+        <p class="antetitulo">Secundaria · Español y matemáticas · Funciona sin internet</p>
+        <h1>La IA ya puede hacer tu tarea. AIthena te entrena para pensar por tu cuenta.</h1>
+        <p class="portada-sub">Lee con precisión, comprueba cuentas, detecta errores de una IA y explícalo con tus palabras, en problemas reales de México.</p>
         <div class="acciones portada-acciones">
-          ${sigue}
-          <a class="boton" href="?reto=agua&amp;semilla=15851">Ver un reto de ejemplo</a>
+          <a class="boton principal grande" href="?reto=agua&amp;semilla=15851">Probar un reto ahora</a>
+          ${segundo}
         </div>
-        <ul class="por-que">
-          <li>Alumnos que practicaron matemáticas con GPT-4 sin guía sacaron <strong>17 % menos</strong> en el examen sin IA <span class="fuente">(Bastani y colaboradores, PNAS 2025)</span>.</li>
-          <li><strong>4 de cada 10</strong> secundarias públicas con equipo no tienen internet <span class="fuente">(SEP, ciclo 2024-2025)</span>.</li>
-        </ul>
       </section>
-      <section class="pasos-inicio" aria-label="Así funciona">
-        <h2>Así funciona</h2>
+      <section class="pasos-inicio" aria-label="Tres formas de entrenar">
+        <h2>Tres formas de entrenar</h2>
         <ol>
-          <li><span class="paso-n">1</span><div><strong>Te ubica</strong><p>20 preguntas sin calificación y un mapa de lo que ya conectaste.</p>
-            <button type="button" class="boton texto" data-accion="abrir-cerebro">Ver tu mapa</button></div></li>
-          <li><span class="paso-n">2</span><div><strong>Practicas lo que sigue</strong><p>Con dibujos; si fallas, ves cómo se hace.</p>
+          <li><span class="paso-n">1</span><div><strong>Practicar lo que sigue</strong><p>Ejercicios cortos con dibujos; si te trabas, ves cómo se hace.</p>
             <div class="acciones"><button type="button" class="boton" data-accion="abrir-practica">Matemáticas</button><button type="button" class="boton" data-accion="abrir-practica-es">Español</button></div></div></li>
-          <li><span class="paso-n">3</span><div><strong>Lo usas en un problema real</strong><p>El agua de un ejido, un pedido de zapatos, la marea roja: calculas, lees y le escribes a quien decide.</p>
-            <button type="button" class="boton" data-accion="abrir-retos">Retos</button></div></li>
+          <li><span class="paso-n">2</span><div><strong>Atrapar errores de una IA</strong><p>Respuestas de una IA con un fallo escondido: decides con una prueba, no por corazonada.</p>
+            ${retomar}<button type="button" class="boton" data-accion="empezar">Revisar a la IA</button></div></li>
+          <li><span class="paso-n">3</span><div><strong>Resolver problemas de México</strong><p>El agua de un ejido, un pedido de zapatos, la marea roja: lees, calculas y le escribes a quien decide.</p>
+            <button type="button" class="boton" data-accion="abrir-retos">Ver los 3 retos</button></div></li>
         </ol>
       </section>
+      <ul class="por-que" aria-label="Por qué así">
+        <li>Alumnos que practicaron matemáticas con GPT-4 sin guía sacaron <strong>17 % menos</strong> en el examen sin IA <span class="fuente">(Bastani y colaboradores, PNAS 2025)</span>.</li>
+        <li><strong>4 de cada 10</strong> secundarias públicas con equipo no tienen internet <span class="fuente">(SEP, ciclo 2024-2025)</span>.</li>
+      </ul>
       <nav class="mas-inicio" aria-label="Más">
+        <button type="button" class="enlace-mas" data-accion="abrir-cerebro"><strong>Tu mapa</strong> lo que ya conectaste</button>
         <button type="button" class="enlace-mas" data-accion="abrir-tlacuache"><strong>Tlacuatzin</strong> una idea más allá, tres al día</button>
-        <button type="button" class="enlace-mas" data-accion="empezar"><strong>Revisar a la IA</strong> ¿su respuesta está bien?</button>
         <button type="button" class="enlace-mas" data-accion="abrir-taller"><strong>Taller</strong> escribir para que te entiendan</button>
       </nav>
-      ${retomar}
       <details class="tarjeta tarjeta-grupo"${E.grupo || E.lista ? " open" : ""}>
         <summary>¿Tu docente te dio un código de grupo?</summary>
         <div class="campo"><label for="grupo">Código de grupo</label>
@@ -724,7 +724,7 @@ const PANTALLAS = {
         <div class="campo"><label for="lista">Número de lista</label>
           <input id="lista" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej. 14" data-inicio="lista" value="${esc(E.lista)}"></div>
         <p class="sub">Sin cuenta ni contraseña: tu avance se guarda solo en este dispositivo.</p>
-        <div class="acciones"><button type="button" class="boton texto" data-accion="mi-codigo">Mi código para el docente</button></div>
+        <div class="acciones"><button type="button" class="boton texto" data-accion="mi-codigo">Entregar mi avance al docente</button></div>
       </details>
       <footer class="pie-inicio">
         <span>Para docentes:</span>
