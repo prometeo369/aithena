@@ -717,7 +717,7 @@ const PANTALLAS = {
           <span class="sub">Idea principal, inferencia, fuentes, argumentos y gráficas que engañan: textos cortos de todo México.</span></button>
         <button type="button" class="modulo-tarjeta" data-accion="abrir-cerebro">
           <span class="reto-region">Tu progreso</span><strong>Tu mapa de conexiones</strong>
-          <span class="sub">${Object.keys(GRAFO).length} temas de español y matemáticas como neuronas: la luz muestra lo que ya conectaste y el camino que sigue.</span></button>
+          <span class="sub">${Object.keys(GRAFO).length} temas de español y matemáticas conectados: la luz muestra lo que ya dominas y el camino que sigue.</span></button>
         <button type="button" class="modulo-tarjeta" data-accion="abrir-tlacuache">
           <span class="reto-region">Tutor de curiosidad</span><strong>Tlacuatzin te trae una chispa</strong>
           <span class="sub">Como el tlacuache que se robó el fuego: una idea más allá de tu camino, explicada con una figura. Tres al día.</span></button>

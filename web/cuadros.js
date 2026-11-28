@@ -73,7 +73,7 @@ export function historia(titulo, cuadros) {
 }
 
 // ---------------------------------------------------------------------------------------------------------
-// M15: ecuación de un paso, a·x + b = c.
+// M15: ecuación de dos pasos, a·x + b = c.
 // Con b positivo, la cinta: lo que sobra se quita de los dos lados. Con b negativo, la recta: a 2x le quitaron 7
 // y quedó −1; para deshacerlo se camina de regreso, hacia la derecha.
 // ---------------------------------------------------------------------------------------------------------
@@ -87,7 +87,8 @@ function cintaX(x0, y, a, xw, h, etiqueta = "x", clase = "v-acento") {
 export function historiaEcuacion(a, x, b, c) {
   const B = Math.abs(b);
   const ec = `${a}x ${b < 0 ? MENOS : "+"} ${B} = ${num(c)}`;
-  if (b > 0) return historiaEcuacionCinta(a, x, b, c, ec);
+  // La cinta solo cuando cabe (c > b): con c ≤ b el ancho de las x salía negativo (Gemini Neon XHigh, 28-nov).
+  if (b > 0 && c > b) return historiaEcuacionCinta(a, x, b, c, ec);
   return historiaEcuacionRecta(a, x, b, c, ec);
 }
 

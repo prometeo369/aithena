@@ -87,8 +87,8 @@ function distintos(correcta, candidatos) {
 
 /** Gráfica de barras con sus valores en el eje (L4). */
 function dibujoBarras(etiquetas, valores, unidad) {
-  const max = Math.max(...valores), x0 = 46, base = 150, alto = 120, ancho = 250 / etiquetas.length;
-  const paso = max > 40 ? 10 : 5;
+  const paso = Math.max(...valores) > 40 ? 10 : 5;
+  const max = Math.ceil(Math.max(...valores) / paso) * paso, x0 = 46, base = 150, alto = 120, ancho = 250 / etiquetas.length;
   let s = `<line x1="${x0}" y1="${base}" x2="${x0 + 255}" y2="${base}" class="v-eje"/><line x1="${x0}" y1="${base}" x2="${x0}" y2="${base - alto - 6}" class="v-eje"/>`;
   for (let v = 0; v <= max; v += paso) s += `<line x1="${x0 - 4}" y1="${r1(base - (v / max) * alto)}" x2="${x0 + 255}" y2="${r1(base - (v / max) * alto)}" class="v-guia"/>` + t(x0 - 8, base - (v / max) * alto + 4, String(v), { ancla: "end", tam: 10 });
   etiquetas.forEach((e, i) => {
@@ -114,6 +114,8 @@ export const NUEVOS = {
     const i = entero(rng, 0, 4);
     let j = entero(rng, 0, 4);
     if (j === i) j = (i + 2) % 5;
+    // Nunca un empate: «¿cuántos más?» con 0 confunde (Gemini Neon XHigh, panel de jueces, 28-nov).
+    if (valores[i] === valores[j]) valores[j] = valores[j] >= 45 ? valores[j] - 5 : valores[j] + 5;
     const dif = Math.abs(valores[i] - valores[j]);
     const mayor = valores[i] >= valores[j] ? etiquetas[i] : etiquetas[j];
     const menor = mayor === etiquetas[i] ? etiquetas[j] : etiquetas[i];
@@ -124,7 +126,7 @@ export const NUEVOS = {
     }, String(dif), distintos(String(dif), [valores[i] + valores[j], Math.max(...valores[i] > valores[j] ? [valores[i]] : [valores[j]]), dif + 5, Math.max(dif - 5, 1), dif / 5].map(String)));
   },
   L5(rng) {
-    const precio = elegir(rng, [12, 15, 18, 25]), tengo = elegir(rng, [100, 150, 200]), gaste = precio * entero(rng, 2, 4) + elegir(rng, [5, 10]);
+    const precio = elegir(rng, [12, 15, 18, 25]), tengo = elegir(rng, [150, 200, 250]), gaste = precio * entero(rng, 2, 4) + elegir(rng, [5, 10]);
     const cosa = elegir(rng, ["tacos", "tortas", "elotes"]);
     const resto = tengo - gaste;
     const solucion = `Lo que entra es lo que tenía; lo que sale, lo que gastó: x = ${tengo} − ${gaste} = ${resto}. Las otras sumas confunden lo que entra con lo que sale o usan un dato que no se pide (el precio de ${cosa}).`;
@@ -139,7 +141,7 @@ export const NUEVOS = {
     return opcion(rng, { nodo: "L6", d: dificultadSemilla(GRAFO.L6.grado), enunciado: r.enunciado, solucion: r.solucion, dibujo: cita(r.texto) }, r.opciones[r.correcta], r.opciones.filter((_, i) => i !== r.correcta));
   },
   M17(rng) {
-    const a = entero(rng, 6, 18), b = entero(rng, 3, Math.max(4, a - 2));
+    const a = entero(rng, 7, 18), b = entero(rng, 3, Math.max(4, a - 2));
     const lugar = elegir(rng, LUGARES);
     const perimetro = rng() < 0.5;
     const bien = perimetro ? 2 * (a + b) : a * b;
@@ -177,7 +179,7 @@ export const NUEVOS = {
       : `Media: ${datos.join(" + ")} = ${suma}, entre ${n} = ${media}. La mediana (${mediana}) es el de en medio y no la mueve el ${datos[n - 1]}.`;
     return opcion(rng, {
       nodo: "M19", d: dificultadSemilla(GRAFO.M19.grado), dibujo: dibujoPuntos(datos, "minutos de camino a la escuela"), solucion,
-      enunciado: `En un salón de ${elegir(rng, LUGARES)}, ${n} alumnos midieron cuántos minutos tardan en llegar a la escuela (diagrama). ¿Cuál es la ${pideMediana ? "mediana" : "media"}?`,
+      enunciado: `En un salón de ${elegir(rng, LUGARES)}, ${n} alumnos midieron cuántos minutos tardan en llegar a la escuela (diagrama). ¿Cuál es la ${pideMediana ? "mediana" : "media (redondea a un decimal)"}?`,
     }, String(pideMediana ? mediana : media), distintos(String(pideMediana ? mediana : media),
       [pideMediana ? media : mediana, datos[n - 1] - datos[0], datos[Math.floor(n / 2) + 1], datos[n - 1], datos[0], Math.round(suma / (n - 1))].map(String)));
   },
@@ -188,7 +190,7 @@ export const NUEVOS = {
     const cosa = elegir(rng, [["jitomates", "salieron dañados", "esté dañado"], ["focos", "no prendieron", "no prenda"], ["mangos", "venían golpeados", "venga golpeado"]]);
     const solucion = `${num(fav)} de ${num(total)} es ${fav} ÷ ${total} = ${por / 100}, o sea ${por} de cada 100: ${por} %. La frecuencia del lote estima la probabilidad del siguiente.`;
     return opcion(rng, {
-      nodo: "M20", d: dificultadSemilla(GRAFO.M20.grado), dibujo: dibujoFrecuencia(fav, total), solucion,
+      nodo: "M20", d: dificultadSemilla(GRAFO.M20.grado), dibujoSolucion: dibujoFrecuencia(fav, total), solucion,
       enunciado: `En una bodega de ${elegir(rng, LUGARES)} revisaron ${num(total)} ${cosa[0]} y ${num(fav)} ${cosa[1]}. Si tomas uno del mismo lote, ¿qué probabilidad hay de que ${cosa[2]}?`,
     }, `${por} %`, [`${num(fav)} %`, `${100 - por} %`, `${Math.round((fav / (total - fav)) * 100)} %`]);
   },

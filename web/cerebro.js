@@ -126,8 +126,6 @@ export function svgCerebro(est, { seleccion = null } = {}) {
   }).join("");
   return `<svg class="cerebro-svg" viewBox="0 0 1000 780" role="img" aria-label="Mapa de conexiones entre temas de español y matemáticas">
     <defs><filter id="brillo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-    <path class="contorno" d="M500,48 C330,30 170,70 95,190 C30,300 40,470 110,580 C170,680 300,742 500,740 C700,742 830,680 890,580 C960,470 970,300 905,190 C830,70 670,30 500,48 Z"/>
-    <line class="surco" x1="500" y1="60" x2="500" y2="728"/>
     <text x="200" y="76" class="titulo-eje">Lenguajes · Español</text><text x="500" y="76" class="titulo-eje">Integración</text><text x="800" y="76" class="titulo-eje">Saberes · Matemáticas</text>
     <g class="capa-fibras">${capaFibras}</g><g class="capa-neuronas">${capaNeuronas}</g></svg>`;
 }
@@ -177,12 +175,12 @@ function pintar(foco = false) {
   const est = estados(m);
   const r = resumen(est);
   const k = C.seleccion;
-  const panel = k ? panelTema(k, est) : `<p class="sub">Toca una neurona para ver qué tema es, qué lo sostiene y qué abre.</p>`;
+  const panel = k ? panelTema(k, est) : `<p class="sub">Toca un tema para ver qué lo sostiene y qué abre.</p>`;
   raiz.innerHTML = `
     <div class="modulo cerebro">
       <p class="paso">${C.ejemplo ? "Alumno simulado, para mostrar cómo se ve" : "Con tus respuestas en este teléfono"}</p>
       <h1>Tu mapa de conexiones</h1>
-      <p>Cada punto es un tema; cada fibra une un tema con lo que necesita antes. La luz muestra lo que ya conectaste y por dónde va tu siguiente camino.</p>
+      <p>Cada punto es un tema; cada conexión une un tema con lo que necesita antes. La luz muestra lo que ya conectaste y por dónde va tu siguiente camino.</p>
       <div class="cerebro-lienzo">${svgCerebro(est, { seleccion: k })}</div>
       <ul class="cerebro-leyenda">
         <li><span class="muestra conectado"></span>Conectado <strong>${r.conectado}</strong></li>

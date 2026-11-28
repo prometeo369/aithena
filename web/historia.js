@@ -64,7 +64,7 @@ const MAYAS = {
 };
 
 const FIBONACCI = {
-  titulo: "Leonardo de Pisa, el hijo del comerciante",
+  titulo: "Leonardo de Pisa y los números de los comerciantes",
   lugar: "Del puerto de Bugía a Pisa, alrededor de 1200",
   parrafos: [
     "Leonardo, a quien hoy llamamos Fibonacci, creció entre mercancías. Su padre trabajaba en la aduana de Bugía, un puerto del norte de África donde los comerciantes de Pisa compraban y vendían, y llevó a su hijo para que aprendiera a hacer cuentas.",
@@ -77,7 +77,7 @@ const FIBONACCI = {
 
 const STEVIN = {
   titulo: "Simon Stevin y los décimos para todos",
-  lugar: "Flandes, 1585",
+  lugar: "De Brujas a Leiden, 1585",
   parrafos: [
     "Simon Stevin empezó como cajero y tenedor de libros en Amberes: contaba dinero, calculaba intereses y revisaba cuentas ajenas. Más tarde fue ingeniero de diques y de fortificaciones.",
     "En su trabajo veía el mismo estorbo todos los días: las fracciones como 7/12 o 13/16 hacían cada cuenta lenta y fácil de equivocar. Sumar dos precios con denominadores distintos era trabajo lento.",
@@ -88,14 +88,14 @@ const STEVIN = {
 };
 
 const AHMES = {
-  titulo: "Ahmes, el escriba que repartía panes",
+  titulo: "Ahmes y los panes del papiro Rhind",
   lugar: "Egipto, hacia 1550 a. C.",
   parrafos: [
-    "Hace unos 3,500 años, un escriba llamado Ahmes copió un rollo de papiro con 84 problemas resueltos. Hoy se llama papiro Rhind y está en el Museo Británico.",
-    "Los escribas administraban graneros y pagaban a los trabajadores en pan y cerveza. Por eso muchos problemas son repartos: nueve panes entre diez hombres, por ejemplo, y que a todos les toque igual.",
-    "Los egipcios escribían casi toda fracción como una suma de fracciones de numerador uno: un medio, un tercio, un quinto. Para repartir, partían los panes en pedazos de esos tamaños y los iban acomodando.",
-    "La idea de fondo es la misma que usas tú: para comparar o sumar partes, primero hay que verlas en piezas que se puedan medir juntas.",
-    "Cuando conviertes 1/3 y 1/4 a doceavos antes de sumar, haces lo que haría un buen escriba: cortar todo al mismo tamaño para no hacerle trampa a nadie.",
+    "Hace unos 3,500 años, un escriba llamado Ahmes copió en un rollo de papiro decenas de problemas resueltos de un texto todavía más antiguo. Hoy se llama papiro Rhind y casi todo está en el Museo Británico.",
+    "Sus problemas hablan de graneros y de raciones de pan y cerveza. Muchos son repartos: nueve panes entre diez hombres, por ejemplo, y que a todos les toque igual.",
+    "Los egipcios escribían casi toda fracción como una suma de fracciones de numerador uno: un medio, un tercio, un quinto. En sus problemas, los panes se reparten en pedazos de esos tamaños.",
+    "Para sumar 1/3 y 1/4, los escribas anotaban en tinta roja cuánto valía cada parte sobre una medida común, como 12: cuatro más tres son siete. No escribían 7/12, sino 1/2 más 1/12.",
+    "Cuando conviertes 1/3 y 1/4 a doceavos antes de sumar, usas la misma medida común que ellos anotaban en rojo. Ellos la escribían de otra manera; tú la escribes 7/12.",
   ],
 };
 
@@ -112,13 +112,13 @@ const CENTESIMA = {
 };
 
 const TALES = {
-  titulo: "Tales de Mileto, el comerciante que midió una pirámide",
-  figura: { despues: 2, svg: figuraTales, pie: "Los rayos del sol llegan paralelos. Si el bastón y su sombra miden igual, la altura de la pirámide y su sombra, contada desde el centro, también." },
+  titulo: "Tales de Mileto y la sombra de la pirámide",
+  figura: { despues: 2, svg: figuraTales, pie: "Los rayos del sol llegan paralelos. Si el bastón y su sombra miden igual, la altura de la pirámide mide lo mismo que su sombra contada desde el centro de la base: la mitad de la base más la sombra que se ve." },
   lugar: "Mileto y Egipto, siglo VI a. C.",
   parrafos: [
     "Tales vivió en Mileto, un puerto griego en la costa de lo que hoy es Turquía. Cuentan que fue comerciante y que viajó a Egipto, donde conoció la manera egipcia de medir terrenos después de cada crecida del Nilo.",
-    "De él se cuentan historias que muestran cómo pensaba. Aristóteles relata que, por lo que sabía de los astros, previó una gran cosecha de aceitunas, rentó antes que nadie las prensas de aceite y ganó mucho dinero, para demostrar que un filósofo podía hacerse rico si quería.",
-    "La historia más famosa es la de la pirámide. Nadie podía subir a medirla. Cuentan que Tales clavó un bastón en la arena y esperó la hora en que la sombra del bastón medía lo mismo que el bastón. En ese momento, pensó, la sombra de la pirámide también mide lo mismo que su altura.",
+    "De él se cuentan historias que muestran cómo pensaba. Aristóteles recoge una que se le atribuía: por lo que sabía de los astros, previó una gran cosecha de aceitunas, rentó antes que nadie las prensas de aceite y ganó mucho dinero, para demostrar que un filósofo podía hacerse rico si quería.",
+    "La historia más famosa es la de la pirámide. Por fuera solo se mide la cara inclinada; la altura queda escondida dentro de la piedra. Cuentan que Tales clavó un bastón en la arena y esperó la hora en que la sombra del bastón medía lo mismo que el bastón. Entonces la altura de la pirámide medía lo mismo que su sombra contada desde el centro de la base: la mitad de la base más la sombra que salía.",
     "Esa es la idea de proporción: si dos cosas se iluminan con el mismo sol, la razón entre altura y sombra es la misma para las dos. Con un bastón chico se mide algo enorme.",
     "Cuando calculas el precio de un kilo y con él el de varios kilos, usas esa misma razón constante: lo que vale para uno vale, multiplicado, para todos.",
   ],
@@ -137,14 +137,14 @@ const BRAHMAGUPTA = {
 };
 
 const JUARISMI = {
-  titulo: "Al-Juarismi y la balanza del álgebra",
+  titulo: "Al-Juarismi y el libro que dio nombre al álgebra",
   lugar: "Bagdad, alrededor del año 820",
   parrafos: [
     "Muhammad al-Juarismi trabajó en la Casa de la Sabiduría de Bagdad, donde se traducían y estudiaban libros de Grecia, Persia y la India.",
-    "La gente le llevaba problemas muy concretos: cómo repartir una herencia entre hijos e hijas según la ley, cómo dividir un terreno, cuánto cobrar en un negocio. Todos tenían una cantidad desconocida escondida.",
-    "Al-Juarismi pensó en esos problemas como en una balanza. Inventó dos movimientos: al-jabr, completar, que pasa lo que falta de un lado al otro; y al-muqabala, equilibrar, que quita lo mismo de los dos lados para que la balanza siga igual.",
-    "Escribió todo en palabras, sin letras ni signos, pero el método funcionaba para cualquier problema de ese tipo. Del nombre al-jabr viene la palabra álgebra, y de su propio nombre, la palabra algoritmo.",
-    "Cuando quitas el 4 de los dos lados de 3x + 4 = 16, o descubres qué número va en el cuadro para que los dos lados pesen igual, estás haciendo al-muqabala.",
+    "El califa al-Ma'mun le pidió un manual práctico: herencias, reparto de terrenos, pleitos y cuentas de comercio. Todos esos problemas escondían una cantidad desconocida, que él llamaba «la cosa».",
+    "Ordenó el método en dos pasos. Al-jabr, restaurar: si a una cantidad le estaban restando algo, se completaba y lo mismo se agregaba del otro lado. Al-muqabala, confrontar: lo que aparece del mismo tipo en los dos lados se compara y queda solo la diferencia.",
+    "Escribió todo en palabras, sin letras ni signos, y ordenó prácticas de calculistas anteriores en un método para cualquier problema de ese tipo. De al-jabr viene la palabra álgebra; de su nombre, por la traducción latina de otro libro suyo sobre los números indios, la palabra algoritmo.",
+    "Cuando quitas el 4 de los dos lados de 3x + 4 = 16, confrontas como en al-muqabala; cuando sumas 7 a los dos lados de 2x − 7 = −1, restauras como en al-jabr. La balanza que ves en la app es una imagen de hoy para esa misma idea.",
   ],
 };
 

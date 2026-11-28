@@ -65,6 +65,26 @@ test("la etiqueta de grupo solo pasa con forma de grupo", () => {
   assert.deepEqual(["2B", "3°A", "1-C", "2 b", "DIEGO", "ANA1", "551234", "7A"].map(etiquetaSegura), ["2B", "3°A", "1-C", "2 B", "", "", "", ""]);
 });
 
+test("un resumenAlumno() con diagnóstico, retos, alerta de práctica y casos pasa la lista blanca", async () => {
+  const set = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  const { resumenAlumno } = await import("../web/docente.js");
+  const { claveDeAlumno } = await import("../web/motor.js");
+  set("aithena:ultimo", { grupo: "2b", lista: "07" });
+  set("aithena:diagnosticos", [{ grupo: "2B", lista: "07", empezar: ["L1", "M3"], huecoDeLectura: true, cierre: "cansancio" }]);
+  set("aithena:retos", [
+    { grupo: "2B", lista: "07", reto: "agua", veredictoOk: true, cuentasOk: 3, cuentasTotal: 4, lecturaOk: true, numerosUsados: 2, numerosClave: 3, borrador1: "texto del alumno" },
+    { grupo: "2B", lista: "07", reto: "marea", veredictoOk: false, cuentasOk: 0, cuentasTotal: 3, numerosUsados: 0, numerosClave: 2 },
+  ]);
+  set("aithena:practicas", [{ fecha: 1, grupo: "2B", lista: "07", alertas: [{ nodo: "M5", base: "M3" }] }]);
+  set(`${claveDeAlumno("2B", "07")}:registros`, [{ acierto: true, forma: "acepto_error" }, { acierto: false, forma: "falsa_alarma" }]);
+  const r = resumenAlumno();
+  assert.ok(r.d && r.x && r.r.length === 2 && r.a, JSON.stringify(r));
+  const v = validarResumen(r);
+  assert.ok(v.ok, v.motivo);
+  // Lo que escribió el alumno nunca llega al resumen.
+  assert.ok(!JSON.stringify(v.resumen).includes("texto del alumno"));
+});
+
 test("los resúmenes reales de la app pasan la lista blanca", async () => {
   const { grupoDeEjemplo } = await import("../web/docente.js");
   const ejemplo = grupoDeEjemplo();
