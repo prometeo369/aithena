@@ -10,6 +10,9 @@ Cada problema de matemáticas es también un ejercicio de comunicación, y cada 
 
 Proyecto para el UniconHub Hack «IA contra el rezago educativo» (noviembre de 2026). Licencia MIT.
 
+- **En vivo:** https://aithena-mx.netlify.app
+- **Video del demo (1:52):** https://aithena-mx.netlify.app/pitch.mp4
+
 ## El problema
 
 - **PISA 2025, México:** 69.7 % de los alumnos de 15 años quedan bajo el nivel 2 en matemáticas y 50.2 % en lectura (cifras de IMCO e IEEC sobre el informe de la OCDE).
@@ -20,13 +23,17 @@ Proyecto para el UniconHub Hack «IA contra el rezago educativo» (noviembre de 
 
 | Módulo | Qué hace el alumno | Archivos |
 |---|---|---|
-| **Diagnóstico: «¿Por dónde empiezas tú?»** | Unas 20 preguntas en unos 12 minutos, adaptativas, de matemáticas y de lectura. Al final, un mapa de 16 temas de matemáticas, por dónde empezar y, si aparece, el hueco de lectura (le sale la cuenta sola y no la misma cuenta dentro de un problema con texto); nunca una calificación. El modelo tiene 22 temas: 16 de matemáticas y 6 de lectura | `web/brujula.js`, `web/diagnostico.js`, `web/modelo.js` |
+| **Diagnóstico: «¿Por dónde empiezas tú?»** | Unas 20 preguntas en unos 12 minutos, adaptativas, de matemáticas y de lectura. Al final, por dónde empezar y, si aparece, el hueco de lectura (le sale la cuenta sola y no la misma cuenta dentro de un problema con texto); nunca una calificación | `web/brujula.js`, `web/diagnostico.js`, `web/modelo.js` |
+| **Tu práctica de hoy** | Unos 10 minutos ya elegidos para el alumno: dos temas de su frontera y el repaso de lo que se le está olvidando, un eje por día (matemáticas un día, español o integración el siguiente). Puede cambiar con un toque («Hoy prefiero…», «Practicar otra cosa»). En vez de racha, una semana de práctica: los días practicados de los últimos siete, sin meta que perder, sin rojo y sin puntos | `web/ruta.js`, `web/racha.js` |
+| **Mapa de conexiones** | Los 60 temas como nodos y sus prerrequisitos como conexiones, en bandas de primaria, secundaria y preparatoria. Lo conectado se enciende, la frontera pulsa y lo que se está olvidando se atenúa. Al tocar un tema se marcan lo que pide y lo que abre | `web/cerebro.js`, `web/cerebro.css` |
+| **Lecciones con dibujo e historia** | Cada solución se cuenta en 2 a 4 cuadros con los números del alumno, una idea por pantalla, y cierra con una microlección de historia del tema, con fuentes y avisando lo que no se sabe | `web/cuadros*.js`, `web/explicar.js`, `web/historia.js` |
+| **Tlacuatzin, el tutor de curiosidad** | El tlacuache que roba el fuego en el relato mazateco. Responde preguntas de curiosidad del alumno, explicando por pantallas y con una figura acotada que dibuja el cliente. Las preguntas se pagan con «chispas», con un límite por día, y tres chispas ya escritas, cada una con su microlección de historia, abren sin red | `web/tlacuache.js`, `web/tlacuache_figuras.js`, `servidor/tutor.mjs` |
 | **Practicar lo que sigue** | Diez preguntas cortas de los dos temas que siguen en su mapa, intercaladas. Si una no sale, ve cómo se hace, con un dibujo hecho con sus propios números en seis temas: recta con el salto, barras de fracciones, barra del descuento, modelo de área, doble recta de una tasa. La siguiente de ese tema llega con un ejemplo parecido ya resuelto. Cada tercera pregunta repasa el tema que más se le está olvidando. Si varias seguidas no salen, primero comprueba con dos de lo que ya domina, para separar un tema confuso de algo más amplio | `web/practica.js`, `web/practicar.js`, `web/modelo.js` |
 | **Retos integradores** | Tres problemas de regiones de México: el agua del ejido (Comarca Lagunera), el pedido de zapatos (León) y la marea roja (Guaymas). Lee un texto, contesta él primero, revisa la respuesta de una IA, hace sus cuentas, comprueba qué dice exactamente el texto, ve un dibujo interactivo y escribe a alguien que va a decidir con lo que le diga | `web/retos.js`, `web/retos_visual.js`, `web/modulos.js` |
 | **Escritura con lector** | Borrador, preguntas de lector sin red, Claude como el destinatario del texto cuando hay red, y revisión obligatoria. Nadie escribe por el alumno | `web/escritura.js`, `web/lector.js`, `servidor/escritura.mjs` |
 | **Taller de escritura** | Para quien todavía no llega al texto de un reto: juntar tres ideas en una oración con su causa, una oración precisa con números, un párrafo con datos propios. Ejemplo de otro tema, autoevaluación antes de cualquier retroalimentación y revisión obligatoria | `web/taller.js` |
 | **Revisar a la IA** | 114 casos verificados de matemáticas, lógica y lectura: decidir si la IA tiene razón, probarlo con una jugada de verificación y repararla. Ahora con un dibujo por tipo al revelar. Detalle en [docs/revisar-a-la-ia.md](docs/revisar-a-la-ia.md) | `web/motor.js`, `web/app.js`, `web/visual.js`, `banco/` |
-| **Docente sin internet** | El alumno muestra un código QR con su avance; el docente lo escanea con la cámara de su teléfono y su tablero propone grupos de trabajo para la siguiente clase | `web/docente.js`, `web/qr.js` |
+| **Docente sin internet** | El alumno muestra un código QR con su avance; el docente lo escanea con la cámara de su teléfono y su tablero propone grupos de trabajo para la siguiente clase. Con red, un relevo opcional (`/api/progreso`) guarda el resumen por grupo y número de lista; queda apagado si el sitio no tiene sus variables | `web/docente.js`, `web/qr.js`, `web/sincronizar.js`, `servidor/progreso.mjs` |
 
 ## Cómo responde a los tres frentes del reto
 
@@ -38,7 +45,8 @@ Proyecto para el UniconHub Hack «IA contra el rezago educativo» (noviembre de 
 
 ## El modelo del alumno: estado, no etiquetas
 
-- **Lo que domina:** Elo jerárquico, una habilidad global y una por cada uno de 22 temas con prerrequisitos (Pelánek 2016). Arranca sin datos y corre en el teléfono. El diagnóstico lo siembra y la práctica lo mueve: un tema que sale tres veces seguidas con dominio de 80 % deja su lugar al siguiente de la frontera.
+- **Los temas:** 60 en tres ejes. Matemáticas: M1 a M20, más 18 de preparatoria y de lo que la escuela casi no enseña (funciones lineal, cuadrática y exponencial, sistemas, logaritmo, trigonometría, tasa de cambio, interés compuesto y deuda de tarjeta, inflación, estimación, falsos positivos, riesgo relativo y absoluto, letra chica, presupuesto, recibo de luz, falacias y sesgos). Español: E1 a E10 (idea principal, puntuación, conectores, inferencia, hecho u opinión, fuentes, precisión, resumen, argumento, escribir para un lector). Integración: L1 a L6 e I1 a I6. Toda tasa, tarifa o CAT de un reactivo va marcada como ejemplo hipotético, y las pruebas rehacen cada cuenta.
+- **Lo que domina:** Elo jerárquico, una habilidad global y una por tema con prerrequisitos (Pelánek 2016). Español, integración y los temas de preparatoria quedan fuera de la escala global: sus respuestas mueven solo su tema, no la habilidad global ni el detector de caídas. Arranca sin datos y corre en el teléfono. El diagnóstico lo siembra y la práctica lo mueve: un tema que sale tres veces seguidas con dominio de 80 % deja su lugar al siguiente de la frontera.
 - **Lo que olvida:** una vida media por tema, h = 2^(√aciertos − √errores) días; cuando el recuerdo de un tema ya acertado baja de 90 %, vuelve como repaso en la práctica, y el resumen le dice cuándo repasar cada tema.
 - **El estado del día:** un detector de caídas (CUSUM) que compara cada respuesta contra el nivel de antes de la racha. Una alarma solo dispara tres preguntas de temas que ya domina, con una falla permitida.
   - Si salen, es una confusión del tema: el tema conserva su baja, el nivel global no la absorbe y lo que sigue llega con un ejemplo resuelto antes de cada pregunta.
@@ -77,7 +85,8 @@ Los registros de uso miden el estado de una sesión, no rasgos de una persona. P
 1. **Al construir el banco:** Claude ayudó a redactar casos; ninguno entra sin pasar el verificador de Python.
 2. **En vivo, solo con red y solo con textos libres:**
    - `/api/razonamiento` califica de 0 a 2 la explicación de un caso;
-   - `/api/escritura` lee un texto como su destinatario.
+   - `/api/escritura` lee un texto como su destinatario;
+   - `/api/tutor` es Tlacuatzin: pistas y una figura acotada, con límite diario.
 
    La clave vive en la variable `ANTHROPIC_API_KEY` del servidor y el navegador nunca la ve. El texto del alumno va delimitado como no confiable, sin correos ni teléfonos. La consigna, el lector y los datos verificados los pone el servidor a partir del reto y su semilla: el cliente no puede cambiarlos.
 
@@ -93,9 +102,10 @@ Lo que Claude dice nunca cambia puntos, nivel ni diagnóstico.
 
 ## Cómo se probó
 
-- **Pruebas automáticas** (verde al 27-nov-2026):
-  - `npm test`: motor, dibujos, retos (600 semillas por reto), escritura y su validador, diagnóstico, práctica, cola del lector, puente al docente, servidor y rutas de Claude con un cliente falso;
-  - `python -m pytest`: banco, verificador y QR leídos con OpenCV.
+- **Pruebas automáticas** (28-nov-2026, sobre este commit):
+  - `npm test`, 238 de 238: motor, dibujos, retos (600 semillas por reto), escritura y su validador, diagnóstico, práctica, ruta del día y semana de práctica, mapa (grafo sin ciclos y todo tema con preguntas), cuadros, Tlacuatzin, cola del lector, puente al docente, relevo de progreso, servidor y rutas de Claude con un cliente falso;
+  - `python -m pytest`, 252 de 252: banco, verificador y QR leídos con OpenCV.
+- **Navegador real, 28-nov:** en Chromium a 375 px y a 1280×720 en oscuro, cada módulo, los botones del inicio, el mapa y la práctica de español abren con 0 errores de consola.
 - **Simulación del diagnóstico:** con 5 semillas de 400 alumnos simulados, el diagnóstico de 20 preguntas ubica la habilidad global con un error medio de 0.63 logit (entre 0.59 y 0.68 según la semilla; estimación MAP). Con alumnos simulados que tienen fortalezas y huecos por tema, el tema por donde manda a empezar está en la frontera verdadera en 62 % de los casos y ya lo domina en 26 %: con una pregunta por tema, un descuido cuenta. La práctica lo corrige: 68 % de esos temas salen de la lista en la primera ronda y 83 % para la segunda (contra 33 % de los bien elegidos).
 - **Simulación del detector de caídas:** 0.96 falsas alarmas por cada 100 respuestas. Ante una caída real de 1.5 logit, detecta 179 de 200 en 60 respuestas, con una mediana de 9. Antes de medir contra el nivel de antes de la racha, 12 errores seguidos no daban alarma.
 - **Simulación de la práctica,** con 600 sesiones de cada clase:
@@ -136,7 +146,7 @@ Lo que Claude dice nunca cambia puntos, nivel ni diagnóstico.
 - **No probado todavía:**
   - alumnos reales;
   - un teléfono real, y el escaneo del QR con su cámara;
-  - el SDK contra la API: la clave guardada dio 401 en las 15 llamadas del primer ensayo, así que ni los betas (`fallbacks`) ni la latencia de la API están medidos. `npm run ensayo` lo comprueba con una clave que funcione.
+  - la API de Claude con muchos alumnos a la vez. Lo medido el 28-nov, con Sonnet 5.5 y pocas llamadas: la petición con el beta de respaldo y el esquema JSON se acepta; una lectura de escritura tarda 3.5 a 7 s y usa unos 1,900 tokens de entrada y 345 de salida. `npm run ensayo` lo vuelve a comprobar.
 
 ## Cómo correrlo
 
@@ -162,10 +172,13 @@ Un reto con números fijos, para proyectarlo y discutirlo con todo el grupo: `ht
 
 ```
 web/          la app: index.html, app.js (inicio y «Revisar a la IA»), modulos.js (retos), brujula.js
-              (diagnóstico), practicar.js (práctica), docente.js (QR y tablero), motor.js, modelo.js,
-              diagnostico.js, practica.js, retos.js, escritura.js, lector.js, visual.js, retos_visual.js,
-              qr.js, sw.js
-servidor/     servidor local, rutas de Claude y su parte pura (calificar.mjs, escritura.mjs)
+              (diagnóstico), practicar.js (práctica), ruta.js y racha.js (práctica de hoy y semana),
+              cerebro.js (mapa), cuadros*.js, explicar.js e historia.js (lecciones), tlacuache.js (tutor),
+              docente.js y sincronizar.js (QR, tablero y relevo), banco_lectura.js, banco_prepa.js y
+              generadores_nuevos.js (reactivos), motor.js, modelo.js, diagnostico.js, practica.js,
+              retos.js, escritura.js, lector.js, visual.js, retos_visual.js, qr.js, sw.js
+servidor/     servidor local y rutas: calificar.mjs, escritura.mjs, tutor.mjs, progreso.mjs
+netlify/      las mismas rutas como funciones de Netlify
 banco/        generadores y verificador de los 114 casos (Python, sin dependencias)
 data/         banco.json verificado
 docs/         detalle del módulo «Revisar a la IA»
