@@ -677,77 +677,61 @@ const PANTALLAS = {
     };
     const retomar = (E.grupo || E.lista) && M.rondaPorRetomar(almacen.leer(M.claveDeAlumno(E.grupo, E.lista)), Date.now())
       ? '<p class="sub">Tienes una ronda a medias en este teléfono: «Empezar» la retoma.</p>' : "";
-    const diag = ultimoDiagnostico();
-    const porDonde = diag?.empezar?.length ? ` Tu mapa dice: empieza por ${GRAFO[diag.empezar[0]].nombre.toLowerCase()}.` : "";
     const hoy = temasDeHoy();
-    const practicaHoy = hoy?.length ? ` Hoy: ${hoy.map((k) => GRAFO[k].nombre.toLowerCase()).join(" y ")}.` : " Mejor después del diagnóstico.";
     const enTablero = alumnosDelTablero().length;
+    // Portada (28-nov, pedido del dueño: «explicar de forma clara y simple qué y por qué. Convencer», con menos
+    // clics y menos texto): qué es, por qué, un botón principal, tres pasos y lo demás abajo.
+    const sigue = hoy?.length
+      ? `<button type="button" class="boton principal grande" data-accion="abrir-practica">Sigue donde vas: ${esc(hoy.map((k) => GRAFO[k].nombre.toLowerCase()).join(" y "))}</button>`
+      : '<button type="button" class="boton principal grande" data-accion="abrir-diagnostico">Empieza: ¿por dónde vas? <span class="boton-nota">12 min</span></button>';
     return `
       ${avisos[E.aviso] ?? ""}
-      <div class="inicio">
+      <div class="inicio inicio-relato">
       <section class="portada">
-        <h1>Leer, calcular y escribir para que te entiendan</h1>
-        <p class="portada-sub">Español y matemáticas en el mismo problema: lees, haces tus cuentas, revisas a una IA y lo explicas a alguien real. Funciona sin internet.</p>
-        <ol class="ciclo" aria-label="El ciclo de cada problema">
-          <li>Leer</li><li>Resolver</li><li><button type="button" class="ciclo-ia" data-accion="demo">Revisar a la IA</button></li><li>Explicarlo a alguien</li><li>Reescribir</li>
+        <p class="antetitulo">Para secundaria · Español y matemáticas · Funciona sin internet</p>
+        <h1>La IA ya puede hacer tu tarea. AIthena entrena lo que nadie puede hacer por ti.</h1>
+        <p class="portada-sub">Leer con precisión, comprobar una cuenta y explicarla con tus palabras, en problemas reales de México.</p>
+        <div class="acciones portada-acciones">
+          ${sigue}
+          <a class="boton" href="?reto=agua&amp;semilla=15851">Ver un reto de ejemplo</a>
+        </div>
+        <ul class="por-que">
+          <li>Alumnos que practicaron matemáticas con GPT-4 sin guía sacaron <strong>17 % menos</strong> en el examen sin IA <span class="fuente">(Bastani y colaboradores, PNAS 2025)</span>.</li>
+          <li><strong>4 de cada 10</strong> secundarias públicas con equipo no tienen internet <span class="fuente">(SEP, ciclo 2024-2025)</span>.</li>
+        </ul>
+      </section>
+      <section class="pasos-inicio" aria-label="Así funciona">
+        <h2>Así funciona</h2>
+        <ol>
+          <li><span class="paso-n">1</span><div><strong>Te ubica</strong><p>20 preguntas sin calificación y un mapa de lo que ya conectaste.</p>
+            <button type="button" class="boton texto" data-accion="abrir-cerebro">Ver tu mapa</button></div></li>
+          <li><span class="paso-n">2</span><div><strong>Practicas lo que sigue</strong><p>Con dibujos; si fallas, ves cómo se hace.</p>
+            <div class="acciones"><button type="button" class="boton" data-accion="abrir-practica">Matemáticas</button><button type="button" class="boton" data-accion="abrir-practica-es">Español</button></div></div></li>
+          <li><span class="paso-n">3</span><div><strong>Lo usas en un problema real</strong><p>El agua de un ejido, un pedido de zapatos, la marea roja: calculas, lees y le escribes a quien decide.</p>
+            <button type="button" class="boton" data-accion="abrir-retos">Retos</button></div></li>
         </ol>
       </section>
-      <div class="tarjeta tarjeta-grupo">
+      <nav class="mas-inicio" aria-label="Más">
+        <button type="button" class="enlace-mas" data-accion="abrir-tlacuache"><strong>Tlacuatzin</strong> una idea más allá, tres al día</button>
+        <button type="button" class="enlace-mas" data-accion="empezar"><strong>Revisar a la IA</strong> ¿su respuesta está bien?</button>
+        <button type="button" class="enlace-mas" data-accion="abrir-taller"><strong>Taller</strong> escribir para que te entiendan</button>
+      </nav>
+      ${retomar}
+      <details class="tarjeta tarjeta-grupo"${E.grupo || E.lista ? " open" : ""}>
+        <summary>¿Tu docente te dio un código de grupo?</summary>
         <div class="campo"><label for="grupo">Código de grupo</label>
           <input id="grupo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ej. 3B" data-inicio="grupo" value="${esc(E.grupo)}"></div>
         <div class="campo"><label for="lista">Número de lista</label>
           <input id="lista" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej. 14" data-inicio="lista" value="${esc(E.lista)}"></div>
-        <p class="sub">Si tu docente te los dio. Sin cuenta ni contraseña: tu avance se guarda solo en este dispositivo.</p>
-      </div>
-      <div class="modulos-inicio">
-        <button type="button" class="modulo-tarjeta modulo-principal" data-accion="abrir-diagnostico">
-          <span class="reto-region">Empieza aquí</span><strong>¿Por dónde empiezas tú?</strong>
-          <span class="sub">Unas 20 preguntas en unos 12 minutos, sin calificación.${esc(porDonde)}</span></button>
-        <button type="button" class="modulo-tarjeta" data-accion="abrir-practica">
-          <span class="reto-region">Matemáticas</span><strong>Practicar lo que sigue</strong>
-          <span class="sub">Diez preguntas cortas; si una no sale, ves cómo se hace. Lo que se te olvida vuelve como repaso.${esc(practicaHoy)}</span></button>
-        <button type="button" class="modulo-tarjeta" data-accion="abrir-retos">
-          <span class="reto-region">Español y matemáticas</span><strong>Retos integradores</strong>
-          <span class="sub">El agua del ejido, el pedido de zapatos y la marea roja: leer, calcular y escribirle a alguien.</span></button>
-        <button type="button" class="modulo-tarjeta" data-accion="abrir-taller">
-          <span class="reto-region">Escritura</span><strong>Taller: escribir para que te entiendan</strong>
-          <span class="sub">Una oración precisa, juntar ideas, un párrafo con datos tuyos.</span></button>
-        <button type="button" class="modulo-tarjeta" data-accion="abrir-practica-es">
-          <span class="reto-region">Español e integración</span><strong>Practicar español</strong>
-          <span class="sub">Idea principal, inferencia, fuentes, argumentos y gráficas que engañan: textos cortos de todo México.</span></button>
-        <button type="button" class="modulo-tarjeta" data-accion="abrir-cerebro">
-          <span class="reto-region">Tu progreso</span><strong>Tu mapa de conexiones</strong>
-          <span class="sub">${Object.keys(GRAFO).length} temas de español y matemáticas conectados: la luz muestra lo que ya dominas y el camino que sigue.</span></button>
-        <button type="button" class="modulo-tarjeta" data-accion="abrir-tlacuache">
-          <span class="reto-region">Tutor de curiosidad</span><strong>Tlacuatzin te trae una chispa</strong>
-          <span class="sub">Como el tlacuache que se robó el fuego: una idea más allá de tu camino, explicada con una figura. Tres al día.</span></button>
-      </div>
-      <div class="inicio-pie">
-      <div class="tarjeta">
-        <span class="etiqueta">Revisar a la IA</span>
-        <p>Respuestas de una IA a problemas de matemáticas, lógica y lectura. Unas están bien y otras tienen un error en una línea: decides con una prueba, no por corazonada.</p>
-        ${selectorAreas()}
-        ${retomar}
-        <div class="acciones">
-          <button type="button" class="boton principal" data-accion="empezar">Empezar</button>
-          <button type="button" class="boton" data-accion="demo">Ver la demo (${E.banco.demo.length} casos)</button>
-          <button type="button" class="boton texto" data-accion="ver-patrones">Ver mis patrones</button>
-        </div>
-      </div>
-      <div class="inicio-lado">
-      <div class="tarjeta">
-        <span class="etiqueta">Para docentes</span>
-        <div class="acciones">
-          <button type="button" class="boton" data-accion="tablero">Tablero de mi grupo${enTablero ? ` (${enTablero})` : ""}</button>
-          <button type="button" class="boton texto" data-accion="docente">Ver un grupo de ejemplo</button>
-        </div>
-      </div>
-      <div class="acciones">
-        <button type="button" class="boton" data-accion="mi-codigo">Mi código para el docente</button>
-        <button type="button" class="boton texto boton-discreto" data-accion="borrar-datos">Borrar mis datos de este dispositivo</button>
-      </div>
-      </div>
-      </div>
+        <p class="sub">Sin cuenta ni contraseña: tu avance se guarda solo en este dispositivo.</p>
+        <div class="acciones"><button type="button" class="boton texto" data-accion="mi-codigo">Mi código para el docente</button></div>
+      </details>
+      <footer class="pie-inicio">
+        <span>Para docentes:</span>
+        <button type="button" class="boton texto" data-accion="tablero">Tablero de mi grupo${enTablero ? ` (${enTablero})` : ""}</button>
+        <button type="button" class="boton texto" data-accion="docente">Grupo de ejemplo</button>
+        <button type="button" class="boton texto boton-discreto" data-accion="borrar-datos">Borrar mis datos</button>
+      </footer>
       </div>`;
   },
 

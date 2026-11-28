@@ -674,3 +674,31 @@ h1, h2 { letter-spacing: -0.01em; }
   .cuadro { animation: cuadro-entra 420ms ease both; animation-delay: calc(var(--i, 0) * 260ms); }
   @keyframes cuadro-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 }
+
+/* Portada con relato (28-nov): qué es, por qué, un botón principal, tres pasos y lo demás abajo. */
+.inicio-relato { display: block; max-width: 980px; }
+.inicio-relato .portada { margin: 12px 0 28px; }
+.inicio-relato .portada h1 { max-width: 24ch; }
+.antetitulo { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--acento); margin: 0 0 10px; }
+.portada-acciones { margin-top: 20px; flex-wrap: wrap; align-items: center; }
+.boton.grande { font-size: 18px; padding: 14px 22px; }
+.boton-nota { font-weight: 500; opacity: 0.8; margin-left: 6px; font-size: 14px; }
+.por-que { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 8px; max-width: 64ch; color: var(--tinta-suave); font-size: 15px; line-height: 1.45; }
+.por-que li { padding-left: 14px; border-left: 3px solid var(--acento-suave); }
+.por-que strong { color: var(--tinta); }
+.por-que .fuente { font-size: 13px; opacity: 0.85; }
+.pasos-inicio h2 { font-size: 20px; margin: 0 0 12px; }
+.pasos-inicio ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.pasos-inicio li { display: flex; gap: 12px; align-items: flex-start; background: var(--superficie); border: 1px solid var(--borde, rgba(127,127,127,0.25)); border-radius: 14px; padding: 16px; }
+.pasos-inicio li p { margin: 4px 0 10px; color: var(--tinta-suave); line-height: 1.4; }
+.pasos-inicio .acciones { margin: 0; gap: 8px; }
+.paso-n { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--acento); color: #fff; font-weight: 800; display: grid; place-items: center; }
+.mas-inicio { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0; }
+.enlace-mas { appearance: none; font: inherit; text-align: left; cursor: pointer; background: transparent; color: var(--tinta-suave); border: 1px solid var(--borde, rgba(127,127,127,0.25)); border-radius: 999px; padding: 8px 14px; }
+.enlace-mas strong { color: var(--tinta); margin-right: 6px; }
+.enlace-mas:hover { background: var(--acento-suave); }
+.enlace-mas:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+.tarjeta-grupo summary { cursor: pointer; font-weight: 650; }
+.tarjeta-grupo[open] summary { margin-bottom: 10px; }
+.pie-inicio { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 18px 0 8px; color: var(--tinta-suave); font-size: 14px; }
+a.boton { text-decoration: none; display: inline-flex; align-items: center; }
