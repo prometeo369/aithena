@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ESQUEMA, construirPeticionEscritura, leerRespuestaEscritura, quitarDatosPersonales, tareaDelServidor } from "./escritura.mjs";
 import { escritura } from "./api.mjs";
-import { crearReto } from "../web/retos.js";
+import { crearReto, datosDelLector } from "../web/retos.js";
 import { pedirLector } from "../web/lector.js";
 
 // Semilla 15851, agua: 70 hectáreas con goteo a 8,000 m³ = 560,000 m³; permiso de 530,000; caben 66.
@@ -26,6 +26,10 @@ test("la consigna, el lector y los datos verificados los pone el servidor a part
   assert.deepEqual(peticion.output_config.format, { type: "json_schema", schema: ESQUEMA });
   const c = peticion.messages[0].content;
   assert.ok(c.includes(RETO.escritura.consigna));
+  // La situación del reto va como dato conocido, y no trae los números protegidos (el máximo de hectáreas).
+  assert.ok(c.includes(`<situacion>\n${RETO.texto.join(" ")}\n</situacion>`));
+  const situacion = c.match(/<situacion>\n([\s\S]*?)\n<\/situacion>/)[1];
+  for (const p of datosDelLector(RETO).protegidos) assert.ok(!situacion.includes(String(p.valor)), `la situación no trae ${p.valor}`);
   assert.match(c, /<datos_verificados>\n- el agua que usarían 70 hectáreas con goteo: 560000\n- el máximo de hectáreas que cabe en el permiso: 66/);
   assert.match(c, /<texto_del_alumno>\nYo creo/);
 });

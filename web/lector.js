@@ -34,7 +34,7 @@ const escribir = (k, v) => {
  * número que el alumno no escribió. Devuelve { estado: "lista", respuesta } | { estado: "sin_red" } |
  * { estado: "no", motivo }.
  */
-export async function pedirLector(datos, { timeoutMs = 30000, ruta = RUTA, datosVerificados = [] } = {}) {
+export async function pedirLector(datos, { timeoutMs = 45000, ruta = RUTA, datosVerificados = [] } = {}) {
   if (typeof navigator !== "undefined" && navigator.onLine === false) return { estado: "sin_red" };
   const ctl = new AbortController();
   const reloj = setTimeout(() => ctl.abort(), timeoutMs);

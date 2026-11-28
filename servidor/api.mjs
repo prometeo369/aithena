@@ -10,7 +10,8 @@ import { construirPeticion, leerRespuesta } from "./calificar.mjs";
 let promesaCliente = null;
 
 /** El cliente oficial de Anthropic, o null si falta la clave o el paquete @anthropic-ai/sdk. */
-export async function clienteClaude({ timeout = 25_000, maxRetries = 1 } = {}) {
+// 18 s por intento y un reintento del SDK: el peor caso (36 s) cabe en los 45 s que espera el teléfono.
+export async function clienteClaude({ timeout = 18_000, maxRetries = 1 } = {}) {
   if (!process.env.ANTHROPIC_API_KEY) return null;
   promesaCliente ??= import("@anthropic-ai/sdk")
     .then(({ default: Anthropic }) => ({ Anthropic, client: new Anthropic({ timeout, maxRetries }) }))
@@ -81,7 +82,11 @@ export async function escritura(datos, opciones = {}) {
   const { peticion, texto, verificados, error } = construirPeticionEscritura(datos ?? {});
   if (error) return no(400, error);
   let ultimo = "respuesta";
+  const t0 = Date.now();
   for (let intento = 0; intento < 2; intento++) {
+    // El teléfono espera 45 s (web/lector.js): con una red lenta, el segundo intento solo va si el primero
+    // tardó menos de 12 s (28-nov: una llamada tardó 17.6 s con la red del evento).
+    if (intento > 0 && Date.now() - t0 > 12_000) break;
     const { mensaje, error: fallo } = await pedirAClaude(peticion, opciones);
     if (fallo) return fallo;
     const r = leerRespuestaEscritura(mensaje, texto, verificados);
